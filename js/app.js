@@ -21,7 +21,7 @@ function showPage(p){
   var im=document.getElementById('iprep-modal');
   if(im&&im.classList.contains('open')){im.classList.remove('open');document.body.style.overflow='';}
   // Re-init hero animations when returning to home
-  if (p === 'home') { heroRestartTyped(); }
+  if (p === 'home' && typeof heroRestartTyped === 'function') { heroRestartTyped(); }
   // Page-specific init hooks
   if(typeof _pageInits!=='undefined'&&_pageInits[p]){_pageInits[p]();}
 }
@@ -1652,6 +1652,18 @@ function _renderBlogGrid() {
   +'<span class="gll-link" onclick="showPage(\'reviews\')" style="margin-top:4px;">💬 Suggest a Topic</span></div>';
 }
 
+var _blogLiCache = {};
+function copyBlogLi(id) {
+  var txt = _blogLiCache[id] || '';
+  if (!txt) { showToast('No LinkedIn text saved for this post.'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){ showToast('LinkedIn post copied — paste into Buffer.'); },
+      function(){ showToast('Copy failed — select the text manually.'); });
+  } else {
+    showToast('Clipboard unavailable in this browser.');
+  }
+}
+
 function _renderBlogAdminPanel() {
   var el = document.getElementById('admin-blog-panel');
   if (!el || !window._sb) return;
@@ -1660,11 +1672,16 @@ function _renderBlogAdminPanel() {
     if (res.error) { el.innerHTML = '<p style="color:var(--rd);font-size:.78rem;">Error: '+res.error.message+'</p>'; return; }
     var posts = res.data || [];
     if (!posts.length) { el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">No posts yet. Click "+ New Post" to create one.</p>'; return; }
+    _blogLiCache = {};
     el.innerHTML = posts.map(function(p) {
+      _blogLiCache[p.id] = p.linkedin_text || '';
+      var liBtn = (p.linkedin_text && p.linkedin_text.trim())
+        ? '<button onclick="copyBlogLi(\''+p.id+'\')" class="abp-btn">Copy LinkedIn</button>' : '';
       return '<div class="abp-row">'
         +'<div class="abp-info"><div class="abp-title">'+p.title+'</div>'
         +'<div class="abp-meta">'+p.date_label+' · '+p.tag+' · '+(p.published?'<span style="color:var(--gn);">Published</span>':'<span style="color:var(--mt);">Draft</span>')+'</div></div>'
         +'<div class="abp-actions">'
+        +liBtn
         +'<button onclick="openBlogEditor(\''+p.id+'\')" class="abp-btn">Edit</button>'
         +'<button onclick="deleteBlogPost(\''+p.id+'\',\''+p.title.replace(/'/g,"\\'")+'\')" class="abp-btn abp-btn-del">Delete</button>'
         +'</div></div>';
@@ -1681,6 +1698,7 @@ function openBlogEditor(id) {
   document.getElementById('bee-date').value = '';
   document.getElementById('bee-tag').value = '';
   document.getElementById('bee-body').value = '';
+  var _liReset = document.getElementById('bee-linkedin'); if (_liReset) _liReset.value = '';
   document.getElementById('bee-published').checked = true;
   document.getElementById('bee-modal-title').textContent = 'New Post';
   document.getElementById('bee-save-btn').textContent = 'Save Post';
@@ -1694,6 +1712,7 @@ function openBlogEditor(id) {
         document.getElementById('bee-date').value = p.date_label;
         document.getElementById('bee-tag').value = p.tag;
         document.getElementById('bee-body').value = p.body;
+        var liEl = document.getElementById('bee-linkedin'); if (liEl) liEl.value = p.linkedin_text || '';
         document.getElementById('bee-published').checked = !!p.published;
         document.getElementById('bee-modal-title').textContent = 'Edit Post';
       }
@@ -1724,10 +1743,12 @@ function saveBlogPost() {
   var tag        = document.getElementById('bee-tag').value.trim();
   var body       = document.getElementById('bee-body').value.trim();
   var published  = document.getElementById('bee-published').checked;
+  var liEl       = document.getElementById('bee-linkedin');
+  var linkedin   = liEl ? liEl.value.trim() : '';
   if (!title || !slug || !date_label || !body) { showToast('Please fill in all required fields.'); return; }
   var btn = document.getElementById('bee-save-btn');
   btn.disabled = true; btn.textContent = 'Saving…';
-  var record = {slug:slug,title:title,date_label:date_label,tag:tag||'Article',body:body,published:published,updated_at:new Date().toISOString()};
+  var record = {slug:slug,title:title,date_label:date_label,tag:tag||'Article',body:body,linkedin_text:linkedin,published:published,updated_at:new Date().toISOString()};
   var op = id ? _sb.from('blog_posts').update(record).eq('id',id) : _sb.from('blog_posts').insert(record);
   op.then(function(res) {
     btn.disabled = false; btn.textContent = 'Save Post';
