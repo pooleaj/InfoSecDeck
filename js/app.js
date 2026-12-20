@@ -20,6 +20,7 @@ function showPage(p){
   // Close interview modal if open (prevent stuck overflow:hidden)
   var im=document.getElementById('iprep-modal');
   if(im&&im.classList.contains('open')){im.classList.remove('open');document.body.style.overflow='';}
+  if(typeof closeCert==='function')closeCert();
   // Re-init hero animations when returning to home
   if (p === 'home' && typeof heroRestartTyped === 'function') { heroRestartTyped(); }
   _syncHash(p);
@@ -254,6 +255,12 @@ Object.keys(ISD_DATA.certAliases).forEach(function(k){ CERTS[k] = CERTS[ISD_DATA
   var rows = document.querySelectorAll('.ctier-row .cdomains');
   var L = ISD_DATA.ladder && ISD_DATA.ladder.rows;
   if (!L) return;
+  // Domain names label each column in the stacked (narrow-screen) layout, where the header row is hidden
+  var names = Array.prototype.map.call(document.querySelectorAll('.cdom-hname'), function(n){ return n.textContent.replace(/\s*New$/, '').trim(); });
+  document.querySelectorAll('.cdomain-col').forEach(function(col){
+    var i = Array.prototype.indexOf.call(col.parentNode.children, col);
+    if (names[i]) col.setAttribute('data-domain', names[i]);
+  });
   L.forEach(function(row, ri){
     var cols = rows[ri] && rows[ri].querySelectorAll('.cdomain-col');
     if (!cols) return;
@@ -273,12 +280,101 @@ Object.keys(ISD_DATA.certAliases).forEach(function(k){ CERTS[k] = CERTS[ISD_DATA
           el.setAttribute('data-desc', b.desc);
           el.setAttribute('data-cert-key', b.id);
           el.setAttribute('onclick', "openCert('" + b.id + "')");
-          el.textContent = b.short;
+          el.innerHTML = b.short; // trusted repo data; a few labels carry a NEW chip
+          // Hover extras: exam cost and validity, pulled from the cert record
+          var rec = CERTS[b.id], meta = [];
+          if (rec) {
+            var pm = (rec.issuer || '').match(/\$[\d,]+/), vm = ((rec.issuer || '') + ' ' + (rec.desc || '')).match(/(\d+)[- ]year validity/i);
+            if (pm) meta.push('Exam ~' + pm[0]);
+            if (vm) meta.push(vm[1] + '-yr validity');
+          }
+          if (meta.length) el.setAttribute('data-meta', '\n' + meta.join(' · '));
         }
         col.appendChild(el);
       });
     });
   });
+  // Long cells show 4 badges plus a "+N more" toggle so rows stay even
+  document.querySelectorAll('.cdomain-col').forEach(function(col){
+    var badges = col.querySelectorAll('.cb');
+    if (badges.length <= 5) return;
+    var extra = Array.prototype.slice.call(badges, 4);
+    extra.forEach(function(e){ e.classList.add('cb-extra'); });
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cb-more';
+    btn.textContent = '+' + extra.length + ' more';
+    btn.onclick = function(){
+      var open = col.classList.toggle('expanded');
+      btn.textContent = open ? 'Show less' : '+' + extra.length + ' more';
+    };
+    col.appendChild(btn);
+  });
+})();
+
+// ── Ladder filters: domain, vendor-neutral only, my certs ──
+var _certFilter = { dom: -1, vn: false, mine: false };
+function _certNavKeys(){
+  var out = [], seen = [];
+  var rows = document.querySelectorAll('#page-certs .ctier-row .cdomains');
+  var ncols = rows.length ? rows[0].children.length : 0;
+  for (var ci = 0; ci < ncols; ci++) {
+    rows.forEach(function(r){
+      var col = r.children[ci];
+      if (!col || col.classList.contains('cdom-off')) return;
+      col.querySelectorAll('.cb[data-cert-key]').forEach(function(b){
+        var k = b.getAttribute('data-cert-key');
+        if (b.classList.contains('cf-hide') || !CERTS[k] || seen.indexOf(CERTS[k]) !== -1) return;
+        seen.push(CERTS[k]); out.push(k);
+      });
+    });
+  }
+  return out;
+}
+function certFilterApply(){
+  var f = _certFilter, box = document.querySelector('#page-certs .cw-inner');
+  if (!box) return;
+  box.querySelectorAll('.cdomains').forEach(function(r){
+    Array.prototype.forEach.call(r.children, function(c, i){ c.classList.toggle('cdom-off', f.dom >= 0 && i !== f.dom); });
+  });
+  box.querySelectorAll('.cdom-hcell').forEach(function(c, i){ c.classList.toggle('cdom-off', f.dom >= 0 && i !== f.dom); });
+  box.querySelectorAll('.cb').forEach(function(b){
+    var mineOk = b.classList.contains('cb-planned') || b.classList.contains('cb-inprog') || b.classList.contains('cb-done');
+    b.classList.toggle('cf-hide', (f.vn && !b.classList.contains('vn')) || (f.mine && !mineOk));
+  });
+  var on = f.dom >= 0 || f.vn || f.mine;
+  box.classList.toggle('filtering', on);
+  var n = _certNavKeys().length;
+  var cnt = document.getElementById('cf-count');
+  if (cnt) cnt.textContent = on ? n + (n === 1 ? ' cert' : ' certs') + ' shown' : '';
+  var empty = document.getElementById('cf-empty');
+  if (empty) empty.style.display = (on && !n) ? 'block' : 'none';
+  document.querySelectorAll('#cert-filters .cr-chip').forEach(function(c){
+    var k = c.getAttribute('data-f');
+    c.classList.toggle('active', k === 'vn' ? f.vn : k === 'mine' ? f.mine : k === 'clear' ? false : Number(k.slice(1)) === f.dom || (k === 'd-1' && f.dom === -1));
+  });
+}
+function certFilterSet(k){
+  var f = _certFilter;
+  if (k === 'vn') f.vn = !f.vn;
+  else if (k === 'mine') f.mine = !f.mine;
+  else if (k === 'clear') { f.dom = -1; f.vn = false; f.mine = false; }
+  else f.dom = Number(k.slice(1));
+  certFilterApply();
+}
+(function buildCertFilters(){
+  var wrap = document.getElementById('cert-filters');
+  if (!wrap) return;
+  var names = Array.prototype.map.call(document.querySelectorAll('.cdom-hname'), function(n){ return n.textContent.replace(/\s*New$/, '').trim(); });
+  var short = ['General', 'Identity', 'SOC & IR', 'Sec Eng', 'Cloud', 'AppSec', 'Offensive', 'GRC', 'DFIR', 'AI Security'];
+  var h = '<div class="cr-chips" role="group" aria-label="Filter by domain"><button class="cr-chip active" data-f="d-1" onclick="certFilterSet(\'d-1\')">All domains</button>';
+  names.forEach(function(n, i){ h += '<button class="cr-chip" data-f="d' + i + '" title="' + n + '" onclick="certFilterSet(\'d' + i + '\')">' + (short[i] || n) + '</button>'; });
+  h += '</div><div class="cr-chips" role="group" aria-label="More filters">'
+    + '<button class="cr-chip" data-f="vn" onclick="certFilterSet(\'vn\')">Vendor-neutral only</button>'
+    + '<button class="cr-chip" data-f="mine" onclick="certFilterSet(\'mine\')">My certs</button>'
+    + '<button class="cr-chip" data-f="clear" onclick="certFilterSet(\'clear\')">Clear</button>'
+    + '<span class="cf-count" id="cf-count"></span></div>';
+  wrap.innerHTML = h;
 })();
 
 // Tier→Ladder mapping
@@ -311,18 +407,75 @@ function openCert(id){
     +'</div>'
     +'<div class="cd-desc">'+c.desc+'</div>'
     +'<div class="cd-ladder-link" onclick="showPage(\'ladder\')" title="Go to Career Ladder">🪜 Career Ladder Position: '+ladderNote+'</div>'
+    +'<div class="cd-res-label">Your Progress</div>'
+    +'<div class="cd-status" id="cd-status"></div>'
     +'<div class="cd-res-label">Study Resources</div>'
     +'<div class="rlinks">'+links+'</div>'
-    +'<p class="affn" style="margin-top:10px;">★ Course and book links may be affiliate links.</p>';
+    +'<p class="affn" style="margin-top:10px;">★ Course and book links may be affiliate links.</p>'
+    +'<div class="cd-nav" id="cd-nav"></div>';
+  _certCurId=id;
+  _certProgKey=id;
+  document.querySelectorAll('#page-certs .cb[data-cert-key]').forEach(function(b){
+    if(_certProgKey===id&&CERTS[b.getAttribute('data-cert-key')]===c)_certProgKey=b.getAttribute('data-cert-key');
+  });
+  _renderCertStatus();
+  var keys=_certNavKeys(),idx=-1;
+  keys.forEach(function(k,i){if(CERTS[k]===c)idx=i;});
+  var nav=document.getElementById('cd-nav');
+  if(idx<0||keys.length<2){nav.style.display='none';}
+  else{nav.innerHTML='<button class="cd-nav-btn" onclick="certNav(-1)" aria-label="Previous certification">&larr; Prev</button>'
+    +'<span class="cd-nav-pos">'+(idx+1)+' / '+keys.length+'</span>'
+    +'<button class="cd-nav-btn" onclick="certNav(1)" aria-label="Next certification">Next &rarr;</button>';}
+  panel.querySelector('.cdm-card').scrollTop=0;
   panel.classList.add('open');
-  setTimeout(function(){
-    var rect=panel.getBoundingClientRect();
-    var target=window.pageYOffset+rect.top-80;
-    window.scrollTo({top:Math.max(0,target),behavior:'smooth'});
-  },60);
+  document.body.style.overflow='hidden';
 }
 
-function closeCert(){document.getElementById('cert-detail-panel').classList.remove('open');}
+var _certCurId=null,_certProgKey=null;
+var _CERT_STATES=[['planned','Planned'],['inprog','In progress'],['done','Earned']];
+function _renderCertStatus(){
+  var el=document.getElementById('cd-status');
+  if(!el)return;
+  var cur=getCertProgress()[_certProgKey];
+  el.innerHTML=_CERT_STATES.map(function(s){
+    return '<button class="cd-st'+(cur===s[0]?' on':'')+'" data-s="'+s[0]+'" aria-pressed="'+(cur===s[0])+'" onclick="setCertStatus(\''+s[0]+'\')">'+s[1]+'</button>';
+  }).join('');
+}
+// Sets (or, on a second click, clears) this cert's progress, same storage and sync as the right-click cycle
+function setCertStatus(status){
+  var key=_certProgKey;
+  if(!key)return;
+  var prog=getCertProgress();
+  if(prog[key]===status){delete prog[key];status=null;}else{prog[key]=status;}
+  saveCertProgress(prog);
+  if(typeof syncCertProgressToDB==='function')syncCertProgressToDB(key,status);
+  document.querySelectorAll('.cb[data-cert-key="'+key+'"]').forEach(function(b){
+    b.classList.remove('cb-planned','cb-inprog','cb-done');
+    if(status)b.classList.add('cb-'+status);
+  });
+  updateCPTSummary();
+  _renderCertStatus();
+}
+function certNav(dir){
+  var keys=_certNavKeys(),idx=-1;
+  keys.forEach(function(k,i){if(CERTS[k]===CERTS[_certCurId])idx=i;});
+  if(idx<0||keys.length<2)return;
+  openCert(keys[(idx+dir+keys.length)%keys.length]);
+}
+document.addEventListener('keydown',function(e){
+  var p=document.getElementById('cert-detail-panel');
+  if(!p||!p.classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  e.preventDefault();
+  certNav(e.key==='ArrowRight'?1:-1);
+});
+
+function closeCert(){
+  var panel=document.getElementById('cert-detail-panel');
+  if(!panel||!panel.classList.contains('open'))return;
+  panel.classList.remove('open');
+  document.body.style.overflow='';
+}
 
 
 // ══════════════════════ DOMAIN DATA ══════════════════════
@@ -3569,6 +3722,7 @@ function updateCPTSummary(){
   if(d)d.textContent='✅ '+counts.done+' earned';
   if(i)i.textContent='⏳ '+counts.inprog+' in progress';
   if(p)p.textContent='📌 '+counts.planned+' planned';
+  if(typeof certFilterApply==='function')certFilterApply(); // "My certs" filter follows progress changes
 }
 function resetCertProgress(){
   if(!confirm('Reset all cert progress? This cannot be undone.'))return;
@@ -8979,6 +9133,7 @@ _pageInits.profile = (function(_o) {
     'iprep-modal':       { label: 'Interview prep',       close: function () { closeIprepModal(); } },
     'job-detail-modal':  { label: 'Job details',          close: function () { closeJobDetail(); } },
     'cert-compare-modal':{ label: 'Compare certifications', close: function () { closeCertCompare(); } },
+    'cert-detail-panel': { label: 'Certification details', close: function () { closeCert(); } },
     'dc-modal':          { label: 'Daily challenge',      close: function () { closeDCModal(); } },
     'quiz-modal':        { label: 'Career quiz',          close: function () { closeQuizModal(); } },
     'auth-modal':        { label: 'Sign in',              close: function () { closeAuthModal(); } },

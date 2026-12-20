@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=46">
+<link rel="stylesheet" href="css/styles.css?v=54">
 </head>
 <body>
 <!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
@@ -1082,7 +1082,7 @@
   <div class="cert-header a1">
     <div class="ey">Certifications &amp; Training</div>
     <div class="st" style="margin-bottom:6px;">Cert Roadmap by Domain &amp; Career Stage</div>
-    <p style="font-size:.78rem;color:var(--mt);line-height:1.6;">Hover any badge for details. Click to expand full info. Columns = domains &middot; rows = career stage.</p>
+    <p class="cert-sub">Click any badge for full details. Columns = domains &middot; rows = career stage.</p>
     <div class="cpt-summary" id="cpt-summary">
       <button class="cpt-compare-btn" onclick="openCertCompare()"><svg class="ic ic-scale" aria-hidden="true"><use href="#i-scale"/></svg> Compare Certs</button>
     </div>
@@ -1096,6 +1096,9 @@
       <div class="cl-item"><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--or);margin-right:4px;vertical-align:middle;"></span>Vendor-specific</div>
     </div>
   </div>
+
+  <div class="cert-filters" id="cert-filters"></div>
+  <div class="cf-empty" id="cf-empty" style="display:none;">No certs match these filters. <button class="cr-chip" onclick="certFilterSet('clear')">Clear filters</button></div>
 
   <!-- Cert ROI Calculator -->
   <div class="cert-roi-tool" id="cert-roi-tool">
@@ -1134,7 +1137,6 @@
     <div class="crt-detail" id="crt-detail"></div>
   </div>
 
-  <div class="cw-scroll-outer">
   <div class="cw-inner a2">
     <!-- Column headers -->
     <div class="cdom-header">
@@ -1258,16 +1260,9 @@
       </div>
     </div>
 
-  </div><!-- end cw-inner --><!-- end cw-inner -->
+  </div><!-- end cw-inner -->
 
-  <!-- Cert detail panel -->
-  <div class="cert-detail" id="cert-detail-panel">
-    <div class="cd-close" onclick="closeCert()">✕</div>
-    <div id="cert-detail-inner"></div>
-  </div>
-
-</div><!-- end cw-inner -->
-</div><!-- end cw-scroll-outer -->
+</div><!-- end cw -->
 <div class="footer">InfoSecDeck · Cert data sourced from vendor official sites &amp; job posting analysis 2024–2025</div>
 </div>
 
@@ -2972,6 +2967,14 @@
   </div>
 </div>
 
+<!-- ═══════════════════════════════ CERT DETAIL MODAL ═══════════════════════════════ -->
+<div id="cert-detail-panel" class="cert-detail-modal" onclick="if(event.target===this)closeCert()">
+  <div class="cdm-card">
+    <button class="cd-close" onclick="closeCert()" aria-label="Close">✕</button>
+    <div id="cert-detail-inner"></div>
+  </div>
+</div>
+
 <!-- ═══════════════════════════════ CERT COMPARE MODAL ═══════════════════════════════ -->
 <div id="cert-compare-modal" class="cert-compare-modal" onclick="if(event.target===this)closeCertCompare()">
   <div class="ccm-inner">
@@ -4229,7 +4232,7 @@
 <script src="data/ladder.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=108"></script>
+<script src="js/app.js?v=117"></script>
 <script src="js/auth.js?v=24"></script>
 
 <!-- AUTH MODAL -->
