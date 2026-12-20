@@ -186,3 +186,24 @@ test('training catalog lists the new AI-era degree programs and renders', async 
   await expect(page.locator('#page-training')).toBeVisible();
   expect(fatals).toEqual([]);
 });
+
+test('every cert badge in the page opens a cert that exists', async ({ page }) => {
+  await load(page);
+  const missing = await page.evaluate(() => {
+    const ids = new Set();
+    document.querySelectorAll('[onclick*="openCert("]').forEach((el) => {
+      for (const m of el.getAttribute('onclick').matchAll(/openCert\('([^']+)'\)/g)) ids.add(m[1]);
+    });
+    return [...ids].filter((id) => !window.CERTS[id]);
+  });
+  expect(missing, `badges pointing at unknown certs: ${missing.join(', ')}`).toEqual([]);
+});
+
+test('nav highlights the right group for pages in the dropdowns', async ({ page }) => {
+  await load(page);
+  const expected = { mock: 'tools', news: 'intel', feedback: 'community', pricing: 'community', domains: 'learn', salary: 'career', certs: 'learn' };
+  for (const [pg, group] of Object.entries(expected)) {
+    const has = await page.evaluate((p) => { window.showPage(p); return [...document.querySelectorAll('.ncat.has-active')].map((e) => e.id); }, pg);
+    expect(has, `page ${pg}`).toContain('ncat-' + group);
+  }
+});

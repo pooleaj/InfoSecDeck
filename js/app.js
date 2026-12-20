@@ -1620,7 +1620,7 @@ var POSTS = {
 };
 
 var _SITE_TITLE    = 'InfoSecDeck \u2014 Cybersecurity Career Guide';
-var _SITE_DESC     = 'Map your cybersecurity career path. Explore 15 domains, 80+ certifications, interview prep, and AI-powered resume feedback \u2014 completely free.';
+var _SITE_DESC     = 'Map your cybersecurity career path. Explore 9 security domains, 100+ certifications, interview prep, and AI-powered resume feedback \u2014 completely free.';
 var _SITE_OG_TITLE = 'InfoSecDeck \u2014 Free Cybersecurity Career Guide & Tools';
 var _SITE_URL      = 'https://infosecdeck.com/';
 
@@ -1880,12 +1880,12 @@ document.addEventListener('click', function(e) {
 
 function setActiveNav(pageId) {
   var pageToNav = {
-    home:'home', ladder:'career', domains:'career', domain:'career',
-    salary:'career', interview:'career', pivot:'career', quiz:'career',
-    certs:'learn', training:'learn', homelab:'learn', 'homelab-detail':'learn', glossary:'learn',
-    roaster:'tools', games:'tools', tools:'tools', resume:'tools',
-    threats:'intel', jobs:'intel', calendar:'intel',
-    blog:'community', reviews:'community', about:'community', stories:'community',
+    home:'home',
+    ladder:'career', 'career-ladder':'career', pivot:'career', salary:'career', quiz:'career',
+    certs:'learn', certranks:'learn', domains:'learn', domain:'learn', games:'learn', glossary:'learn', homelab:'learn', 'homelab-detail':'learn', training:'learn',
+    ats:'tools', interview:'tools', jobs:'tools', mock:'tools', radar:'tools', resume:'tools', roaster:'tools',
+    calendar:'intel', news:'intel', threats:'intel', tools:'intel',
+    about:'community', blog:'community', feedback:'community', pricing:'community', recruiters:'community', reviews:'community', stories:'community',
     profile:'home'
   };
   var cat = pageToNav[pageId] || 'home';
@@ -7226,7 +7226,7 @@ var RADAR_ADVICE = {
     high: 'Solid cert portfolio — consider expert-level creds like OSCP, CISSP, or GREM.'
   },
   domain: {
-    low: 'Study the 15 security domains in the Security Domains Explorer — focus on your target role\'s home domain first.',
+    low: 'Study the security domains in the Security Domains Explorer — focus on your target role\'s home domain first.',
     med: 'Deepen knowledge in the specific domain your target role operates in. Read threat reports, framework docs.',
     high: 'Broad domain knowledge — now specialize. Depth in 1–2 areas sets you apart.'
   },
