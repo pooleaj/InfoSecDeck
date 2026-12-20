@@ -1,0 +1,54 @@
+name: content-health
+
+# Weekly, deterministic content check (no LLM, no cost): validates data/*.js, checks every outbound link,
+# and flags past events and stale facts. Keeps one open issue labelled "content-health" up to date and
+# closes it when everything is clean. The weekly research agent (docs/weekly-research-agent.md) reads this
+# report as its starting point.
+on:
+  schedule:
+    - cron: '0 8 * * 1' # Mondays 08:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate content data
+        run: node tools/validate-data.js
+
+      - name: Check links and freshness
+        id: report
+        run: |
+          set +e
+          node tools/check-data-links.js --markdown > report.md
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the content-health issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create content-health --color 0E8A16 --description "Weekly content check" 2>/dev/null || true
+          existing=$(gh issue list --label content-health --state open --json number --jq '.[0].number // empty')
+          # "dirty" = broken links, or any non-empty past-events / stale-facts section
+          dirty=0
+          [ "${{ steps.report.outputs.exit }}" != "0" ] && dirty=1
+          awk '/^### Past events still listed/{f=1;next} /^### /{f=0} f' report.md | grep -q '^- ' && dirty=1
+          awk '/^### Stale facts/{f=1;next} /^### /{f=0} f' report.md | grep -q '^- ' && dirty=1
+          if [ "$dirty" = "1" ]; then
+            if [ -n "$existing" ]; then gh issue edit "$existing" --body-file report.md
+            else gh issue create --title "Content health: broken links or stale facts" --label content-health --body-file report.md; fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Latest weekly check is clean."
+          fi

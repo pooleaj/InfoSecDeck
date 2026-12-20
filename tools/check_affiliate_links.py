@@ -3,7 +3,7 @@
 check_affiliate_links.py
 InfoSecDeck — WAT Framework Tool
 
-Scans index.html and js/app.js for affiliate links and verifies each
+Scans index.html, js/app.js and data/*.js for affiliate links and verifies each
 one returns a valid HTTP response.
 
 Usage:
@@ -32,6 +32,10 @@ AFFILIATE_DOMAINS = [
 SCAN_FILES = [
     'index.html',
     'js/app.js',
+    'data/certs.js',
+    'data/domains.js',
+    'data/training.js',
+    'data/tools.js',
 ]
 
 # Resolve project root (one directory up from tools/)
