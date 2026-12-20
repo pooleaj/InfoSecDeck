@@ -42,6 +42,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "ISACA Certified Cybersecurity Specialist (CCS)",
       "desc": "New early-career, skills-focused cert from ISACA. Launching soon; confirm details with ISACA."
+     },
+     {
+      "id": "ccst",
+      "short": "CCST",
+      "tier": "tier-entry",
+      "kind": "vs",
+      "full": "Cisco Certified Support Technician (CCST) Cybersecurity",
+      "desc": "Low-cost entry cybersecurity cert from Cisco."
      }
     ],
     [
@@ -94,6 +102,22 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "Microsoft SC-200: Security Operations Analyst",
       "desc": "Microsoft's SOC analyst cert. Covers Defender, Sentinel, and M365 security stack."
+     },
+     {
+      "id": "ccfa",
+      "short": "CCFA",
+      "tier": "tier-entry",
+      "kind": "vs",
+      "full": "CrowdStrike Certified Falcon Administrator (CCFA)",
+      "desc": "Administering the CrowdStrike Falcon EDR platform."
+     },
+     {
+      "id": "gsoc",
+      "short": "GSOC",
+      "tier": "tier-entry",
+      "kind": "vn",
+      "full": "GIAC Security Operations Certified (GSOC)",
+      "desc": "GIAC entry-level security operations cert (new)."
      }
     ],
     [
@@ -120,6 +144,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CompTIA A+",
       "desc": "IT fundamentals cert. Covers hardware, OS, networking basics. Often the first cert for career changers entering tech."
+     },
+     {
+      "id": "cnd",
+      "short": "C|ND",
+      "tier": "tier-entry",
+      "kind": "vn",
+      "full": "EC-Council Certified Network Defender (C|ND)",
+      "desc": "Network defense cert listed on DoD 8140."
      }
     ],
     [
@@ -138,6 +170,22 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "Azure Fundamentals (AZ-900)",
       "desc": "Microsoft's cloud fundamentals cert. Required baseline before SC-500. Covers Azure services, pricing, SLAs."
+     },
+     {
+      "id": "kcsa",
+      "short": "KCSA",
+      "tier": "tier-entry",
+      "kind": "vn",
+      "full": "Kubernetes and Cloud Native Security Associate (KCSA)",
+      "desc": "Entry-level Kubernetes and cloud-native security from CNCF."
+     },
+     {
+      "id": "gcld",
+      "short": "GCLD",
+      "tier": "tier-entry",
+      "kind": "vn",
+      "full": "GIAC Cloud Security Essentials (GCLD)",
+      "desc": "Vendor-neutral cloud security foundation from GIAC."
      }
     ],
     [
@@ -190,6 +238,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "EC-Council CEH (Certified Ethical Hacker)",
       "desc": "Widely recognized entry offensive cert. More theory-focused than PNPT or OSCP. Popular in corporate procurement."
+     },
+     {
+      "id": "pjpt",
+      "short": "PJPT",
+      "tier": "tier-entry",
+      "kind": "vs",
+      "full": "TCM Security Practical Junior Penetration Tester (PJPT)",
+      "desc": "Affordable, hands-on entry pentest cert. A common step before PNPT."
      }
     ],
     [
@@ -224,7 +280,7 @@ window.ISD_DATA.ladder = {
       "short": "CCO",
       "tier": "tier-entry",
       "kind": "vs",
-      "full": "Cellebrite Certified Operator (CCO)",
+      "full": "Cellebrite Certified Operator for Inseyets (CCO)",
       "desc": "Mobile device forensics entry cert. Cellebrite is the industry standard tool for mobile forensic extraction."
      },
      {
@@ -240,7 +296,7 @@ window.ISD_DATA.ladder = {
       "short": "ACE",
       "tier": "tier-entry",
       "kind": "vn",
-      "full": "AccessData Certified Examiner (ACE)",
+      "full": "Exterro ACE (formerly AccessData Certified Examiner)",
       "desc": "Entry digital forensics cert for FTK toolkit. Covers evidence acquisition, analysis, and reporting."
      }
     ],
@@ -323,7 +379,7 @@ window.ISD_DATA.ladder = {
       "short": "CA Defender",
       "tier": "tier-mid",
       "kind": "vs",
-      "full": "CyberArk Defender (Trustee/Defender)",
+      "full": "CyberArk Defender (legacy name; now Palo Alto Networks Idira)",
       "desc": "Entry PAM cert from CyberArk. Core privileged access management concepts."
      },
      {
@@ -399,6 +455,38 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "HTB Certified Defensive Security Analyst (CDSA)",
       "desc": "Hands-on, multi-day SOC and incident-response practical from Hack The Box."
+     },
+     {
+      "id": "osda",
+      "short": "OSDA",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "OffSec Defense Analyst (OSDA)",
+      "desc": "Practical SOC analyst cert from OffSec (SOC-200)."
+     },
+     {
+      "id": "ccfh",
+      "short": "CCFH",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "CrowdStrike Certified Falcon Hunter (CCFH)",
+      "desc": "Threat hunting in the CrowdStrike Falcon platform."
+     },
+     {
+      "id": "splunk-cda",
+      "short": "SPLK-5001",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "Splunk Certified Cybersecurity Defense Analyst (SPLK-5001)",
+      "desc": "Splunk SOC analyst exam covering detection and threat hunting."
+     },
+     {
+      "id": "gcda",
+      "short": "GCDA",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "GIAC Certified Detection Analyst (GCDA)",
+      "desc": "Building and tuning detections. Fits detection engineering roles."
      }
     ],
     [
@@ -425,6 +513,22 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CompTIA SecOT+",
       "desc": "CompTIA's new OT / industrial security cert. A lower-cost on-ramp to critical-infrastructure security."
+     },
+     {
+      "id": "gmon",
+      "short": "GMON",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "GIAC Continuous Monitoring (GMON)",
+      "desc": "Security architecture and operations around continuous monitoring."
+     },
+     {
+      "id": "grid",
+      "short": "GRID",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "GIAC Response and Industrial Defense (GRID)",
+      "desc": "Detecting and responding to threats in ICS and OT environments."
      }
     ],
     [
@@ -451,6 +555,14 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "Google Professional Cloud Security Engineer",
       "desc": "Google's cloud security cert. Covers GCP IAM, network security, data protection, and compliance."
+     },
+     {
+      "id": "cka",
+      "short": "CKA",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "Certified Kubernetes Administrator (CKA)",
+      "desc": "Hands-on Kubernetes administration exam. The base for Kubernetes security work."
      }
     ],
     [
@@ -485,6 +597,14 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "OffSec Web Assessor (OSWA)",
       "desc": "24-hour practical web assessment exam. Entry point to OffSec's web track before OSWE."
+     },
+     {
+      "id": "htb-cwes",
+      "short": "CWES",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "HTB Certified Web Exploitation Specialist (CWES)",
+      "desc": "Hands-on web exploitation practical from Hack The Box."
      }
     ],
     [
@@ -519,6 +639,22 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "HTB Certified Penetration Testing Specialist (CPTS)",
       "desc": "10-day, report-graded pentest from Hack The Box. A strong skills signal and OSCP alternative."
+     },
+     {
+      "id": "crtp",
+      "short": "CRTP",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "Altered Security Certified Red Team Professional (CRTP)",
+      "desc": "Affordable, hands-on Active Directory attack lab and exam."
+     },
+     {
+      "id": "gmob",
+      "short": "GMOB",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "GIAC Mobile Device Security Analyst (GMOB)",
+      "desc": "Assessing and securing iOS and Android devices and apps."
      }
     ],
     [
@@ -561,6 +697,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CMMC Certified Professional (CCP)",
       "desc": "Cyber AB credential for CMMC compliance work with defense contractors."
+     },
+     {
+      "id": "cippe",
+      "short": "CIPP/E",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "IAPP CIPP/E (Certified Information Privacy Professional/Europe)",
+      "desc": "GDPR and European data protection law."
      }
     ],
     [
@@ -581,12 +725,12 @@ window.ISD_DATA.ladder = {
       "desc": "SANS advanced forensics cert. Covers memory forensics, timeline super-analysis, and anti-forensics."
      },
      {
-      "id": "crea",
-      "short": "CREA",
+      "id": "chfi",
+      "short": "C|HFI",
       "tier": "tier-mid",
       "kind": "vn",
-      "full": "Certified Reverse Engineering Analyst (CREA)",
-      "desc": "Foundational malware analysis and reverse engineering cert. Assembly, static/dynamic analysis, and decompilation."
+      "full": "EC-Council Computer Hacking Forensic Investigator (C|HFI)",
+      "desc": "Digital forensics cert listed on DoD 8140."
      }
     ],
     [
@@ -637,6 +781,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CompTIA AgentOps+ (coming)",
       "desc": "Coming Q2 2027. CompTIA certification for deploying, governing, and monitoring AI agents in production."
+     },
+     {
+      "id": "taise",
+      "short": "TAISE",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "CSA Trusted AI Safety Expert (TAISE)",
+      "desc": "AI safety and governance credential from the Cloud Security Alliance."
      }
     ]
    ]
@@ -676,7 +828,7 @@ window.ISD_DATA.ladder = {
       "short": "CA Sentry",
       "tier": "tier-senior",
       "kind": "vs",
-      "full": "CyberArk Sentry",
+      "full": "CyberArk Sentry (legacy name; now Palo Alto Networks Idira)",
       "desc": "Mid-level CyberArk PAM cert. Vault admin, credential rotation, session management."
      },
      {
@@ -684,7 +836,7 @@ window.ISD_DATA.ladder = {
       "short": "CA Guardian",
       "tier": "tier-senior",
       "kind": "vs",
-      "full": "CyberArk Guardian",
+      "full": "CyberArk Guardian (legacy name; now Palo Alto Networks Idira)",
       "desc": "Advanced CyberArk cert. Defender for Identity, EPM, Cloud Entitlements Manager."
      },
      {
@@ -744,7 +896,7 @@ window.ISD_DATA.ladder = {
       "short": "TOGAF",
       "tier": "tier-senior",
       "kind": "vn",
-      "full": "TOGAF 9/10 (Enterprise Architecture Framework)",
+      "full": "TOGAF Enterprise Architecture Practitioner (10th Edition)",
       "desc": "A common enterprise architecture framework cert. Relevant for senior security architects."
      },
      {
@@ -780,6 +932,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CSA CCSK (Certificate of Cloud Security Knowledge)",
       "desc": "Cloud Security Alliance's foundational cloud security cert. Vendor-neutral. Good stepping stone to CCSP."
+     },
+     {
+      "id": "gcpn",
+      "short": "GCPN",
+      "tier": "tier-senior",
+      "kind": "vn",
+      "full": "GIAC Cloud Penetration Tester (GCPN)",
+      "desc": "Penetration testing cloud environments."
      }
     ],
     [
@@ -824,6 +984,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "GIAC Web Application Penetration Tester (GWAPT)",
       "desc": "SANS web application pentesting cert. OWASP methodology, injection attacks, and exploitation."
+     },
+     {
+      "id": "osep",
+      "short": "OSEP",
+      "tier": "tier-senior",
+      "kind": "vs",
+      "full": "OffSec Experienced Penetration Tester (OSEP)",
+      "desc": "Advanced evasion and Active Directory attacks. The usual step after OSCP."
      }
     ],
     [
@@ -1091,19 +1259,11 @@ window.ISD_DATA.ladder = {
       "desc": "OffSec's advanced designation combining OSED + OSEP + OSWE. Exploit dev, evasion, and web exploitation."
      },
      {
-      "id": "crto2",
-      "short": "CRTO II",
-      "tier": "tier-principal",
-      "kind": "vs",
-      "full": "CRTO II (Certified Red Team Lead)",
-      "desc": "Advanced red team leadership cert. Covers full adversary simulation, C2 infrastructure, and team coordination."
-     },
-     {
       "id": "crtl",
       "short": "CRTL",
       "tier": "tier-principal",
       "kind": "vs",
-      "full": "CRTL – Certified Red Team Lead (Zero-Point Security)",
+      "full": "CRTL – Red Team Lead (Zero-Point Security)",
       "desc": "Zero-Point Security's red team leadership cert. Enterprise red team operations, purple teaming, and program management."
      }
     ],
