@@ -1,11 +1,24 @@
-# Weekly research agent — playbook
+# Content research agent — playbook
 
-Goal: keep infosecdeck.com current with **minimal owner effort**. Once a week the agent checks one slice of
-the site's content against primary sources and opens **one pull request**. The owner reviews and merges
-(Vercel deploys on merge). The agent never merges, never pushes to `main`, and never touches Supabase.
+Goal: keep infosecdeck.com current with **minimal owner effort**. Once a month the agent sweeps all of the
+site's reference content against primary sources and opens **one pull request**. Once a week it also drafts
+**one blog post** for the owner to publish. The owner reviews and approves (merging the PR deploys to Vercel;
+publishing a blog draft happens in the admin panel). The agent never merges, never pushes to `main`, and never
+publishes anything live on its own.
 
-Run it with `/isd-weekly-review [focus]` (see `.claude/commands/isd-weekly-review.md`). With no focus it picks
-this week's slice from the rotation below. Add `dry-run` to produce the report without a branch or PR.
+Run the monthly sweep with `/isd-weekly-review [focus]` (see `.claude/commands/isd-weekly-review.md`; the
+command name is historical). With no focus it covers every slice below. Add `dry-run` to produce the report
+without a branch or PR. The free, model-less `content-health` workflow still runs every Monday and opens an
+issue for broken links, past events and stale facts, so problems surface between sweeps.
+
+## Owner decisions that shape the content (Dec 2026)
+
+- **Tone: encouraging.** Be honest about the market, but frame it as "here is how to stand out", never as discouragement.
+- **AI Security is its own domain.** Don't fold it into other domains or demote it.
+- **Announced-but-unavailable certifications are listed, labelled "Coming <date>"** (see "Coming soon" below).
+- **No affiliate or promotional placements** (NordVPN/NordPass were removed). Don't add vendor promos or affiliate links.
+- **Soften what you cannot source.** No "market leader", "most popular", "industry-leading", unsourced counts, or vendor performance metrics.
+- **Community pages (Reviews, Wall of Wins, Feature Requests) are left alone.**
 
 ## What the agent may change
 
@@ -13,7 +26,8 @@ this week's slice from the rotation below. Add `dry-run` to produce the report w
 |---|---|---|
 | Automatic (not in this repo) | job feed, news briefing, threat feed | nothing — these run on their own |
 | **Proposes, owner approves** | `data/certs.js`, `data/tools.js`, `data/events.js`, `data/glossary.js`, `data/training.js`, `data/salaries.js`, `data/roles.js` (add or correct records) | edit in a PR |
-| **Owner-written** | `data/domains.js` narrative (`overview`, `day`, `steps`, `ai`), career pathways, voice and tone, pricing copy, blog | **never edit.** If something there looks wrong, describe it under "Needs owner" in the PR |
+| **Drafts, owner publishes** | blog posts | write a draft under `content/blog/` (see "Weekly blog draft") |
+| **Owner-written** | `data/domains.js` narrative (`overview`, `day`, `steps`, `ai`), career pathways, voice and tone, pricing copy, the existing blog posts | **never edit.** If something there looks wrong, describe it under "Needs owner" in the PR |
 
 If a change also needs hand-written HTML (a new cert needs a ladder badge in `index.html`), make it in the same
 PR and say so. Never hand-edit `js/app.js` for content.
@@ -26,35 +40,46 @@ PR and say so. Never hand-edit `js/app.js` for content.
 2. Every record you add or change gets `"verified": "YYYY-MM-DD"` (today) and `"source": "<primary URL>"`.
 3. **If you cannot confirm it from a primary source, do not publish it.** List it under "Needs owner" with what
    you found. Prices, salary figures, exam codes and retirement dates are the usual offenders.
-4. Don't copy vendor marketing numbers (detection rates, "reduces MTTR by X%") into the site.
+4. Don't copy vendor marketing numbers (detection rates, "reduces MTTR by X%", "industry-leading") into the site.
 5. Never invent a URL. Every link you write must have loaded (HTTP 200) when you checked it.
 6. Keep the site's existing style: short, plain descriptions; same field shapes as neighbouring records.
 
-## Weekly rotation (pick by ISO week number mod 4; `check-data-links` findings are always in scope)
+## Coming soon (announced, not yet available)
 
-| Week | Slice | What to check |
-|---|---|---|
-| 0 | **Certifications** | New/retiring exam versions and prices for CompTIA, ISC2, ISACA, GIAC/SANS, OffSec, Microsoft, AWS, Cisco, EC-Council, IAPP; newly launched AI-security credentials; ISC2's AI credential status |
-| 1 | **Tools and vendors** | Acquisitions, renames, discontinued products; notable new AI-SOC and AI-security tools; open-source tool repo status (archived? renamed?) |
-| 2 | **Events and glossary** | Newly announced dates for TBA events, 12-month horizon, remove anything past; new glossary terms from OWASP, NIST, MITRE, CISA releases |
-| 3 | **Market, education, frameworks** | BLS, ISC2, ISACA, SANS workforce/salary releases (annual — only act when a new edition exists); new degree/bootcamp programs; NIST/EU AI Act/CMMC/ISO changes |
+A credential the issuer has officially announced but that cannot be taken yet may be listed, using only dates the
+issuer states:
+- `issuer` ends with `· Coming <Month YYYY>` (or `· Announced, date TBA` if the issuer gave none).
+- `desc` starts with `Not yet available.` and then says what the issuer announced.
+- `source` is the issuer's announcement page; `verified` is today.
+- Do not state a price, exam code, or domain coverage the issuer has not published.
+- Each month, re-check every "Coming" record: when it becomes available, update the labels; if the issuer
+  withdrew or changed it, fix it and say so in the PR.
+
+## Monthly sweep (cover every slice; `check-data-links` findings are always in scope)
+
+| Slice | What to check |
+|---|---|
+| **Certifications** | New/retiring exam versions and prices for CompTIA, ISC2, ISACA, GIAC/SANS, OffSec, Microsoft, AWS, Cisco, EC-Council, IAPP; newly launched or newly announced AI-security credentials; status of every "Coming" record |
+| **Tools and vendors** | Acquisitions, renames, discontinued products; notable new AI-SOC and AI-security tools; open-source tool repo status (archived? renamed?) |
+| **Events and glossary** | Newly announced dates for TBA events, 12-month horizon, remove anything past; new glossary terms from OWASP, NIST, MITRE, CISA releases |
+| **Market, education, frameworks** | BLS, ISC2, ISACA, SANS workforce/salary releases (annual — only act when a new edition exists); new degree/bootcamp programs; NIST/EU AI Act/CMMC/ISO changes |
 
 ## Procedure
 
 1. `git checkout main && git pull`. Create branch `content/YYYY-MM-DD`.
 2. Read the open `content-health` issue (broken links, past events, stale facts) and
    `node tools/check-data-links.js` output. Fix broken links you can verify; otherwise list them.
-3. Research this week's slice. Prefer many small, well-sourced changes over a few large ones. Cap: **20 record
-   changes per PR**; if there is more, list the rest under "Next week".
+3. Research every slice. Prefer many small, well-sourced changes over a few large ones. Cap: **30 record
+   changes per PR**; if there is more, list the rest under "Next month".
 4. Edit `data/*.js` (JSON payload only — double quotes, no trailing commas).
 5. Run `node tools/validate-data.js`, then `npx playwright test`. Fix until both pass. Do not edit tests to make
    them pass.
-6. Commit (`Content: <slice> weekly review YYYY-MM-DD`) and open a PR using the template below. Do not merge.
+6. Commit (`Content: monthly review YYYY-MM-DD`) and open a PR using the template below. Do not merge.
 
 ## PR template
 
 ```
-## Weekly content review — <slice> — YYYY-MM-DD
+## Monthly content review — YYYY-MM-DD
 
 ### Changes
 | Record | Change (old → new) | Source | Confidence |
@@ -67,11 +92,33 @@ PR and say so. Never hand-edit `js/app.js` for content.
 ### Checked, no change
 - <items you looked at that were already correct>
 
-### Next week
+### Next month
 - <overflow>
 
 Validation: `node tools/validate-data.js` ✅ · `npx playwright test` ✅ (N/N)
 ```
+
+## Weekly blog draft
+
+One post a week, drafted for the owner to review and publish. The agent never publishes live.
+
+- **Topic:** pick from what the site's own data and the latest sweep surfaced: a new or retiring cert, a new
+  workforce report, a security framework change, a "how to start" guide, a lab walkthrough. One topic per post. Check
+  existing slugs so you don't repeat one.
+- **Voice:** encouraging, plain, practical, for career changers, students and early-career practitioners.
+  600–800 words. No hype, no promotion, no affiliate links.
+- **Facts:** every number, date, price or name comes from a primary source you loaded, and the post lists its
+  sources at the bottom. If you cannot confirm a fact, leave it out.
+- **Format:** HTML body in the same style as existing posts (`<p>`, `<h3>`, `<ul>`/`<ol>`; internal links use
+  `onclick="showPage('x');closePost();"`). `tag` is one of: Site Update, Certifications, Career Paths,
+  Resume & Job Search, Career Advice, News. Also write a short LinkedIn text for the post.
+- **Where it goes:** `content/blog/YYYY-MM-DD-<slug>/` containing `body.html`, `linkedin.txt` and `meta.json`
+  (`title`, `slug`, `tag`, `date_label`). Open one PR per post (branch `blog/YYYY-MM-DD`) so the owner can
+  read it like any other change.
+- **Publishing:** the owner publishes it by running
+  `python3 tools/publish_blog_post.py --title ... --slug ... --body-file content/blog/.../body.html --tag ... --linkedin-file content/blog/.../linkedin.txt`
+  (creates an unpublished draft in Supabase), then reviewing and publishing it in Profile → Admin → Blog Posts.
+  The agent does not run that tool against production unless the owner has said so.
 
 ## Guardrails
 
@@ -84,7 +131,8 @@ Validation: `node tools/validate-data.js` ✅ · `npx playwright test` ✅ (N/N)
 
 ## Where it runs
 
-Not decided yet — needs the owner's approval because it spends model tokens every week. Options: a Claude Code
-scheduled routine (`/schedule`), or a GitHub Action calling the Claude API with a repo secret. Until then run
-`/isd-weekly-review` manually. The deterministic `content-health` workflow (no model, no cost) already runs
-every Monday.
+Not decided yet — needs the owner's approval because it spends model tokens. The planned shape is one monthly
+sweep and one weekly blog draft. Options: Claude Code scheduled routines (`/schedule`), or GitHub Actions calling
+the Claude API with a repo secret. A GitHub cron workflow is auto-disabled after about 60 days of repo inactivity,
+so a routine is the safer choice. Until then run `/isd-weekly-review` manually. The deterministic `content-health`
+workflow (no model, no cost) already runs every Monday.

@@ -19,8 +19,6 @@ import os
 
 # Affiliate domains to scan for
 AFFILIATE_DOMAINS = [
-    'go.nordvpn.net',
-    'go.nordpass.io',
     'tryhackme.com',
     'hackthebox.com',
     'udemy.com',

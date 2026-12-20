@@ -1,0 +1,11 @@
+AI security certifications: what you can take now, and what is coming.
+
+Available now: CompTIA SecAI+, ISACA AAISM, AAIA and AAIR, IAPP AIGP.
+
+Announced: ISACA AAIG (Feb 2, 2027), GIAC GAIPT (Feb 9, 2027), CompTIA AgentOps+ (Q2 2027), and an ISC2 AI security credential now in pilot.
+
+My advice: build the security foundation first, match the credential to your track, and do not wait on launch dates.
+
+Free guide on InfoSecDeck: https://infosecdeck.com/#blog
+
+#cybersecurity #ai #certifications

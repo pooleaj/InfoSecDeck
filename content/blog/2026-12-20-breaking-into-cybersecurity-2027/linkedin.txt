@@ -1,0 +1,11 @@
+Thinking about breaking into cybersecurity? Here is what the data says.
+
+The good news: the U.S. Bureau of Labor Statistics projects 21% growth for information security analysts from 2025 to 2035, with about 14,100 openings a year.
+
+The honest news: ISC2's 2026 workforce study found 63% of teams are short-staffed, but 38% also report hiring freezes. Employers want people who can show real skills.
+
+My plan: learn networking and Linux, earn Security+, build a home lab and write up what you find, pick a specific first role, and add some AI fluency.
+
+Full post on InfoSecDeck (free): https://infosecdeck.com/#blog
+
+#cybersecurity #careerchange #infosec
