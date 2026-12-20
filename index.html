@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=54">
+<link rel="stylesheet" href="css/styles.css?v=55">
 </head>
 <body>
 <!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
@@ -169,6 +169,10 @@
         <div class="ndi" onclick="showPage('home');openHomeQuiz();closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Career Quiz</span><span class="ndi-desc">3 minutes to find the path that fits you</span></div>
+        </div>
+        <div class="ndi" onclick="showPage('cipher');closeAllDrops()">
+          <span class="ndi-icon"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></span>
+          <div class="ndi-text"><span class="ndi-label">Talk to Cipher <span class="ndi-pro-badge">AI</span></span><span class="ndi-desc">An 8-minute conversation that recommends your path</span></div>
         </div>
         <div class="ndi" onclick="showPage('ladder');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg></span>
@@ -3514,6 +3518,84 @@
 </div>
 
 <!-- ═══════════════════════════ MOCK INTERVIEW ═══════════════════════════ -->
+<!-- ═══════════════ CIPHER: AI CAREER GUIDE ═══════════════ -->
+<div class="page" id="page-cipher">
+<div class="cx-wrap">
+
+  <!-- Intro -->
+  <section id="cx-intro" class="cx-screen">
+    <div class="cx-eyebrow"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg> Cipher &middot; AI career guide</div>
+    <h1 class="cx-h1">Talk it through with Cipher</h1>
+    <p class="cx-lead">A short conversation, one question at a time. Cipher learns how you like to work and what you can realistically commit, then recommends the paths that fit you, a first cert, and a 90-day plan.</p>
+    <ul class="cx-points">
+      <li><svg class="ic ic-timer" aria-hidden="true"><use href="#i-timer"/></svg> About 8 minutes</li>
+      <li><svg class="ic ic-message-square" aria-hidden="true"><use href="#i-message-square"/></svg> One question at a time, with follow-ups</li>
+      <li><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg> A saved plan you can come back to</li>
+    </ul>
+    <div class="cx-cta-row">
+      <button type="button" class="hero-btn-quiz" id="cx-start" onclick="cxStart()">Start the conversation</button>
+      <button type="button" class="hero-btn-explore" id="cx-resume" style="display:none" onclick="cxResume()">Continue where you left off</button>
+      <button type="button" class="hero-btn-explore" id="cx-last" style="display:none" onclick="cxShowLast()">View my last plan</button>
+    </div>
+    <div class="cx-usage" id="cx-usage" aria-live="polite"></div>
+    <div class="cx-alt">Short on time? <a href="#" onclick="showPage('home');openHomeQuiz();return false;">Take the 3-minute quiz</a> instead.</div>
+    <p class="cx-fine">Cipher is an AI career guide, not a counselor or recruiter. Its suggestions are starting points, not guarantees. Please don&rsquo;t share names, addresses, or employer details.</p>
+  </section>
+
+  <!-- Conversation -->
+  <section id="cx-chat" class="cx-screen" style="display:none">
+    <div class="cx-chat-head">
+      <div class="cx-chat-who"><span class="cx-avatar"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></span><div><div class="cx-chat-name">Cipher</div><div class="cx-chat-sub">AI career guide</div></div></div>
+      <div class="cx-steps" id="cx-steps" aria-label="Progress"><span class="cx-step" data-p="1">Start</span><span class="cx-step" data-p="2">How you work</span><span class="cx-step" data-p="3">Your reality</span><span class="cx-step" data-p="4">Goals</span></div>
+    </div>
+    <div class="cx-log" id="cx-log" role="log" aria-live="polite"></div>
+    <div class="cx-error" id="cx-error" role="alert" style="display:none"></div>
+    <div class="cx-composer">
+      <textarea id="cx-input" rows="2" maxlength="1200" placeholder="Type your answer. Enter to send, Shift+Enter for a new line." aria-label="Your answer"></textarea>
+      <button type="button" class="hero-btn-quiz" id="cx-send" onclick="cxSend()">Send</button>
+    </div>
+    <div class="cx-chat-foot">
+      <button type="button" class="cx-link" id="cx-finish-early" style="display:none" onclick="cxFinish()">I&rsquo;ve said enough. Build my plan now</button>
+      <button type="button" class="cx-link cx-link--dim" onclick="cxLeave()">Save and leave</button>
+    </div>
+  </section>
+
+  <!-- Building the plan -->
+  <section id="cx-building" class="cx-screen cx-center" style="display:none">
+    <div class="cx-spinner" aria-hidden="true"></div>
+    <h2 class="cx-h2">Putting your plan together</h2>
+    <p class="cx-lead">Cipher is matching what you said against every career path and cert on the site. This takes about 20 seconds.</p>
+  </section>
+
+  <!-- Result -->
+  <section id="cx-result" class="cx-screen" style="display:none"></section>
+
+</div>
+</div>
+
+<!-- Quiz or Cipher? -->
+<div id="path-chooser-modal" class="cx-modal" onclick="if(event.target===this)closePathChooser()" aria-label="Find your path">
+  <div class="cx-modal-panel">
+    <button type="button" class="cx-modal-x" onclick="closePathChooser()" aria-label="Close">&#10005;</button>
+    <div class="cx-eyebrow">Not sure yet?</div>
+    <h2 class="cx-h2">Two ways to find your fit</h2>
+    <div class="cx-choices">
+      <button type="button" class="cx-choice" onclick="closePathChooser();showPage('home');openHomeQuiz()">
+        <span class="cx-choice-i"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg></span>
+        <span class="cx-choice-t">Quick quiz</span>
+        <span class="cx-choice-m">About 3 minutes &middot; free, no account</span>
+        <span class="cx-choice-d">15 questions and a ranked list of roles that match how you work.</span>
+      </button>
+      <button type="button" class="cx-choice cx-choice--rec" onclick="closePathChooser();showPage('cipher')">
+        <span class="cx-choice-i"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></span>
+        <span class="cx-choice-t">Talk it through with Cipher</span>
+        <span class="cx-choice-m">About 8 minutes &middot; free account</span>
+        <span class="cx-choice-d">A conversation with follow-ups, ending in your top paths, a first cert, and a 90-day plan.</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="page" id="page-mock">
 <div class="mock-wrap">
 
@@ -3696,6 +3778,7 @@
           <li>Certification Tracker</li>
           <li>Salary Guide</li>
           <li>Career Quiz</li>
+          <li>Cipher AI career guide: 1 conversation/month</li>
           <li>3 Resume Roasts/month</li>
           <li>Live Job Board</li>
         </ul>
@@ -3706,6 +3789,7 @@
         <div class="pauth-plan-price">Everything in Free, plus</div>
         <ul class="pauth-plan-features">
           <li>Unlimited AI Resume Analysis</li>
+          <li>Cipher AI career guide: 3 conversations/month</li>
           <li>Full Career Pivot Roadmap</li>
           <li>AI Mock Interviews (voice)</li>
           <li>ATS Job Match Scanner</li>
@@ -3856,6 +3940,7 @@
         <ul class="pg-pro-feature-list">
           <li><span class="pg-diamond">&#9670;</span><span>Resume Roaster Pro<span class="pg-pro-sub">Deep AI analysis + ATS score</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>Career Pivot Advisor Pro<span class="pg-pro-sub">Full AI roadmap to target role</span></span></li>
+          <li><span class="pg-diamond">&#9670;</span><span>Cipher AI Career Guide<span class="pg-pro-sub">3 conversations a month (Free: 1)</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>Interview Prep Pro<span class="pg-pro-sub">Full Q&amp;A + AI follow-ups</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>ATS Job Match Scanner<span class="pg-pro-sub">JD vs profile % match</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>Cert ROI Calculator<span class="pg-pro-sub">Salary lift per certification</span></span></li>
@@ -4234,8 +4319,8 @@
 <script src="data/ladder.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=118"></script>
-<script src="js/auth.js?v=24"></script>
+<script src="js/app.js?v=119"></script>
+<script src="js/auth.js?v=25"></script>
 
 <!-- AUTH MODAL -->
 <!-- Career Quiz Modal -->

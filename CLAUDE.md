@@ -74,6 +74,12 @@ Don't introduce emoji that aren't in the map (they'd render as text emoji). Typo
 - Env vars consumed by functions: see `.env.example`; set with `supabase secrets set`.
 - Key tables: `profiles` (plan, stripe_customer_id, purchases, has_resume),
   `feature_usage` (rate limits), `feedback_*`, `jobs`/`jobs_preview`, `blog_posts`.
+- **Cipher** (the AI career guide, `#page-cipher`, nav Career > Talk to Cipher): edge function `career-advisor`
+  (actions `status` / `start` / `message` / `finish` / `abandon`), table `advisor_sessions` (migration
+  `20261221_advisor_sessions.sql`, written only by the function). Free 1 / Pro 3 conversations a month
+  (`feature_usage`, feature `advisor`, counted at start). Turns run on `CLAUDE_MODEL_FAST` (thinking disabled), the
+  recommendation on `CLAUDE_MODEL_SMART`. It reads `data/domains.js`, `roles.js`, `certs.js` from infosecdeck.com so it
+  can only recommend paths and certs that exist on the site. The assistant is always an AI career guide, never a counselor.
 - AI/paid features are rate-limited (`feature_usage`: free 3/mo, pro 30/mo). Don't call
   Claude before checking the limit; return `_usageInfo` on success.
 

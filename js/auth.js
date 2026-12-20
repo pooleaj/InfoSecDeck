@@ -206,6 +206,7 @@ function _updateJoinCard() {
     if (memberEl)   memberEl.style.display   = 'none';
   }
   if (typeof renderHeroQuickStart === 'function') renderHeroQuickStart();
+  if (typeof cxOnAuthChange === 'function') cxOnAuthChange();
 }
 
 function _renderMemberBanner() {

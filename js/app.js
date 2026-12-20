@@ -1766,7 +1766,7 @@ document.addEventListener('click', function(e) {
 function setActiveNav(pageId) {
   var pageToNav = {
     home:'home',
-    ladder:'career', 'career-ladder':'career', pivot:'career', salary:'career', quiz:'career',
+    ladder:'career', 'career-ladder':'career', pivot:'career', salary:'career', quiz:'career', cipher:'career',
     certs:'learn', certranks:'learn', domains:'learn', domain:'learn', games:'learn', glossary:'learn', homelab:'learn', 'homelab-detail':'learn', training:'learn',
     ats:'tools', interview:'tools', jobs:'tools', mock:'tools', radar:'tools', resume:'tools', roaster:'tools',
     calendar:'intel', news:'intel', threats:'intel', tools:'intel',
@@ -3616,7 +3616,7 @@ function buildSearchIndex(){
     {label:'Resume Roaster',sub:'AI-powered resume analysis',page:'roaster'},{label:'Security Challenges',sub:'CTF, packet detective & more',page:'games'},
     {label:'Threat Landscape',sub:'Curated news & advisories',page:'threats'},{label:'Job Board',sub:'Curated listings by domain',page:'jobs'},
     {label:'Blog',sub:'Career insights & site updates',page:'blog'},{label:'Reviews',sub:'Community feedback & ratings',page:'reviews'},
-    {label:'About',sub:'Who built this & why',page:'about'},{label:'Career Quiz',sub:'Find your cybersecurity role',page:'home'},
+    {label:'About',sub:'Who built this & why',page:'about'},{label:'Career Quiz',sub:'Find your cybersecurity role',page:'home'},{label:'Cipher, AI career guide',sub:'An 8-minute conversation that recommends your path',page:'cipher'},
     {label:'Career Roadmap',sub:'Visual career path explorer',page:'roadmap'},{label:'Tool Encyclopedia',sub:'80+ security tools catalogued',page:'tools'},
     {label:'CTF & Conference Calendar',sub:'Upcoming security events',page:'calendar'},{label:'Resume Templates',sub:'Role-specific resume guides',page:'resume'},
     {label:'Wall of Wins',sub:'Community success stories',page:'stories'},
@@ -4662,7 +4662,7 @@ function openQuizFloat(){
   if(btn){btn.classList.remove('qfb-glow');try{localStorage.setItem('isd_quiz_float_seen','1');}catch(e){}}
   // Close any open daily challenge modal first
   if(typeof closeDCModal==='function')closeDCModal();
-  openHomeQuiz();
+  openPathChooser();
 }
 
 // Patch showPage to manage quiz float visibility + DC badge
@@ -9137,6 +9137,7 @@ _pageInits.profile = (function(_o) {
     'dc-modal':          { label: 'Daily challenge',      close: function () { closeDCModal(); } },
     'quiz-modal':        { label: 'Career quiz',          close: function () { closeQuizModal(); } },
     'auth-modal':        { label: 'Sign in',              close: function () { closeAuthModal(); } },
+    'path-chooser-modal':{ label: 'Find your path',       close: function () { closePathChooser(); } },
     'blog-edit-modal':   { label: 'Edit blog post',       close: function () { closeBlogEditor(); } }
   };
   var OPEN_CLASSES = ['open', 'ccm-open', 'dc-modal-open'];
@@ -9230,7 +9231,7 @@ document.documentElement.classList.add('js-hp3');
 
 // Guests pick where they are starting. "Not sure yet" opens the quiz.
 function heroDoor(kind) {
-  if (kind === 'unsure') { openHomeQuiz(); return; }
+  if (kind === 'unsure') { openPathChooser(); return; }
   if (kind === 'student') { showPage('training'); return; }
   if (kind === 'practitioner') { showPage('certs'); return; }
   // career changers: the plain-English first-role guide when it has loaded, else the career ladder
@@ -9241,6 +9242,8 @@ function heroDoor(kind) {
 
 function _heroNextStep(p) {
   var prog = getCertProgress(), inprog = Object.keys(prog).filter(function (k) { return prog[k] === 'inprog' && CERTS[k]; })[0];
+  var cx = null; try { cx = JSON.parse(localStorage.getItem('isd_cipher') || 'null'); } catch (e) {}
+  if (!p.targetRole && cx && cx.top && cx.top.length) return { t: 'Review your Cipher plan', d: 'Your best fit: ' + cx.top[0].name + '. Set it as your target role to unlock your roadmap.', b: 'Open my plan', go: function () { showPage('cipher'); } };
   if (!p.targetRole) return { t: 'Set your target role', d: 'It unlocks your salary view, job matches, and roadmap.', b: 'Open my profile', go: function () { showPage('profile'); } };
   if (inprog) return { t: 'Keep going: ' + CERTS[inprog].name, d: 'Your study plan is in progress.', b: 'Open cert tracker', go: function () { showPage('certs'); } };
   if (localStorage.getItem('isd_quiz_done') !== '1') return { t: 'Not sure this is the right role?', d: 'The Career Quiz compares you with every path.', b: 'Take the quiz', go: function () { openHomeQuiz(); } };
@@ -9432,3 +9435,228 @@ var ISD_ICONS = (function () {
   return { scan: scan };
 })();
 if (document.title) document.title = document.title.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]\s*/gu, '');
+
+
+// ─── CIPHER: AI career guide (edge function career-advisor) ──────────────────────────────────────────────
+var _cx = { id: null, busy: false, active: null, latest: null, usage: null, pendingStart: false };
+var CX_PARTS = 4;
+
+function openPathChooser() { var m = document.getElementById('path-chooser-modal'); if (m) m.classList.add('open'); }
+function closePathChooser() { var m = document.getElementById('path-chooser-modal'); if (m) m.classList.remove('open'); }
+
+function _cxSignedIn() { return !!(window._supabaseSession && window._supabaseSession.access_token); }
+function _cxEl(id) { return document.getElementById(id); }
+async function _cxCall(payload) {
+  var r = await fetch(EDGE_BASE + '/career-advisor', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + window._supabaseSession.access_token },
+    body: JSON.stringify(payload)
+  });
+  var d = {}; try { d = await r.json(); } catch (e) {}
+  return { ok: r.ok, status: r.status, data: d };
+}
+function _cxMk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function cxShow(name) {
+  ['intro', 'chat', 'building', 'result'].forEach(function (n) { var el = _cxEl('cx-' + n); if (el) el.style.display = (n === name) ? '' : 'none'; });
+  window.scrollTo(0, 0);
+}
+function _cxError(msg) { var e = _cxEl('cx-error'); if (!e) return; e.textContent = msg || ''; e.style.display = msg ? '' : 'none'; }
+
+async function cxLoadStatus() {
+  var usage = _cxEl('cx-usage'), start = _cxEl('cx-start'), resume = _cxEl('cx-resume'), last = _cxEl('cx-last');
+  if (!usage) return;
+  resume.style.display = 'none'; last.style.display = 'none'; start.disabled = false;
+  if (!_cxSignedIn()) {
+    start.textContent = 'Create a free account to start';
+    usage.textContent = 'A free account is required. Free accounts get 1 conversation a month; Pro gets 3.';
+    return;
+  }
+  start.textContent = 'Start the conversation';
+  usage.textContent = 'Checking your conversations\u2026';
+  var r = await _cxCall({ action: 'status' });
+  if (!r.ok) { usage.textContent = 'Cipher is unavailable right now. Please try again shortly.'; return; }
+  _cx.usage = r.data.usage; _cx.active = r.data.active; _cx.latest = r.data.latest;
+  var u = r.data.usage;
+  usage.textContent = '';
+  var strong = _cxMk('strong', '', u.remaining + ' of ' + u.limit);
+  usage.appendChild(strong);
+  usage.appendChild(document.createTextNode(' conversation' + (u.limit === 1 ? '' : 's') + ' left this month' + (u.plan === 'free' ? '. Pro includes 3 a month.' : '.')));
+  if (r.data.active) { resume.style.display = ''; start.style.display = 'none'; } else { start.style.display = ''; }
+  if (r.data.latest && r.data.latest.result) last.style.display = '';
+  if (!r.data.active && u.remaining === 0) { start.disabled = true; start.textContent = 'No conversations left this month'; }
+}
+
+async function cxStart() {
+  if (!_cxSignedIn()) {
+    _cx.pendingStart = true;
+    showToast('Create a free account to talk with Cipher.');
+    if (typeof openAuthModal === 'function') openAuthModal('signup');
+    return;
+  }
+  if (_cx.busy) return; _cx.busy = true;
+  var btn = _cxEl('cx-start'); btn.disabled = true; btn.textContent = 'Starting\u2026';
+  try {
+    var r = await _cxCall({ action: 'start' });
+    if (r.status === 429) { await cxLoadStatus(); return; }
+    if (!r.ok) { _cxEl('cx-usage').textContent = 'Cipher is unavailable right now. Please try again shortly.'; btn.disabled = false; btn.textContent = 'Start the conversation'; return; }
+    cxOpenChat(r.data.session);
+  } finally { _cx.busy = false; }
+}
+function cxResume() { if (_cx.active) cxOpenChat(_cx.active); }
+function cxOpenChat(session) {
+  _cx.id = session.id; _cx.turns = session.user_turns || 0;
+  var log = _cxEl('cx-log'); log.textContent = '';
+  (session.messages || []).forEach(function (m) { _cxAppend(m.role === 'assistant' ? 'bot' : 'me', m.content); });
+  _cxSteps(session.part || 1);
+  _cxError('');
+  _cxEl('cx-finish-early').style.display = session.can_finish ? '' : 'none';
+  cxShow('chat');
+  var inp = _cxEl('cx-input'); inp.value = ''; setTimeout(function () { inp.focus(); }, 80);
+}
+function _cxAppend(who, text) {
+  var log = _cxEl('cx-log');
+  var m = _cxMk('div', 'cx-msg cx-msg--' + who, text);
+  log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+}
+function _cxSteps(part) {
+  document.querySelectorAll('#cx-steps .cx-step').forEach(function (s) {
+    var n = parseInt(s.getAttribute('data-p'), 10);
+    s.classList.toggle('cx-on', n === part); s.classList.toggle('cx-done', n < part);
+  });
+}
+function _cxTyping(on) {
+  var log = _cxEl('cx-log'), t = _cxEl('cx-typing');
+  if (on && !t) { t = _cxMk('div', 'cx-typing'); t.id = 'cx-typing'; t.setAttribute('aria-label', 'Cipher is typing'); t.appendChild(document.createElement('i')); t.appendChild(document.createElement('i')); t.appendChild(document.createElement('i')); log.appendChild(t); log.scrollTop = log.scrollHeight; }
+  if (!on && t) t.remove();
+}
+async function cxSend() {
+  if (_cx.busy) return;
+  var inp = _cxEl('cx-input'), text = inp.value.trim();
+  if (!text) return;
+  _cx.busy = true; _cxError('');
+  var send = _cxEl('cx-send'); send.disabled = true; inp.disabled = true;
+  var bubble = _cxAppend('me', text); inp.value = '';
+  _cxTyping(true);
+  try {
+    var r = await _cxCall({ action: 'message', session_id: _cx.id, text: text });
+    _cxTyping(false);
+    if (!r.ok) {
+      bubble.remove(); inp.value = text;
+      if (r.status === 409 && r.data.error === 'turn_limit') { cxFinish(); return; }
+      _cxError(r.data && r.data.error === 'message_too_long' ? 'That message is too long. Please keep it under 1,200 characters.' : 'That did not go through. Please try sending it again.');
+      return;
+    }
+    var d = r.data;
+    _cxAppend('bot', d.reply); _cxSteps(d.part); _cx.turns = d.user_turns;
+    _cxEl('cx-finish-early').style.display = d.can_finish ? '' : 'none';
+    if (d.complete) { setTimeout(cxFinish, 1400); return; }
+  } catch (e) {
+    _cxTyping(false); bubble.remove(); inp.value = text; _cxError('Connection problem. Please try again.');
+  } finally { _cx.busy = false; send.disabled = false; inp.disabled = false; if (_cxEl('cx-chat').style.display !== 'none') inp.focus(); }
+}
+async function cxFinish() {
+  if (_cx.busy && !_cx.finishing) return;
+  _cx.busy = true; _cx.finishing = true;
+  cxShow('building');
+  try {
+    var r = await _cxCall({ action: 'finish', session_id: _cx.id });
+    if (!r.ok) {
+      cxShow('chat');
+      _cxError(r.data && r.data.error === 'too_early' ? 'Cipher needs a few more answers first.' : 'Cipher could not build your plan just now. Your conversation is saved. Try again in a moment.');
+      _cxEl('cx-finish-early').style.display = '';
+      return;
+    }
+    _cx.latest = { id: r.data.session_id, result: r.data.result };
+    _cxCache(r.data.result);
+    cxRenderResult(r.data.result);
+  } catch (e) {
+    cxShow('chat'); _cxError('Connection problem. Your conversation is saved. Please try again.');
+  } finally { _cx.busy = false; _cx.finishing = false; }
+}
+function cxLeave() { cxShow('intro'); cxLoadStatus(); }
+async function cxShowLast() {
+  if (_cx.latest && _cx.latest.result) { cxRenderResult(_cx.latest.result); return; }
+  var r = await _cxCall({ action: 'status' });
+  if (r.ok && r.data.latest) { _cx.latest = r.data.latest; cxRenderResult(r.data.latest.result); }
+}
+function _cxCache(res) {
+  try {
+    localStorage.setItem('isd_cipher', JSON.stringify({ at: Date.now(), top: (res.top_paths || []).map(function (p) { return { id: p.domain_id, name: p.role_title || p.domain_name }; }) }));
+  } catch (e) {}
+}
+function cxSetTarget(title) {
+  var p = loadProfile(); p.targetRole = title;
+  try { localStorage.setItem(_PROFILE_KEY, JSON.stringify(p)); } catch (e) {}
+  if (typeof _currentUser !== 'undefined' && _currentUser && typeof _sb !== 'undefined' && _sb) {
+    Promise.resolve(_sb.from('profiles').upsert({ id: _currentUser.id, target_role: title })).catch(function () {});
+  }
+  if (typeof _renderMemberBanner === 'function' && typeof _currentUser !== 'undefined' && _currentUser) _renderMemberBanner();
+  showToast('Target role set to ' + title + '.');
+}
+function _cxList(items, cls) { var ul = _cxMk('ul', 'cx-ul' + (cls ? ' ' + cls : '')); (items || []).forEach(function (t) { ul.appendChild(_cxMk('li', '', t)); }); return ul; }
+function cxRenderResult(res) {
+  var root = _cxEl('cx-result'); root.textContent = '';
+  root.appendChild(_cxMk('div', 'cx-eyebrow', 'Your plan from Cipher'));
+  root.appendChild(_cxMk('h1', 'cx-h1', 'Here is what fits you'));
+  root.appendChild(_cxMk('div', 'cx-sum', res.summary || ''));
+  if (res.confidence === 'low') root.appendChild(_cxMk('p', 'cx-note', 'Cipher did not get a lot to go on, so treat this as a starting point. You can always take the quiz to compare.'));
+
+  root.appendChild(_cxMk('div', 'cx-sec', 'Your best-fit paths'));
+  var paths = _cxMk('div', 'cx-paths');
+  (res.top_paths || []).forEach(function (p, i) {
+    var c = _cxMk('div', 'cx-path');
+    var top = _cxMk('div', 'cx-path-top');
+    top.appendChild(_cxMk('div', 'cx-path-n', (i + 1) + '. ' + p.domain_name));
+    top.appendChild(_cxMk('span', 'cx-pill cx-pill--' + p.strength, p.strength === 'strong' ? 'Strong fit' : p.strength === 'possible' ? 'Worth a look' : 'Good fit'));
+    c.appendChild(top);
+    if (p.role_title) c.appendChild(_cxMk('div', 'cx-path-role', 'Starting point: ' + p.role_title));
+    if (p.why && p.why.length) c.appendChild(_cxList(p.why));
+    if (p.watch_outs && p.watch_outs.length) c.appendChild(_cxList(p.watch_outs, 'cx-ul--warn'));
+    if (p.first_roles && p.first_roles.length) c.appendChild(_cxMk('div', 'cx-note', 'Common first roles: ' + p.first_roles.join(', ')));
+    var act = _cxMk('div', 'cx-path-actions');
+    var explore = _cxMk('button', 'cx-btn cx-btn--pri', 'Explore this path'); explore.type = 'button'; explore.onclick = function () { showDomain(p.domain_id); };
+    act.appendChild(explore);
+    if (p.role_title) { var set = _cxMk('button', 'cx-btn', 'Set as my target role'); set.type = 'button'; set.onclick = function () { cxSetTarget(p.role_title); }; act.appendChild(set); }
+    c.appendChild(act); paths.appendChild(c);
+  });
+  root.appendChild(paths);
+
+  if (res.starter_cert) {
+    root.appendChild(_cxMk('div', 'cx-sec', 'A good first cert'));
+    var cc = _cxMk('div', 'cx-cert');
+    cc.appendChild(_cxMk('div', 'cx-cert-n', res.starter_cert.name));
+    cc.appendChild(_cxMk('div', 'cx-cert-r', res.starter_cert.reason || ''));
+    var cb = _cxMk('button', 'cx-btn', 'See the cert details'); cb.type = 'button'; cb.onclick = function () { openCert(res.starter_cert.id); };
+    cc.appendChild(cb); root.appendChild(cc);
+  }
+  if (res.plan && res.plan.length) {
+    root.appendChild(_cxMk('div', 'cx-sec', 'Your first 90 days'));
+    var plan = _cxMk('div', 'cx-plan');
+    res.plan.forEach(function (ph) {
+      var d = _cxMk('div', 'cx-phase');
+      d.appendChild(_cxMk('div', 'cx-phase-w', ph.when)); d.appendChild(_cxMk('div', 'cx-phase-f', ph.focus)); d.appendChild(_cxList(ph.actions));
+      plan.appendChild(d);
+    });
+    root.appendChild(plan);
+  }
+  if (res.reality_check && res.reality_check.length) { root.appendChild(_cxMk('div', 'cx-sec', 'A realistic note')); root.appendChild(_cxList(res.reality_check)); }
+  if (res.open_questions && res.open_questions.length) { root.appendChild(_cxMk('div', 'cx-sec', 'Worth exploring next')); root.appendChild(_cxList(res.open_questions)); }
+
+  var foot = _cxMk('div', 'cx-foot');
+  var quiz = _cxMk('button', 'cx-btn', 'Compare with the quiz'); quiz.type = 'button'; quiz.onclick = function () { showPage('home'); openHomeQuiz(); };
+  var home = _cxMk('button', 'cx-btn', 'Back to home'); home.type = 'button'; home.onclick = function () { showPage('home'); };
+  foot.appendChild(quiz); foot.appendChild(home); root.appendChild(foot);
+  root.appendChild(_cxMk('p', 'cx-disc', 'Cipher is an AI career guide. This plan is based only on what you told it and is a starting point, not a guarantee or professional advice. Your plan is saved to your account.'));
+  cxShow('result');
+}
+function cxOnAuthChange() {
+  var pg = _cxEl('page-cipher');
+  if (!pg || pg.style.display !== 'block') return;
+  cxLoadStatus();
+  if (_cx.pendingStart && _cxSignedIn()) { _cx.pendingStart = false; setTimeout(cxStart, 400); }
+}
+_pageInits.cipher = function () { cxShow('intro'); cxLoadStatus(); };
+(function () {
+  var inp = _cxEl('cx-input');
+  if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); cxSend(); } });
+})();

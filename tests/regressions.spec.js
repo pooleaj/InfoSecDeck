@@ -315,3 +315,77 @@ test('icons: no mapped emoji reach the page, icons render from the sprite', asyn
   expect(leftovers.unresolved).toBe(0);
   expect(fatals).toEqual([]);
 });
+
+// ── Cipher (AI career guide): UI flow with the edge function mocked ──────────────────────────────────────
+function cipherMock(page, opts = {}) {
+  const calls = [];
+  const result = {
+    summary: 'You work help desk and like digging through logs.', confidence: 'high',
+    top_paths: [
+      { domain_id: 'soc', domain_name: 'Security Operations (SOC)', role_title: 'SOC Analyst (Tier 1)', strength: 'strong', why: ['You like logs'], watch_outs: ['Shift work'], first_roles: ['SOC Analyst'] },
+      { domain_id: 'forensics', domain_name: 'Digital Forensics & Threat Intelligence', role_title: 'Threat Intel Analyst', strength: 'good', why: ['You like puzzles'], watch_outs: [], first_roles: [] },
+    ],
+    starter_cert: { id: 'sec-plus', name: 'CompTIA Security+', reason: 'It is the common first cert.' },
+    plan: [{ when: 'Weeks 1-4', focus: 'Foundations', actions: ['Study networking'] }, { when: 'Weeks 5-8', focus: 'Lab', actions: ['Build a SIEM lab'] }, { when: 'Weeks 9-12', focus: 'Apply', actions: ['Apply to roles'] }],
+    reality_check: ['Six hours a week is slow but workable.'], open_questions: [],
+  };
+  let turns = 0;
+  return page.route('**/functions/v1/career-advisor', async (route) => {
+    const body = JSON.parse(route.request().postData() || '{}'); calls.push(body.action);
+    const reply = (obj, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(obj) });
+    if (body.action === 'status') return reply({ usage: { used: 0, limit: 1, remaining: 1, plan: 'free' }, active: null, latest: opts.latest || null });
+    if (body.action === 'start') return reply({ session: { id: 's1', part: 1, user_turns: 0, can_finish: false, messages: [{ role: 'assistant', content: 'Hi, I am Cipher.' }] }, usage: { used: 1, limit: 1, remaining: 0, plan: 'free' } });
+    if (body.action === 'message') { turns++; return reply({ reply: 'Reply ' + turns, part: Math.min(4, turns), complete: turns >= 2, user_turns: turns, can_finish: turns >= 1 }); }
+    if (body.action === 'finish') return reply({ result, session_id: 's1' });
+    return reply({ error: 'unknown_action' }, 400);
+  }).then(() => calls);
+}
+async function fakeSignIn(page) {
+  await page.evaluate(() => { window._supabaseSession = { access_token: 'test' }; window._currentUser = { id: 'u', email: 'u@example.com' }; });
+}
+
+test('cipher: a guest is asked to create an account, not sent into the conversation', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => showPage('cipher'));
+  await expect(page.locator('#cx-start')).toContainText('free account');
+  await page.evaluate(() => cxStart());
+  await expect(page.locator('#auth-modal.open')).toHaveCount(1);
+  expect(fatals).toEqual([]);
+});
+
+test('cipher: conversation runs to a plan', async ({ page }) => {
+  const fatals = await load(page);
+  await cipherMock(page);
+  await fakeSignIn(page);
+  await page.evaluate(() => showPage('cipher'));
+  await expect(page.locator('#cx-usage')).toContainText('1 of 1');
+  await page.click('#cx-start');
+  await expect(page.locator('.cx-msg--bot')).toHaveCount(1);
+  await page.fill('#cx-input', 'I work help desk.');
+  await page.click('#cx-send');
+  await expect(page.locator('.cx-msg--bot')).toHaveCount(2);
+  await expect(page.locator('#cx-finish-early')).toBeVisible();
+  await page.fill('#cx-input', 'I like logs.');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#cx-result')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('.cx-path')).toHaveCount(2);
+  await expect(page.locator('.cx-path-n').first()).toContainText('Security Operations');
+  await expect(page.locator('.cx-phase')).toHaveCount(3);
+  // actions work
+  await page.locator('.cx-btn', { hasText: 'Set as my target role' }).first().click();
+  expect(await page.evaluate(() => loadProfile().targetRole)).toBe('SOC Analyst (Tier 1)');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('isd_cipher')).top[0].id)).toBe('soc');
+  expect(fatals).toEqual([]);
+});
+
+test('cipher: the "not sure yet" door offers both the quiz and Cipher', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => heroDoor('unsure'));
+  await expect(page.locator('#path-chooser-modal.open')).toHaveCount(1);
+  await expect(page.locator('.cx-choice')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#path-chooser-modal.open')).toHaveCount(0);
+  await page.evaluate(() => heroDoor('unsure'));
+  await page.locator('.cx-choice--rec').click();
+  await expect(page.locator('#page-cipher')).toBeVisible();
+});
