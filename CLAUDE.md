@@ -11,7 +11,10 @@ TypeScript, no npm build step for the app.** Keep it that way — it's the same 
 the sibling projects (PathfinderEDU, LEAP Solutions).
 
 - `index.html` — all page content as `.page` divs (direct children of `<body>`)
-- `js/app.js` — all application logic (~9.7k lines; one file by design)
+- `js/app.js` — all application logic (~8.9k lines; one file by design)
+- `data/*.js` — **all site content** (certs, domains, roles, glossary, tools, events, training, salaries) as
+  JSON payloads on `window.ISD_DATA`, loaded before `app.js`. Each record can carry `verified` (date) and
+  `source` (URL). Edit content here, not in `app.js`, then run `node tools/validate-data.js`.
 - `js/auth.js` — Supabase auth
 - `css/styles.css` — all styling
 - `supabase/` — Postgres migrations + Deno/TS edge functions
@@ -28,7 +31,11 @@ the sibling projects (PathfinderEDU, LEAP Solutions).
 3. **Don't reintroduce stray files to the repo root.** Screenshots, exports, social/
    brand source art go in `_local/` or `branding/` (both gitignored). Only runtime
    assets (`favicon.svg`, `og-image.png`, `sitemap.xml`) live in root.
-4. **Secrets only in `.env`** (gitignored). Document every var in `.env.example`.
+4. **Content lives in `data/*.js`.** Edit certs, tools, glossary, events, etc. there and run
+   `node tools/validate-data.js` (also part of `npx playwright test` and CI). No `?v` bump needed for data.
+   Some content is still hand-written HTML in `index.html` and must be edited alongside the data: the
+   certification ladder badges (`openCert('id')`), domain cards, and pricing/marketing copy.
+5. **Secrets only in `.env`** (gitignored). Document every var in `.env.example`.
 
 ## Page architecture
 

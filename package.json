@@ -6,7 +6,8 @@
   "scripts": {
     "serve": "serve -l 3000 .",
     "test": "playwright test",
-    "test:install": "playwright install --with-deps chromium"
+    "test:install": "playwright install --with-deps chromium",
+    "validate:data": "node tools/validate-data.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

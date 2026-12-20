@@ -28,6 +28,9 @@ jobs:
       - name: Install Playwright (chromium)
         run: npx playwright install --with-deps chromium
 
+      - name: Validate content data
+        run: node tools/validate-data.js
+
       - name: Run smoke tests
         run: npx playwright test
         env:
