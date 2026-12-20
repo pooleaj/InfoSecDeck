@@ -670,6 +670,22 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "SailPoint Certified Identity Professional",
       "desc": "SailPoint IIQ/IdentityNow certification for IGA implementation and administration."
+     },
+     {
+      "id": "cige",
+      "short": "CIGE",
+      "tier": "tier-senior",
+      "kind": "vn",
+      "full": "Certified Identity Governance Expert (CIGE)",
+      "desc": "IMI credential for identity governance leaders: IGA, access certification, and separation of duties."
+     },
+     {
+      "id": "cist",
+      "short": "CIST",
+      "tier": "tier-senior",
+      "kind": "vn",
+      "full": "Certified Identity and Security Technologist (CIST)",
+      "desc": "IMI credential for technical leaders who design and manage identity and security systems."
      }
     ],
     [
@@ -983,14 +999,6 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CISSP-ISSAP (Information Security Architecture Professional)",
       "desc": "CISSP concentration for security architects. Covers IAM architecture, infrastructure, and governance."
-     },
-     {
-      "id": "ciam-adv",
-      "short": "CIAM-Adv",
-      "tier": "tier-principal",
-      "kind": "vn",
-      "full": "CIAM Advanced (Identity Management Institute)",
-      "desc": "Advanced IAM leadership and architecture cert. Covers enterprise IAM program management."
      }
     ],
     [
