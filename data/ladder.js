@@ -34,6 +34,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "GIAC Security Essentials (GSEC)",
       "desc": "Vendor-neutral SANS baseline cert. Broader and more technical than Sec+. Covers real-world security skills."
+     },
+     {
+      "id": "isaca-ccs",
+      "short": "CCS <span class=\"cb-new\">NEW</span>",
+      "tier": "tier-entry",
+      "kind": "vn",
+      "full": "ISACA Certified Cybersecurity Specialist (CCS)",
+      "desc": "New early-career, skills-focused cert from ISACA. Launching soon; confirm details with ISACA."
      }
     ],
     [
@@ -359,6 +367,14 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "Microsoft SC-100: Cybersecurity Architect",
       "desc": "Microsoft's expert-level security architecture cert. Covers identity, network, endpoint, and governance across Azure."
+     },
+     {
+      "id": "htb-cdsa",
+      "short": "CDSA",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "HTB Certified Defensive Security Analyst (CDSA)",
+      "desc": "Hands-on, multi-day SOC and incident-response practical from Hack The Box."
      }
     ],
     [
@@ -377,6 +393,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "GIAC Network Forensic Analyst (GNFA)",
       "desc": "SANS cert for network forensics and deep packet analysis. Covers Wireshark, Zeek, and network artifact analysis."
+     },
+     {
+      "id": "secot",
+      "short": "SecOT+ <span class=\"cb-new\">NEW</span>",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "CompTIA SecOT+",
+      "desc": "CompTIA's new OT / industrial security cert. A lower-cost on-ramp to critical-infrastructure security."
      }
     ],
     [
@@ -429,6 +453,14 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "GitHub Advanced Security (GHAS)",
       "desc": "GitHub's DevSecOps cert covering code scanning, secret detection, and supply chain security in CI/CD pipelines."
+     },
+     {
+      "id": "oswa",
+      "short": "OSWA",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "OffSec Web Assessor (OSWA)",
+      "desc": "24-hour practical web assessment exam. Entry point to OffSec's web track before OSWE."
      }
     ],
     [
@@ -455,6 +487,14 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "INE eCPPT (Certified Professional Penetration Tester)",
       "desc": "Advanced INE pentesting cert. Covers network pentesting, web attacks, and report writing at professional level."
+     },
+     {
+      "id": "htb-cpts",
+      "short": "CPTS",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "HTB Certified Penetration Testing Specialist (CPTS)",
+      "desc": "10-day, report-graded pentest from Hack The Box. A strong skills signal and OSCP alternative."
      }
     ],
     [
@@ -481,6 +521,22 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "IAPP CIPM (Certified Information Privacy Manager)",
       "desc": "Privacy program management cert from IAPP. Covers data governance, privacy operations, and compliance programs."
+     },
+     {
+      "id": "cdpse",
+      "short": "CDPSE",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "ISACA CDPSE (Certified Data Privacy Solutions Engineer)",
+      "desc": "Technical privacy engineering cert from ISACA. Pairs with CIPT."
+     },
+     {
+      "id": "cmmc-ccp",
+      "short": "CMMC CCP",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "CMMC Certified Professional (CCP)",
+      "desc": "Cyber AB credential for CMMC compliance work with defense contractors."
      }
     ],
     [
@@ -987,6 +1043,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "GIAC Reverse Engineering Malware (GREM)",
       "desc": "SANS advanced cert for malware analysts and senior security engineers. Covers static and dynamic analysis."
+     },
+     {
+      "id": "cissp-issep",
+      "short": "CISSP-ISSEP",
+      "tier": "tier-principal",
+      "kind": "vn",
+      "full": "CISSP-ISSEP",
+      "desc": "ISC2 systems security engineering concentration, popular in government and defense programs."
      }
     ],
     [
