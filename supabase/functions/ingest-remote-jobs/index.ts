@@ -2,10 +2,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno
 
 const JSEARCH_API_KEY = Deno.env.get('JSEARCH_API_KEY')!;
 const JSEARCH_HOST = 'jsearch.p.rapidapi.com';
+const CRON_SECRET = Deno.env.get('CRON_SECRET') || '';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
 };
 
 // Skills to auto-detect in job descriptions
@@ -81,6 +82,14 @@ interface JSearchJob {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+
+  // Scheduled-only: each call spends JSearch/RapidAPI quota, so reject anything without the cron secret.
+  // Fails closed — if CRON_SECRET is not set, nothing may call this.
+  if (!CRON_SECRET || req.headers.get('x-cron-secret') !== CRON_SECRET) {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), {
+      status: 403, headers: { ...CORS, 'Content-Type': 'application/json' },
+    });
+  }
 
   try {
     const supabaseAdmin = createClient(
