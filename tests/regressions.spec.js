@@ -166,3 +166,23 @@ test('glossary has AI terms, no duplicate terms, and an accurate footer count', 
   expect(info.footer).toContain(`${Math.floor(info.n / 10) * 10}+ terms`);
   expect(fatals).toEqual([]);
 });
+
+test('domain pages show an AI section and the home stats cite BLS 2025', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => window.showDomain('soc'));
+  await expect(page.locator('#domain-content')).toContainText('AI in This Role');
+  await page.evaluate(() => window.showPage('home'));
+  const home = await page.locator('#page-home').innerText();
+  expect(home).toContain('$129,180');
+  expect(home).not.toMatch(/4 million|9\.8 trillion/);
+  expect(fatals).toEqual([]);
+});
+
+test('training catalog lists the new AI-era degree programs and renders', async ({ page }) => {
+  const fatals = await load(page);
+  const ids = await page.evaluate(() => window.TRAINING.map((p) => p.id));
+  for (const id of ['csun-ms-aigov', 'purdue-online-ms', 'tamu-ms-cyber', 'usd-ms-cyber-eng']) expect(ids).toContain(id);
+  await page.evaluate(() => window.showPage('training'));
+  await expect(page.locator('#page-training')).toBeVisible();
+  expect(fatals).toEqual([]);
+});
