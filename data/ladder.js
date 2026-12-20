@@ -198,14 +198,6 @@ window.ISD_DATA.ladder = {
       "desc": "Hands-on web application security cert. Covers OWASP Top 10, injection, auth bypass. High practical value."
      },
      {
-      "id": "gweb",
-      "short": "GWEB",
-      "tier": "tier-entry",
-      "kind": "vn",
-      "full": "GIAC Web Application Penetration Tester (GWAPT)",
-      "desc": "SANS entry web app security cert. Covers SQL injection, XSS, CSRF, and web pentesting methodology."
-     },
-     {
       "id": "ewapt",
       "short": "eWPT",
       "tier": "tier-entry",
@@ -304,7 +296,7 @@ window.ISD_DATA.ladder = {
      {
       "id": "comptia-secaiplus",
       "short": "SecAI+ <span class=\"cb-new\">NEW",
-      "tier": "tier-mid",
+      "tier": "tier-entry",
       "kind": "vn",
       "full": "CompTIA SecAI+ (CY0-001)",
       "desc": "CompTIA's cert bridging AI and security (launched Feb 2026). Covers securing AI systems, using AI for security tasks, and AI governance and risk. Ideal for security pros integrating AI into their workflow."
@@ -563,6 +555,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "Certified Kubernetes Administrator (CKA)",
       "desc": "Hands-on Kubernetes administration exam. The base for Kubernetes security work."
+     },
+     {
+      "id": "ccsk",
+      "short": "CCSK",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "CSA CCSK (Certificate of Cloud Security Knowledge)",
+      "desc": "Cloud Security Alliance's foundational cloud security cert. Vendor-neutral. Good stepping stone to CCSP."
      }
     ],
     [
@@ -576,10 +576,10 @@ window.ISD_DATA.ladder = {
      },
      {
       "id": "gweb-a",
-      "short": "GWEB-A",
+      "short": "GWEB",
       "tier": "tier-mid",
       "kind": "vn",
-      "full": "GIAC GWEB (Advanced Web Application Defender)",
+      "full": "GIAC Web Application Defender (GWEB)",
       "desc": "SANS advanced web application security cert. Defense focus: secure code review, WAF, and API security."
      },
      {
@@ -924,14 +924,6 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CCSP (Certified Cloud Security Professional)",
       "desc": "ISC² vendor-neutral cloud security cert. Architecture, operations, and governance. Requires 5 yrs experience."
-     },
-     {
-      "id": "ccsk",
-      "short": "CCSK",
-      "tier": "tier-senior",
-      "kind": "vn",
-      "full": "CSA CCSK (Certificate of Cloud Security Knowledge)",
-      "desc": "Cloud Security Alliance's foundational cloud security cert. Vendor-neutral. Good stepping stone to CCSP."
      },
      {
       "id": "gcpn",
