@@ -1,0 +1,107 @@
+// Regression tests for bugs found in the Dec 2026 audit. Each guards a failure the
+// page-render smoke tests could not see (they only check that a page shows without a throw).
+const { test, expect } = require('@playwright/test');
+
+async function load(page, url = '/') {
+  const fatals = [];
+  page.on('pageerror', (err) => fatals.push(err.message));
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.showPage === 'function', { timeout: 15_000 });
+  return fatals;
+}
+
+test('every inline onclick calls a function that exists', async ({ page }) => {
+  await load(page);
+  const missing = await page.evaluate(() => {
+    const SKIP = new Set(['if', 'for', 'while', 'function', 'return', 'switch', 'catch']);
+    const out = new Set();
+    document.querySelectorAll('[onclick]').forEach((el) => {
+      const code = el.getAttribute('onclick');
+      // identifiers followed by "(" that are not property calls (event.stopPropagation(), document.x())
+      for (const m of code.matchAll(/(?<![.\w$'"])([A-Za-z_$][\w$]*)\s*\(/g)) {
+        if (!SKIP.has(m[1]) && typeof window[m[1]] !== 'function') out.add(m[1]);
+      }
+    });
+    return [...out];
+  });
+  expect(missing, `onclick handlers call undefined functions: ${missing.join(', ')}`).toEqual([]);
+});
+
+test('every showDomain() id in the markup exists in D', async ({ page }) => {
+  await load(page);
+  const bad = await page.evaluate(() => {
+    const html = document.documentElement.outerHTML;
+    const ids = new Set([...html.matchAll(/showDomain\(&?[#\w]*?['"]([a-z0-9_-]+)['"]\)/g)].map((m) => m[1]));
+    return [...ids].filter((id) => !window.D[id]);
+  });
+  expect(bad, `showDomain() called with unknown domain ids: ${bad.join(', ')}`).toEqual([]);
+});
+
+test('every JT domainId has a domain page', async ({ page }) => {
+  await load(page);
+  const bad = await page.evaluate(() => [...new Set(Object.values(window.JT).map((j) => j.domainId))].filter((id) => !window.D[id]));
+  expect(bad, `JT roles link to missing domains: ${bad.join(', ')}`).toEqual([]);
+});
+
+test('AI Security domain page renders', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => window.showDomain('aisec'));
+  await expect(page.locator('#page-domain')).toBeVisible();
+  await expect(page.locator('#domain-content h1')).toContainText('AI Security');
+  expect(fatals).toEqual([]);
+});
+
+test('unknown domain id falls back to the Domains page', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => window.showDomain('does-not-exist'));
+  await expect(page.locator('#page-domains')).toBeVisible();
+});
+
+test('shared page link opens that page', async ({ page }) => {
+  await load(page, '/#salary');
+  await expect(page.locator('#page-salary')).toBeVisible({ timeout: 5_000 });
+});
+
+test('shared domain link opens that domain', async ({ page }) => {
+  await load(page, '/#domain-cloud');
+  await expect(page.locator('#page-domain')).toBeVisible({ timeout: 5_000 });
+  await expect(page.locator('#domain-content h1')).toContainText('Cloud');
+});
+
+test('unknown hash falls back to home', async ({ page }) => {
+  await load(page, '/#not-a-page');
+  await expect(page.locator('#page-home')).toBeVisible({ timeout: 5_000 });
+});
+
+test('navigating updates the URL and Back returns to the previous page', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => window.showPage('certs'));
+  await page.evaluate(() => window.showPage('salary'));
+  expect(page.url()).toContain('#salary');
+  await page.goBack();
+  await expect(page.locator('#page-certs')).toBeVisible({ timeout: 5_000 });
+  expect(page.url()).toContain('#certs');
+});
+
+test('Back from a domain page returns to where you were', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => window.showPage('domains'));
+  await page.evaluate(() => window.showDomain('soc'));
+  expect(page.url()).toContain('#domain-soc');
+  await page.goBack();
+  await expect(page.locator('#page-domains')).toBeVisible({ timeout: 5_000 });
+});
+
+test('returning to Home does not throw', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => { window.showPage('certs'); window.showPage('home'); });
+  await expect(page.locator('#page-home')).toBeVisible();
+  expect(fatals).toEqual([]);
+});
+
+test('calendar always shows upcoming or ongoing events', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => window.showPage('calendar'));
+  await expect(page.locator('#cal-list .cal-event').first()).toBeVisible({ timeout: 5_000 });
+  await expect(page.locator('#cal-list .cal-empty')).toHaveCount(0);
+});

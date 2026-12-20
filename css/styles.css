@@ -3933,7 +3933,18 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 .cookie-btn-decline:hover{border-color:var(--mt);color:var(--tx);}
 .cookie-btn-accept{background:linear-gradient(90deg,var(--lb),var(--bl));border:none;color:#000;}
 .cookie-btn-accept:hover{box-shadow:0 3px 12px rgba(13,212,200,.35);}
-@media(max-width:600px){.cookie-banner-inner{flex-direction:column;align-items:flex-start;gap:12px;}.legal-processor-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){
+  .cookie-banner{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));}
+  .cookie-banner-inner{flex-direction:column;align-items:stretch;gap:8px;}
+  .cookie-banner-icon{display:none;}
+  .cookie-banner-text{font-size:.72rem;line-height:1.4;}
+  .cookie-banner-actions{width:100%;}
+  .cookie-banner-actions .cookie-btn{flex:1;padding:9px 10px;}
+  .legal-processor-grid{grid-template-columns:1fr;}
+}
+/* keep the floating quiz button above the consent banner; on phones the hero already has a quiz button, so hide it */
+@media(min-width:601px){body:has(#cookie-banner[style*="display: flex"]) .quiz-float-btn{bottom:84px;}}
+@media(max-width:600px){body:has(#cookie-banner[style*="display: flex"]) .quiz-float-btn{display:none !important;}}
 
 /* ── Pro Welcome Page ── */
 .pw-wrap{max-width:900px;margin:0 auto;padding:60px 28px 100px;}
@@ -6324,6 +6335,9 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 .hero-accent{color:var(--cy);}
 .hero-btn-explore{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:10px;background:rgba(0,212,200,.12);border:1px solid rgba(0,212,200,.35);color:var(--cy);font-family:var(--fd);font-weight:700;font-size:.9rem;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;}
 .hero-btn-explore:hover{background:rgba(0,212,200,.2);border-color:var(--cy);transform:translateY(2px);}
+.hero-btn-quiz{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:10px;background:var(--cy);border:1px solid var(--cy);color:#04121a;font-family:var(--fd);font-weight:700;font-size:.9rem;cursor:pointer;transition:filter .18s,transform .18s;}
+.hero-btn-quiz:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.hero-btn-quiz:focus-visible,.hero-btn-explore:focus-visible{outline:2px solid #fff;outline-offset:3px;}
 
 /* ══════════════════════════════════════════════════════
    AUTH PAGE — #page-auth (v87)

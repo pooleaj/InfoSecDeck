@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=37">
+<link rel="stylesheet" href="css/styles.css?v=39">
   <script src="https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js" defer></script>
 </head>
 <body>
@@ -68,6 +68,10 @@
     <div class="ncat" id="ncat-career">
       <button class="ncbtn" onclick="toggleDrop('career')">Career <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-career">
+        <div class="ndi" onclick="showPage('home');openHomeQuiz();closeAllDrops()">
+          <span class="ndi-icon">🧭</span>
+          <div class="ndi-text"><span class="ndi-label">Career Quiz</span><span class="ndi-desc">3 minutes to find the path that fits you</span></div>
+        </div>
         <div class="ndi" onclick="showPage('ladder');closeAllDrops()">
           <span class="ndi-icon">🪜</span>
           <div class="ndi-text"><span class="ndi-label">Career Ladder</span><span class="ndi-desc">Six tiers from Help Desk to CISO</span></div>
@@ -296,6 +300,7 @@
         </p>
 
         <div class="hero-actions">
+          <button class="hero-btn-quiz" onclick="openHomeQuiz()">New to cyber? Find your path</button>
           <button class="hero-btn-explore" onclick="document.getElementById('editorial-section').scrollIntoView({behavior:'smooth'})">
             Explore the Platform
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
@@ -701,7 +706,7 @@
         </div>
         <div class="dch3-roles">Penetration Tester · Red Team · Vuln Researcher · Bug Bounty</div>
         <div class="dch3-btns">
-          <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('offensive')">ⓘ Info</button>
+          <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('red')">ⓘ Info</button>
           <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Offensive')">💼 Jobs</button>
         </div>
       </div>
@@ -2405,7 +2410,7 @@
 <div style="padding:52px 28px 100px;max-width:1200px;margin:0 auto;">
   <div class="ey a1">Find Work</div>
   <div class="st a2">Remote Cybersecurity Jobs</div>
-  <p class="ss a3">Live remote cybersecurity roles — curated and refreshed daily. Click any listing to analyze your fit and apply.</p>
+  <p class="ss a3">Remote cybersecurity roles, updated regularly. Click any listing to analyze your fit and apply.</p>
 
   <div class="job-board-topbar" id="job-filters">
     <div class="jf-row">
@@ -4231,15 +4236,18 @@
 <!-- /TOS -->
 
 <!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-49QCYN526W"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  // Consent Mode v2: analytics storage stays denied until the visitor accepts (see setCookieConsent).
+  gtag('consent', 'default', {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+  try { if (localStorage.getItem('isd_cookie_consent') === 'accepted') gtag('consent', 'update', {analytics_storage:'granted'}); } catch (e) {}
   gtag('js', new Date());
   gtag('config', 'G-49QCYN526W');
 </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-49QCYN526W"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/app.js?v=90"></script>
+<script src="js/app.js?v=94"></script>
 <script src="js/auth.js?v=23"></script>
 
 <!-- AUTH MODAL -->
@@ -4540,6 +4548,7 @@
 
   function setCookieConsent(choice) {
     localStorage.setItem('isd_cookie_consent', choice);
+    if (typeof gtag === 'function') gtag('consent', 'update', {analytics_storage: choice === 'accepted' ? 'granted' : 'denied'});
     var banner = document.getElementById('cookie-banner');
     if (banner) {
       banner.style.opacity = '0';

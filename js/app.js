@@ -22,8 +22,37 @@ function showPage(p){
   if(im&&im.classList.contains('open')){im.classList.remove('open');document.body.style.overflow='';}
   // Re-init hero animations when returning to home
   if (p === 'home' && typeof heroRestartTyped === 'function') { heroRestartTyped(); }
+  _syncHash(p);
   // Page-specific init hooks
   if(typeof _pageInits!=='undefined'&&_pageInits[p]){_pageInits[p]();}
+}
+
+// ══════════════════════ HASH ROUTING ══════════════════════
+// showPage() records #page in the URL so links are shareable and Back works.
+// Domain and homelab detail views push their own #domain-x / #homelab-x hash.
+var _isdRestoring = false;
+function _syncHash(p){
+  if(_isdRestoring) return;
+  var s = window.location.search;
+  if(s.indexOf('post=') !== -1 || s.indexOf('checkout=') !== -1) return;
+  if(p === 'domain' || p === 'homelab-detail') return;
+  if(p === 'home'){
+    if(window.location.hash) history.pushState({page:'home'}, '', window.location.pathname + s);
+    return;
+  }
+  var desired = '#' + p;
+  if(window.location.hash !== desired) history.pushState({page:p}, '', desired);
+}
+function _routeFromHash(){
+  var h = window.location.hash.replace(/^#/, '');
+  var m;
+  _isdRestoring = true;
+  try {
+    if((m = h.match(/^domain-(.+)$/)) && D[m[1]]) showDomain(m[1]);
+    else if((m = h.match(/^homelab-(.+)$/)) && typeof HOMELAB_LABS !== 'undefined' && HOMELAB_LABS[m[1]]) showHomelabDetail(m[1]);
+    else if(h && h !== 'domain' && h !== 'homelab-detail' && document.getElementById('page-' + h)) showPage(h);
+    else showPage('home');
+  } finally { _isdRestoring = false; }
 }
 
 // ══════════════════════ CAREER QUIZ ══════════════════════
@@ -541,10 +570,24 @@ tools:['Volatility','Autopsy','Ghidra','IDA Pro','ANY.RUN','Joe Sandbox','Wiresh
 certs:[{n:'GCFE / GCFA',i:'GIAC / SANS · Forensic Examiner / Analyst',d:'GCFE: host-based forensics. GCFA: adds memory forensics and enterprise-scale investigation.',links:[{t:'rlc',l:'https://www.sans.org/cyber-security-courses/windows-forensic-analysis/',tx:'📚 SANS FOR500 (GCFE prep)'},{t:'rlb',l:'https://www.amazon.com/Art-Memory-Forensics-Detecting-Malware/dp/1118825098/?tag=infosecdeck-20',tx:'📖 Art of Memory Forensics'},{t:'rlf',l:'https://github.com/volatilityfoundation/volatility3',tx:'🆓 Volatility3 (Free)'}]},{n:'GREM',i:'GIAC / SANS · Reverse Engineering Malware · Elite',d:'One of the most technically demanding certs in cybersecurity.',links:[{t:'rlc',l:'https://www.sans.org/cyber-security-courses/reverse-engineering-malware-malware-analysis-tools-techniques/',tx:'📚 SANS FOR610 (GREM prep)'},{t:'rlb',l:'https://www.amazon.com/Practical-Malware-Analysis-Hands-Dissecting/dp/1593272901/?tag=infosecdeck-20',tx:'📖 Practical Malware Analysis'},{t:'rlf',l:'https://github.com/NationalSecurityAgency/ghidra',tx:'🔗 Ghidra (Free NSA Tool)'}]},{n:'GCTI',i:'GIAC / SANS · Cyber Threat Intelligence',d:'Validates threat intelligence skills. Growing demand as programs mature.',links:[{t:'rlc',l:'https://www.sans.org/cyber-security-courses/cyber-threat-intelligence/',tx:'📚 SANS FOR578 (GCTI prep)'},{t:'rlf',l:'https://attack.mitre.org/',tx:'🆓 MITRE ATT&CK (Free)'}]}],
 day:'Your day as a DFIR Analyst: A major US retailer calls your consulting firm — they discovered unusual traffic leaving their network last night. You join a call with the CISO, gather initial details, and begin remote triage. You deploy an endpoint forensics agent to affected systems and pull memory images. Over the next four hours, you identify a web shell, trace lateral movement, and find data staged for exfiltration.',
 steps:['Build a foundation in IT: networking, Windows and Linux administration, and basic scripting.','Set up a malware analysis sandbox: FlareVM for analysis, REMnux for dynamic analysis, and ANY.RUN for browser-based sandbox.','Get CompTIA Security+ and supplement with SANS free resources and the DFIR.training website.','Target SOC Analyst or IT Administrator roles first — DFIR requires broad incident knowledge.','Pursue GCFE or GCFA after 3–5 years. GIAC certs are the benchmarks for DFIR hiring at defense contractors.','Specialize in malware analysis (GREM) or threat intelligence (GCTI) for maximum compensation.']
+},
+aisec:{icon:'🤖',name:'AI Security',tag:'Secure the models, the agents, and the pipelines around them',salary:'$120K–$185K',hot:'AI Agent & MCP Security',fit:['Already strong in security, ML, or software engineering','Likes reading research papers and trying new attacks','Comfortable with ambiguity in a field with few standards','Enjoys explaining risk to product and legal teams'],no:'Want a clearly defined entry-level path with lots of open roles',
+overview:'AI Security covers two jobs: protecting AI systems (prompt injection, data and model poisoning, model theft, insecure agents and tool connections) and using AI to defend (assisted triage, detection, and response). It is the newest domain on this site and the least standardized. Titles vary from company to company, and most roles ask for a foundation in security, ML, or software engineering first. ISC2\'s 2026 workforce study found 69% of professionals say entry-level roles now require more advanced skills than before, so treat this as a specialization to grow into from another domain.',
+jobs:[{t:'AI Security Engineer',s:'$130K–$175K',c:'#00e07a',d:'Designs controls for AI/ML pipelines, model serving, and agent features. Threat models LLM apps against the OWASP Top 10 for LLM Applications.'},{t:'AI Trust & Safety Engineer',s:'$125K–$170K',c:'#00e07a',d:'Builds guardrails, output classifiers, and safety evaluations for LLM-powered products, working across security, product, and policy.'},{t:'MLSecOps Engineer',s:'$120K–$165K',c:'#00e07a',d:'Adds security scanning, artifact signing, and access controls to ML training and deployment pipelines. Manages model supply chain risk.'},{t:'ML Red Team Researcher',s:'$140K–$185K',c:'#f97316',d:'Attacks models and agents (jailbreaks, prompt injection, extraction, poisoning) and documents findings with mitigations.'}],
+skills:['Prompt injection and jailbreak techniques','OWASP Top 10 for LLM Applications (2025)','NIST AI Risk Management Framework','MITRE ATLAS adversary tactics for AI systems','Threat modeling for agents and tool/MCP connections','Retrieval-augmented generation (RAG) security','ML supply chain and model artifact integrity','Python and API security fundamentals','AI governance basics (ISO/IEC 42001, EU AI Act)','Writing clear risk findings for non-security readers'],
+tools:['garak','PyRIT','promptfoo','NeMo Guardrails','MITRE ATLAS','OWASP LLM Top 10','Microsoft Security Copilot','Google Security Operations'],
+certs:[{n:'CompTIA SecAI+',i:'CompTIA · CY0-001 · Launched Feb 2026',d:'CompTIA\'s AI security certification. Recommended experience is 3–4 years in IT with 2+ in security, so it suits people already working in the field.',links:[{t:'rlf',l:'https://www.comptia.org/en-us/certifications/secai/',tx:'🔗 Official CompTIA page'}]},{n:'IAPP AIGP',i:'IAPP · AI Governance Professional',d:'Governance and risk side of AI: policy, regulation, and responsible deployment. Good for GRC and privacy professionals moving toward AI.',links:[{t:'rlf',l:'https://iapp.org/certify/aigp/',tx:'🔗 Official IAPP page'}]},{n:'ISACA AAISM',i:'ISACA · Advanced in AI Security Management · Requires active CISM or CISSP',d:'Senior-level AI security management credential. Only available if you already hold CISM or CISSP.',links:[{t:'rlf',l:'https://www.isaca.org/credentialing/aaism',tx:'🔗 Official ISACA page'}]},{n:'GIAC / SANS AI courses',i:'GIAC · AI security certification track',d:'SANS offers a growing set of AI security courses with GIAC certifications, covering AI platform security, offensive AI testing, and AI-driven security automation. Check current course and exam names before you pay.',links:[{t:'rlf',l:'https://www.sans.org/artificial-intelligence',tx:'🔗 SANS AI courses'},{t:'rlf',l:'https://www.giac.org/certifications',tx:'🔗 GIAC certifications'}]}],
+day:'Your day as an AI Security Engineer: Morning: a product team wants to ship an assistant that can read customer email and send replies. You threat model it, and flag that a malicious email could instruct the assistant to forward data (indirect prompt injection). Midday: run an automated probe suite with garak against a staging model and triage the failures. Afternoon: review which tools and data sources an internal agent is allowed to call, and tighten its permissions.',
+steps:['Build a foundation first: networking, Linux, and Python. Add security fundamentals with CompTIA Security+ or equivalent experience.','Work in an adjacent role for 1–3 years: SOC, AppSec, cloud security, or software/ML engineering. AI security teams mostly hire people who already have one of these.','Learn how LLM apps fail. Read the OWASP Top 10 for LLM Applications, then try the attacks yourself on deliberately vulnerable practice apps and open tools like garak and promptfoo.','Learn the frameworks used in audits and risk reviews: NIST AI RMF, MITRE ATLAS, and ISO/IEC 42001. Skim the EU AI Act timeline if you work with EU customers.','Build a public portfolio: a write-up of a real LLM app threat model, an evaluation you ran, or a tool contribution. Few people have this, so it stands out.','Add a credential that matches your track: SecAI+ for technical roles, AIGP for governance roles, or AAISM once you hold CISM or CISSP.']
 }};
 
 function showDomain(id){
-  var d=D[id];if(!d)return;
+  var d=D[id];
+  if(!d){
+    if(typeof showToast==='function') showToast('That domain page is not available yet.');
+    showPage('domains');
+    return;
+  }
   var jobs=d.jobs.map(function(j){return '<div class="jcard"><div class="jct">'+j.t+'</div><div class="jcl" style="color:'+j.c+'">'+j.s+'</div><div class="jcd">'+j.d+'</div></div>';}).join('');
   var skills=d.skills.map(function(s){return '<div class="ddli">'+s+'</div>';}).join('');
   var tools=d.tools.map(function(t){return '<span class="ddtool">'+t+'</span>';}).join('');
@@ -1627,6 +1670,7 @@ window.addEventListener('popstate', function() {
   else {
     var modal = document.getElementById('blog-modal');
     if (modal && modal.style.display !== 'none') _closePostInternal();
+    _routeFromHash();
   }
 });
 
@@ -2629,6 +2673,19 @@ var SAL_DATA = [
 function formatSal(n){return '$'+Math.round(n/1000)+'K';}
 function tierColor(t){var m={'T1':'var(--mt)','T2':'var(--gn)','T3':'var(--lb)','T4':'var(--bl)','T5':'var(--db)','T6':'var(--rd)'};return m[t]||'var(--mt)';}
 
+function resetSalaryFilters(){
+  ['sal-domain','sal-track','sal-tier','sal-min','sal-sort'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.selectedIndex=0;
+  });
+  filterSalary();
+}
+
+// Gated pages and pro-gates call this; auth.js owns the actual modal.
+function _showSignInModal(){
+  if(typeof openAuthModal==='function') openAuthModal('login');
+}
+
 function filterSalary(){
   addSalCSS();
   var domain=document.getElementById('sal-domain').value;
@@ -3100,8 +3157,14 @@ async function loadJobs() {
     if (!window._sb) throw new Error('Supabase not ready');
     var res = await window._sb.from('jobs_preview').select('*').order('created_at', {ascending: false}).limit(100);
     if (res.error) throw res.error;
-    _jobsCache = res.data || [];
-    renderJobListings(_jobsCache);
+    // Hide listings older than 45 days so a stalled ingest never shows dead jobs as current.
+    var _cutoff = Date.now() - 45 * 24 * 3600 * 1000;
+    _jobsCache = (res.data || []).filter(function(j){ var t = Date.parse(j.created_at); return !t || t >= _cutoff; });
+    if (_jobsCache.length === 0) {
+      if (empty) { empty.textContent = 'The job feed is being refreshed. New listings will appear here soon.'; empty.style.display = 'flex'; }
+    } else {
+      renderJobListings(_jobsCache);
+    }
   } catch(e) {
     console.error('loadJobs error:', e);
     if (empty) { empty.textContent = 'Could not load jobs. Please try again.'; empty.style.display = 'flex'; }
@@ -4367,33 +4430,6 @@ function renderTools(q,cat){
 }
 
 // ─── F9: CTF & CONFERENCE CALENDAR ──────────────────────
-var EVENTS=[
-  {name:'picoCTF 2025',type:'ctf',date:'2025-03-07',url:'https://picoctf.org',cost:'free',virtual:true,desc:'Beginner-friendly CTF from Carnegie Mellon University. Perfect for newcomers learning the fundamentals.',diff:'Beginner'},
-  {name:'BSides Austin 2025',type:'conference',date:'2025-03-21',url:'https://bsidesaustin.com',cost:'free',virtual:false,desc:'Community-run security conference in Austin with talks, workshops, and CTF challenges.',diff:null},
-  {name:'BSides San Francisco 2025',type:'conference',date:'2025-04-26',url:'https://bsidessf.org',cost:'free',virtual:false,desc:'Long-running BSides event with diverse security research presentations.',diff:null},
-  {name:'RSA Conference 2025',type:'conference',date:'2025-04-28',url:'https://www.rsaconference.com',cost:'paid',virtual:false,desc:'World\'s largest cybersecurity conference — 500+ sessions, keynotes, Expo Hall, and networking events.',diff:null},
-  {name:'ISACA North America CACS',type:'conference',date:'2025-05-04',url:'https://www.isaca.org',cost:'paid',virtual:false,desc:'ISACA flagship North America conference covering GRC, audit, risk, and governance topics.',diff:null},
-  {name:'NahamCon 2025',type:'conference',date:'2025-06-06',url:'https://www.nahamcon.com',cost:'free',virtual:true,desc:'Free online hacking conference with CTF competition, workshops, and industry speakers.',diff:null},
-  {name:'NahamCon CTF 2025',type:'ctf',date:'2025-06-06',url:'https://ctf.nahamcon.com',cost:'free',virtual:true,desc:'Beginner to intermediate CTF running alongside NahamCon. Great for building practical skills.',diff:'Beginner'},
-  {name:'Google CTF 2025',type:'ctf',date:'2025-07-12',url:'https://capturetheflag.withgoogle.com',cost:'free',virtual:true,desc:'Google\'s annual CTF with high-quality challenges across web, crypto, pwn, and reversing.',diff:'Advanced'},
-  {name:'Black Hat USA 2025',type:'conference',date:'2025-08-02',url:'https://www.blackhat.com',cost:'paid',virtual:false,desc:'Premier technical security conference with in-depth trainings, briefings, and Arsenal tool demos.',diff:null},
-  {name:'BSides Las Vegas 2025',type:'conference',date:'2025-08-05',url:'https://bsideslv.org',cost:'free',virtual:false,desc:'Community-driven conference running alongside DEF CON. Two days of talks and networking.',diff:null},
-  {name:'DEF CON 33',type:'conference',date:'2025-08-07',url:'https://defcon.org',cost:'paid',virtual:false,desc:'The world\'s largest hacker convention — villages, CTF, talks, and everything in between.',diff:null},
-  {name:'DEF CON CTF 2025',type:'ctf',date:'2025-08-07',url:'https://defcon.org',cost:'free',virtual:false,desc:'The most prestigious CTF in the world. Attack/Defense format for elite teams. Finals at DEF CON.',diff:'Expert'},
-  {name:'BlueTeamCon 2025',type:'conference',date:'2025-08-29',url:'https://blueteamcon.com',cost:'paid',virtual:false,desc:'Defensive security-focused conference in Chicago covering blue team tools, tactics, and careers.',diff:null},
-  {name:'GrrCON 2025',type:'conference',date:'2025-10-09',url:'https://grrcon.com',cost:'paid',virtual:false,desc:'Midwest information security and hacking event held annually in Grand Rapids, MI.',diff:null},
-  {name:'ISC2 Security Congress 2025',type:'conference',date:'2025-10-13',url:'https://www.isc2.org',cost:'paid',virtual:false,desc:'ISC2\'s annual congress covering CISSP domains, member networking, and CPE opportunities.',diff:null},
-  {name:'ToorCon San Diego 2025',type:'conference',date:'2025-10-17',url:'https://toorcon.net',cost:'paid',virtual:false,desc:'San Diego\'s premier hacker conference with technical talks, workshops, and CTF challenges.',diff:null},
-  {name:'Wild West Hackin\' Fest 2025',type:'conference',date:'2025-10-22',url:'https://wildwesthackinfest.com',cost:'paid',virtual:true,desc:'Community security conference with in-person (Deadwood, SD) and virtual attendance options.',diff:null},
-  {name:'SecTor 2025',type:'conference',date:'2025-10-21',url:'https://www.sector.ca',cost:'paid',virtual:false,desc:'Canada\'s premier cybersecurity conference in Toronto with technical and strategic security tracks.',diff:null},
-  {name:'HackTheBox University CTF 2025',type:'ctf',date:'2025-11-14',url:'https://ctf.hackthebox.com',cost:'free',virtual:true,desc:'Annual HTB CTF open to all skill levels with team format covering all security domains.',diff:'Intermediate'},
-  {name:'SANS Cyber Defense Forum',type:'conference',date:'2025-12-08',url:'https://www.sans.org',cost:'paid',virtual:true,desc:'SANS annual virtual summit covering defensive security techniques, threat hunting, and detection.',diff:null},
-  {name:'SANS Holiday Hack / KringleCon',type:'ctf',date:'2025-12-01',url:'https://www.sans.org/mlp/holiday-hack-challenge/',cost:'free',virtual:true,desc:'Annual SANS holiday CTF with a fun narrative storyline. Great for all skill levels.',diff:'Beginner'},
-  {name:'SANS Webcasts (Ongoing)',type:'webinar',date:'2025-03-01',url:'https://www.sans.org/webcasts/',cost:'free',virtual:true,desc:'Regular free webcasts from SANS instructors covering current threats, tools, and techniques.',diff:null},
-  {name:'ISC2 CPE Webinars (Ongoing)',type:'webinar',date:'2025-03-01',url:'https://www.isc2.org/professional-development/webinars',cost:'free',virtual:true,desc:'Free CPE-eligible webinars for ISC2 members covering all CISSP and associate domains.',diff:null},
-  {name:'CISA Events (Ongoing)',type:'webinar',date:'2025-03-01',url:'https://www.cisa.gov/events',cost:'free',virtual:true,desc:'Free government webinars on threat advisories, critical infrastructure security, and IR.',diff:null},
-  {name:'CTFtime — All Competitions',type:'ctf',date:'2025-03-01',url:'https://ctftime.org',cost:'free',virtual:true,desc:'Aggregator for all ongoing and upcoming CTF competitions worldwide. Check here for the full schedule.',diff:'All Levels'},
-];
 var _calFilter='all';var _calFreeOnly=false;
 function initCalendar(){
   var filters=document.getElementById('cal-filters');
@@ -4415,49 +4451,6 @@ function toggleCalFree(){
   var btn=document.getElementById('cal-free-btn');
   if(btn)btn.classList.toggle('cal-chip-active',_calFreeOnly);
   renderCalendar(_calFilter,_calFreeOnly);
-}
-function renderCalendar(typeFilter,freeOnly){
-  var list=document.getElementById('cal-list');
-  if(!list)return;
-  var filtered=EVENTS.filter(function(e){
-    var matchType=(typeFilter==='all'||e.type===typeFilter);
-    var matchFree=!freeOnly||(e.cost==='free');
-    return matchType&&matchFree;
-  }).sort(function(a,b){return new Date(a.date)-new Date(b.date);});
-  if(!filtered.length){list.innerHTML='<div class="cal-empty">No events match your filters.</div>';return;}
-  var groups={};
-  filtered.forEach(function(e){
-    var d=new Date(e.date+'T12:00:00');
-    var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    var label=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
-    if(!groups[key])groups[key]={label:label,events:[]};
-    groups[key].events.push(e);
-  });
-  var typeColors={conference:'#4d9eff',ctf:'#f05d78',webinar:'#10e87e',training:'#f5c842'};
-  var html='';
-  Object.keys(groups).sort().forEach(function(k){
-    var g=groups[k];
-    html+='<div class="cal-month-group"><div class="cal-month-label">'+g.label+'</div>';
-    g.events.forEach(function(e){
-      var d=new Date(e.date+'T12:00:00');
-      var day=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
-      html+='<div class="cal-event">'
-        +'<div class="ce-date">'+day+'</div>'
-        +'<div class="ce-body">'
-        +'<div class="ce-title-row"><span class="ce-title">'+e.name+'</span>'
-        +'<span class="ce-type-badge" style="background:'+typeColors[e.type]+'22;color:'+typeColors[e.type]+'">'+e.type+'</span>'
-        +(e.cost==='free'?'<span class="ce-free-tag">FREE</span>':'')
-        +(e.virtual?'<span class="ce-virtual-tag">VIRTUAL</span>':'')
-        +'</div>'
-        +'<div class="ce-desc">'+e.desc+'</div>'
-        +(e.diff?'<div class="ce-diff">Difficulty: <strong>'+e.diff+'</strong></div>':'')
-        +'</div>'
-        +'<a class="ce-link" href="'+e.url+'" target="_blank" rel="noopener">Visit &rarr;</a>'
-        +'</div>';
-    });
-    html+='</div>';
-  });
-  list.innerHTML=html;
 }
 
 // ─── F10: RESUME TEMPLATES ───────────────────────────────
@@ -4835,56 +4828,54 @@ function renderCertComparison(){
 }
 
 // ─── CALENDAR: FILTER PAST EVENTS + 2026 EVENTS ──────────
-// Replace EVENTS with updated 2026 data
+// Event data. `date` is the start date (YYYY-MM-DD).
+//   ongoing:true -> always shown, no date.   tba:true -> annual event, next date not yet confirmed.
+// 2027 dates for RSAC, Gartner SRM, Black Hat, DEF CON and Billington come from Cybersecurity Dive's
+// 2027 conference list (checked 2026-12-19). Re-verify on each organizer's site before relying on them.
 var EVENTS=[
-  // Ongoing / recurring webinars (always show)
-  {name:'CTFtime — All Competitions',type:'ctf',date:'2026-03-10',url:'https://ctftime.org',cost:'free',virtual:true,desc:'Aggregator for all ongoing and upcoming CTF competitions worldwide. Check here for the full live schedule.',diff:'All Levels'},
-  {name:'SANS Webcasts (Ongoing)',type:'webinar',date:'2026-03-15',url:'https://www.sans.org/webcasts/',cost:'free',virtual:true,desc:'Regular free webcasts from SANS instructors covering current threats, tools, and techniques.',diff:null},
-  {name:'ISC2 CPE Webinars (Ongoing)',type:'webinar',date:'2026-03-15',url:'https://www.isc2.org/professional-development/webinars',cost:'free',virtual:true,desc:'Free CPE-eligible webinars for ISC2 members covering all CISSP and associate domains.',diff:null},
-  {name:'CISA Events (Ongoing)',type:'webinar',date:'2026-03-20',url:'https://www.cisa.gov/events',cost:'free',virtual:true,desc:'Free government webinars on threat advisories, critical infrastructure security, and IR.',diff:null},
-  // 2026 events
-  {name:'picoCTF 2026',type:'ctf',date:'2026-03-21',url:'https://picoctf.org',cost:'free',virtual:true,desc:'Beginner-friendly CTF from Carnegie Mellon University. Perfect for newcomers learning the fundamentals.',diff:'Beginner'},
-  {name:'BSides Austin 2026',type:'conference',date:'2026-04-03',url:'https://bsidesaustin.com',cost:'free',virtual:false,desc:'Community-run security conference in Austin with talks, workshops, and CTF challenges.',diff:null},
-  {name:'BSides San Francisco 2026',type:'conference',date:'2026-04-25',url:'https://bsidessf.org',cost:'free',virtual:false,desc:'Long-running BSides event with diverse security research presentations and community networking.',diff:null},
-  {name:'RSA Conference 2026',type:'conference',date:'2026-04-27',url:'https://www.rsaconference.com',cost:'paid',virtual:false,desc:'World\'s largest cybersecurity conference — 500+ sessions, keynotes, Expo Hall, and networking events. San Francisco.',diff:null},
-  {name:'ISACA North America CACS 2026',type:'conference',date:'2026-05-03',url:'https://www.isaca.org',cost:'paid',virtual:false,desc:'ISACA flagship North America conference covering GRC, audit, risk, and governance topics.',diff:null},
-  {name:'NahamCon 2026',type:'conference',date:'2026-06-05',url:'https://www.nahamcon.com',cost:'free',virtual:true,desc:'Free online hacking conference with CTF competition, workshops, and industry speakers.',diff:null},
-  {name:'NahamCon CTF 2026',type:'ctf',date:'2026-06-05',url:'https://ctf.nahamcon.com',cost:'free',virtual:true,desc:'Beginner to intermediate CTF running alongside NahamCon. Great for building practical skills.',diff:'Beginner'},
-  {name:'Google CTF 2026',type:'ctf',date:'2026-07-11',url:'https://capturetheflag.withgoogle.com',cost:'free',virtual:true,desc:'Google\'s annual CTF with high-quality challenges across web, crypto, pwn, and reversing.',diff:'Advanced'},
-  {name:'Black Hat USA 2026',type:'conference',date:'2026-08-01',url:'https://www.blackhat.com',cost:'paid',virtual:false,desc:'Premier technical security conference with in-depth trainings, briefings, and Arsenal tool demos. Las Vegas.',diff:null},
-  {name:'BSides Las Vegas 2026',type:'conference',date:'2026-08-04',url:'https://bsideslv.org',cost:'free',virtual:false,desc:'Community-driven conference running alongside DEF CON. Two days of talks and networking.',diff:null},
-  {name:'DEF CON 34',type:'conference',date:'2026-08-06',url:'https://defcon.org',cost:'paid',virtual:false,desc:'The world\'s largest hacker convention — villages, CTF, talks, and everything in between. Las Vegas.',diff:null},
-  {name:'DEF CON CTF 2026',type:'ctf',date:'2026-08-06',url:'https://defcon.org',cost:'free',virtual:false,desc:'The most prestigious CTF in the world. Attack/Defense format for elite teams. Finals at DEF CON.',diff:'Expert'},
-  {name:'BlueTeamCon 2026',type:'conference',date:'2026-08-28',url:'https://blueteamcon.com',cost:'paid',virtual:false,desc:'Defensive security-focused conference in Chicago covering blue team tools, tactics, and careers.',diff:null},
-  {name:'GrrCON 2026',type:'conference',date:'2026-10-08',url:'https://grrcon.com',cost:'paid',virtual:false,desc:'Midwest information security and hacking event held annually in Grand Rapids, MI.',diff:null},
-  {name:'ISC2 Security Congress 2026',type:'conference',date:'2026-10-12',url:'https://www.isc2.org',cost:'paid',virtual:false,desc:'ISC2\'s annual congress covering CISSP domains, member networking, and CPE opportunities.',diff:null},
-  {name:'ToorCon San Diego 2026',type:'conference',date:'2026-10-16',url:'https://toorcon.net',cost:'paid',virtual:false,desc:'San Diego\'s premier hacker conference with technical talks, workshops, and CTF challenges.',diff:null},
-  {name:'SecTor 2026',type:'conference',date:'2026-10-20',url:'https://www.sector.ca',cost:'paid',virtual:false,desc:'Canada\'s premier cybersecurity conference in Toronto with technical and strategic security tracks.',diff:null},
-  {name:'Wild West Hackin\' Fest 2026',type:'conference',date:'2026-10-21',url:'https://wildwesthackinfest.com',cost:'paid',virtual:true,desc:'Community security conference with in-person (Deadwood, SD) and virtual attendance options.',diff:null},
-  {name:'HackTheBox University CTF 2026',type:'ctf',date:'2026-11-13',url:'https://ctf.hackthebox.com',cost:'free',virtual:true,desc:'Annual HTB CTF open to all skill levels with team format covering all security domains.',diff:'Intermediate'},
-  {name:'SANS Holiday Hack / KringleCon 2026',type:'ctf',date:'2026-12-01',url:'https://www.sans.org/mlp/holiday-hack-challenge/',cost:'free',virtual:true,desc:'Annual SANS holiday CTF with a fun narrative storyline. Great for all skill levels.',diff:'Beginner'},
-  {name:'SANS Cyber Defense Forum 2026',type:'conference',date:'2026-12-07',url:'https://www.sans.org',cost:'paid',virtual:true,desc:'SANS annual virtual summit covering defensive security techniques, threat hunting, and detection.',diff:null},
+  // Ongoing / recurring
+  {name:'CTFtime — All Competitions',type:'ctf',ongoing:true,url:'https://ctftime.org',cost:'free',virtual:true,desc:'Aggregator for all ongoing and upcoming CTF competitions worldwide. Check here for the full live schedule.',diff:'All Levels'},
+  {name:'SANS Webcasts (Ongoing)',type:'webinar',ongoing:true,url:'https://www.sans.org/webcasts/',cost:'free',virtual:true,desc:'Regular free webcasts from SANS instructors covering current threats, tools, and techniques.',diff:null},
+  {name:'ISC2 CPE Webinars (Ongoing)',type:'webinar',ongoing:true,url:'https://www.isc2.org/professional-development/webinars',cost:'free',virtual:true,desc:'Free CPE-eligible webinars for ISC2 members covering all CISSP and associate domains.',diff:null},
+  {name:'CISA Events (Ongoing)',type:'webinar',ongoing:true,url:'https://www.cisa.gov/events',cost:'free',virtual:true,desc:'Free government webinars on threat advisories, critical infrastructure security, and IR.',diff:null},
+  // 2027
+  {name:'RSA Conference 2027',type:'conference',date:'2027-04-05',url:'https://www.rsaconference.com',cost:'paid',virtual:false,desc:'World\'s largest cybersecurity conference — hundreds of sessions, keynotes, an Expo Hall, and networking events. San Francisco, April 5–8.',diff:null},
+  {name:'Gartner Security & Risk Management Summit 2027',type:'conference',date:'2027-06-14',url:'https://www.gartner.com/en/conferences',cost:'paid',virtual:false,desc:'Strategy-focused summit for security leaders covering risk, governance, and AI. National Harbor, MD, June 14–16.',diff:null},
+  {name:'Black Hat USA 2027',type:'conference',date:'2027-07-31',url:'https://www.blackhat.com',cost:'paid',virtual:false,desc:'Premier technical security conference with in-depth trainings, briefings, and Arsenal tool demos. Las Vegas, July 31 – August 5.',diff:null},
+  {name:'DEF CON 35',type:'conference',date:'2027-08-05',url:'https://defcon.org',cost:'paid',virtual:false,desc:'The world\'s largest hacker convention — villages, CTF, talks, and everything in between. Las Vegas, August 5–8.',diff:null},
+  {name:'Billington CyberSecurity Summit 2027',type:'conference',date:'2027-09-07',url:'https://billingtoncybersecurity.com',cost:'paid',virtual:false,desc:'Government and industry cybersecurity summit focused on public-sector and critical infrastructure security. Washington, DC, September 7–9.',diff:null},
+  // Annual events — 2027 dates not confirmed; check the organizer's site
+  {name:'picoCTF',type:'ctf',tba:true,url:'https://picoctf.org',cost:'free',virtual:true,desc:'Beginner-friendly CTF from Carnegie Mellon University. Perfect for newcomers learning the fundamentals.',diff:'Beginner'},
+  {name:'NahamCon',type:'conference',tba:true,url:'https://www.nahamcon.com',cost:'free',virtual:true,desc:'Free online hacking conference with a CTF, workshops, and industry speakers.',diff:null},
+  {name:'Google CTF',type:'ctf',tba:true,url:'https://capturetheflag.withgoogle.com',cost:'free',virtual:true,desc:'Google\'s annual CTF with high-quality challenges across web, crypto, pwn, and reversing.',diff:'Advanced'},
+  {name:'BSides Las Vegas',type:'conference',tba:true,url:'https://bsideslv.org',cost:'free',virtual:false,desc:'Community-driven conference held in Las Vegas around the same time as Black Hat and DEF CON.',diff:null},
+  {name:'ISC2 Security Congress',type:'conference',tba:true,url:'https://www.isc2.org',cost:'paid',virtual:false,desc:'ISC2\'s annual congress covering CISSP domains, member networking, and CPE opportunities.',diff:null},
 ];
-// Patch renderCalendar to filter past events and only show ≤1 year out
+// Ongoing and TBA events always show; dated events show until they pass, up to 18 months out.
 function renderCalendar(typeFilter,freeOnly){
   var list=document.getElementById('cal-list');
   if(!list)return;
   var now=new Date();
-  var oneYearOut=new Date(now.getTime()+365*24*3600*1000);
+  var horizon=new Date(now.getTime()+548*24*3600*1000);
   var filtered=EVENTS.filter(function(e){
-    var d=new Date(e.date+'T12:00:00');
-    if(d<now)return false; // hide past events
-    if(d>oneYearOut)return false; // hide >1 year out
     var matchType=(typeFilter==='all'||e.type===typeFilter);
     var matchFree=!freeOnly||(e.cost==='free');
-    return matchType&&matchFree;
-  }).sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+    if(!matchType||!matchFree)return false;
+    if(e.ongoing||e.tba)return true;
+    var d=new Date(e.date+'T12:00:00');
+    return d>=now&&d<=horizon;
+  }).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   if(!filtered.length){list.innerHTML='<div class="cal-empty">No upcoming events match your filters.</div>';return;}
   var groups={};
   filtered.forEach(function(e){
-    var d=new Date(e.date+'T12:00:00');
-    var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    var label=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    var key,label;
+    if(e.ongoing){key='0-ongoing';label='Always on';}
+    else if(e.tba){key='9-tba';label='Annual events — next dates to be announced';}
+    else{
+      var d=new Date(e.date+'T12:00:00');
+      key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+      label=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    }
     if(!groups[key])groups[key]={label:label,events:[]};
     groups[key].events.push(e);
   });
@@ -4894,8 +4885,7 @@ function renderCalendar(typeFilter,freeOnly){
     var g=groups[k];
     html+='<div class="cal-month-group"><div class="cal-month-label">'+g.label+'</div>';
     g.events.forEach(function(e){
-      var d=new Date(e.date+'T12:00:00');
-      var day=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      var day=e.ongoing?'Ongoing':e.tba?'TBA':new Date(e.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
       html+='<div class="cal-event">'
         +'<div class="ce-date">'+day+'</div>'
         +'<div class="ce-body">'
@@ -9696,3 +9686,16 @@ _pageInits.profile = (function(_o) {
     if (typeof isAdmin === 'function' && isAdmin()) _renderAdminFeedback();
   };
 })(_pageInits.profile);
+
+// ── Open the page named in the URL hash on first load (shared links) ──
+// Stripe-return and ?post= deep links are handled by their own blocks above.
+(function() {
+  function go() {
+    var s = window.location.search;
+    if (window._fromCheckout || s.indexOf('post=') !== -1 || s.indexOf('checkout=') !== -1) return;
+    if (!window.location.hash) return;
+    _routeFromHash();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
