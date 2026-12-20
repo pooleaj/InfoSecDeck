@@ -105,3 +105,33 @@ test('calendar always shows upcoming or ongoing events', async ({ page }) => {
   await expect(page.locator('#cal-list .cal-event').first()).toBeVisible({ timeout: 5_000 });
   await expect(page.locator('#cal-list .cal-empty')).toHaveCount(0);
 });
+
+test('every cert in CERTS opens its detail panel without error', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => window.showPage('certs'));
+  const bad = await page.evaluate(() => {
+    const out = [];
+    for (const id of Object.keys(window.CERTS)) {
+      try {
+        window.openCert(id);
+        const name = document.querySelector('#cert-detail-inner .cd-name');
+        if (!name || !name.textContent.trim()) out.push(id + ' (empty)');
+      } catch (e) { out.push(id + ' (' + e.message + ')'); }
+    }
+    return out;
+  });
+  expect(bad, `certs that fail to render: ${bad.join(', ')}`).toEqual([]);
+  expect(fatals).toEqual([]);
+});
+
+test('role cert lists only reference certs that exist', async ({ page }) => {
+  await load(page);
+  const bad = await page.evaluate(() => {
+    const out = [];
+    const src = window.RADAR_CERT_MAP;
+    if (!src) return ["RADAR_CERT_MAP missing"];
+    for (const [role, ids] of Object.entries(src)) ids.forEach((id) => { if (!window.CERTS[id]) out.push(role + ':' + id); });
+    return out;
+  });
+  expect(bad).toEqual([]);
+});
