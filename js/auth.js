@@ -196,15 +196,16 @@ function _updateJoinCard() {
   var heroInner  = document.querySelector('.hero-inner');
 
   if (_currentUser) {
-    if (heroInner)  heroInner.classList.remove('hero-inner--guest');
+    if (heroInner)  { heroInner.classList.remove('hero-inner--guest'); heroInner.classList.add('hero-inner--member'); }
     if (memberCard) memberCard.style.display = '';
     if (memberEl)   memberEl.style.display   = 'flex';
     _renderMemberBanner();
   } else {
-    if (heroInner)  heroInner.classList.add('hero-inner--guest');
+    if (heroInner)  { heroInner.classList.add('hero-inner--guest'); heroInner.classList.remove('hero-inner--member'); }
     if (memberCard) memberCard.style.display = 'none';
     if (memberEl)   memberEl.style.display   = 'none';
   }
+  if (typeof renderHeroQuickStart === 'function') renderHeroQuickStart();
 }
 
 function _renderMemberBanner() {

@@ -9069,3 +9069,146 @@ _pageInits.profile = (function(_o) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// ─── HOME v3: path chooser, returning-visitor quick start, data-driven sections, scroll reveal ───────────
+document.documentElement.classList.add('js-hp3');
+
+// Guests pick where they are starting. "Not sure yet" opens the quiz.
+function heroDoor(kind) {
+  if (kind === 'unsure') { openHomeQuiz(); return; }
+  if (kind === 'student') { showPage('training'); return; }
+  if (kind === 'practitioner') { showPage('certs'); return; }
+  // career changers: the plain-English first-role guide when it has loaded, else the career ladder
+  var slug = 'how-to-get-into-cybersecurity-with-no-experience';
+  if (_dbPosts.some(function (p) { return p.slug === slug; })) { showPage('blog'); openPost(slug); }
+  else showPage('ladder');
+}
+
+function _heroNextStep(p) {
+  var prog = getCertProgress(), inprog = Object.keys(prog).filter(function (k) { return prog[k] === 'inprog' && CERTS[k]; })[0];
+  if (!p.targetRole) return { t: 'Set your target role', d: 'It unlocks your salary view, job matches, and roadmap.', b: 'Open my profile', go: function () { showPage('profile'); } };
+  if (inprog) return { t: 'Keep going: ' + CERTS[inprog].name, d: 'Your study plan is in progress.', b: 'Open cert tracker', go: function () { showPage('certs'); } };
+  if (localStorage.getItem('isd_quiz_done') !== '1') return { t: 'Not sure this is the right role?', d: 'The Career Quiz compares you with every path.', b: 'Take the quiz', go: function () { openHomeQuiz(); } };
+  return { t: 'See how ready you are for ' + p.targetRole, d: 'Compare your skills with what the role asks for.', b: 'Check readiness', go: function () { showPage('radar'); } };
+}
+
+var _heroCopy = null;
+function renderHeroQuickStart() {
+  var signedIn = (typeof _currentUser !== 'undefined') && _currentUser;
+  var doors = document.getElementById('hp3-doors'), wel = document.getElementById('hp3-welcome'), p = loadProfile();
+  // The headline changes for returning members and goes back to the original for guests.
+  var h1 = document.querySelector('.hero-h1'), lead = document.querySelector('.hero-lead');
+  if (h1 && lead) {
+    if (!_heroCopy) _heroCopy = { h1: h1.innerHTML, lead: lead.innerHTML };
+    if (signedIn) {
+      h1.innerHTML = 'Pick up where<br><span class="hero-accent">you left off.</span>';
+      lead.textContent = 'Your path, your progress, and the next best step, all in one place.';
+    } else { h1.innerHTML = _heroCopy.h1; lead.innerHTML = _heroCopy.lead; }
+  }
+  if (signedIn) {
+    if (wel) wel.style.display = 'none';
+    var box = document.getElementById('hmv-next');
+    if (box) {
+      var n = _heroNextStep(p);
+      box.textContent = '';
+      var k = document.createElement('div'); k.className = 'hmv-next-k'; k.textContent = 'Your next step';
+      var t = document.createElement('div'); t.className = 'hmv-next-t'; t.textContent = n.t;
+      var d = document.createElement('div'); d.className = 'hmv-next-d'; d.textContent = n.d;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'hmv-next-b'; b.textContent = n.b; b.onclick = n.go;
+      box.appendChild(k); box.appendChild(t); box.appendChild(d); box.appendChild(b);
+    }
+    return;
+  }
+  var top = p.quizResults && p.quizResults[0];
+  if (top && top.title && localStorage.getItem('isd_quiz_done') === '1' && wel) {
+    document.getElementById('hp3-welcome-t').textContent = 'Your top quiz match: ' + top.title + (top.pct ? ' (' + top.pct + '% match)' : '');
+    wel.style.display = 'block';
+    if (doors) doors.style.display = 'none';
+  } else {
+    if (wel) wel.style.display = 'none';
+    if (doors) doors.style.display = '';
+  }
+}
+
+// Path tiles come from data/domains.js, so a new domain appears here without editing HTML.
+function renderHomePaths() {
+  var grid = document.getElementById('hp3-paths-grid');
+  if (!grid) return;
+  var ids = Object.keys(ISD_DATA.domains);
+  grid.textContent = '';
+  ids.forEach(function (id, i) {
+    var d = ISD_DATA.domains[id];
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'hp3-path hp3-reveal';
+    b.style.transitionDelay = ((i % 3) * 0.08) + 's';
+    b.onclick = function () { showDomain(id); };
+    b.addEventListener('mousemove', function (e) { var r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left) + 'px'); b.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+    var mk = function (cls, txt) { var el = document.createElement('div'); el.className = cls; el.textContent = txt; return el; };
+    b.appendChild(mk('hp3-path-i', d.icon || ''));
+    b.appendChild(mk('hp3-path-n', d.name));
+    b.appendChild(mk('hp3-path-t', d.tag || ''));
+    if (d.hot) b.appendChild(mk('hp3-path-h', 'In demand: ' + d.hot));
+    if (id === 'aisec') b.appendChild(mk('hp3-path-new', 'NEW'));
+    grid.appendChild(b);
+  });
+}
+
+// Counts and the last-checked date are computed from the data files, so they stay accurate on their own.
+function renderHomeFresh() {
+  var host = document.getElementById('hp3-fresh-stats');
+  if (!host) return;
+  var seen = {}, certs = [];
+  Object.keys(ISD_DATA.certs).forEach(function (k) { var c = ISD_DATA.certs[k]; if (!seen[c.name]) { seen[c.name] = 1; certs.push(c); } });
+  var last = '';
+  certs.concat(ISD_DATA.tools, ISD_DATA.events).forEach(function (r) { if (r.verified && r.verified > last) last = r.verified; });
+  var when = last ? new Date(last + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  var tiles = [[certs.length, 'Certifications'], [ISD_DATA.tools.length, 'Tools'], [ISD_DATA.glossary.length, 'Glossary terms'], [Object.keys(ISD_DATA.domains).length, 'Career paths']];
+  host.textContent = '';
+  tiles.forEach(function (t) {
+    var el = document.createElement('div'); el.className = 'hp3-fs';
+    var n = document.createElement('div'); n.className = 'hp3-fs-n'; n.setAttribute('data-count', t[0]); n.textContent = t[0];
+    var l = document.createElement('div'); l.className = 'hp3-fs-l'; l.textContent = t[1];
+    el.appendChild(n); el.appendChild(l); host.appendChild(el);
+  });
+  if (when) {
+    var ok = document.createElement('div'); ok.className = 'hp3-fs hp3-fs--ok'; ok.style.gridColumn = '1 / -1';
+    var n2 = document.createElement('div'); n2.className = 'hp3-fs-n'; n2.textContent = 'Last checked ' + when;
+    var l2 = document.createElement('div'); l2.className = 'hp3-fs-l'; l2.textContent = 'Reviewed against issuer pages and rechecked monthly';
+    ok.appendChild(n2); ok.appendChild(l2); host.appendChild(ok);
+  }
+}
+
+// Scroll reveal for the new sections, with a count-up on the numbers (skipped for reduced motion).
+function initHomeReveal() {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(el) {
+    var target = parseFloat(el.getAttribute('data-count')); if (isNaN(target)) return;
+    var pre = el.getAttribute('data-prefix') || '', suf = el.getAttribute('data-suffix') || '';
+    if (reduce) { el.textContent = pre + Math.round(target).toLocaleString('en-US') + suf; return; }
+    var t0 = null, dur = 1300;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = pre + Math.round(target * e).toLocaleString('en-US') + suf;
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var els = document.querySelectorAll('.hp3-reveal');
+  if (!window.IntersectionObserver) { els.forEach(function (e) { e.classList.add('hp3-in'); }); return; }
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('hp3-in');
+      en.target.querySelectorAll('[data-count]').forEach(countUp);
+      obs.unobserve(en.target);
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (e) { obs.observe(e); });
+  // numbers that sit inside .hp3-fresh-stats are created after the observer is set up, so observe their container
+  document.querySelectorAll('.hp3-fresh-stats [data-count]').forEach(function (n) { n.textContent = '0'; });
+}
+
+(function () {
+  function go() { renderHomePaths(); renderHomeFresh(); renderHeroQuickStart(); initHomeReveal(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();

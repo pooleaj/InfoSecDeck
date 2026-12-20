@@ -249,3 +249,47 @@ test('cert ladder is rendered from data/ladder.js', async ({ page }) => {
   expect(r.rendered).toBe(r.expected);
   expect(r.unresolved).toEqual([]);
 });
+
+test('home: guests see the four path doors and data-driven sections', async ({ page }) => {
+  const fatals = await load(page);
+  await expect(page.locator('.hp3-door')).toHaveCount(4);
+  await expect(page.locator('#hp3-doors')).toBeVisible();
+  const r = await page.evaluate(() => ({
+    paths: document.querySelectorAll('.hp3-path').length,
+    domains: Object.keys(ISD_DATA.domains).length,
+    fresh: document.querySelectorAll('#hp3-fresh-stats .hp3-fs').length,
+    lastChecked: /Last checked/.test(document.getElementById('hp3-fresh-stats').textContent),
+  }));
+  expect(r.paths).toBe(r.domains);
+  expect(r.fresh).toBeGreaterThanOrEqual(4);
+  expect(r.lastChecked).toBe(true);
+  expect(fatals).toEqual([]);
+});
+
+test('home: doors route to real pages', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => heroDoor('practitioner'));
+  await expect(page.locator('#page-certs')).toBeVisible();
+  await page.evaluate(() => showPage('home'));
+  await page.evaluate(() => heroDoor('student'));
+  await expect(page.locator('#page-training')).toBeVisible();
+});
+
+test('home: a signed-in visitor gets a quick-start card instead of the doors', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => { window._currentUser = { id: 'test', email: 'test@example.com' }; _updateJoinCard(); });
+  await expect(page.locator('#hp3-doors')).toBeHidden();
+  await expect(page.locator('#hmv-next .hmv-next-t')).not.toBeEmpty();
+  expect(fatals).toEqual([]);
+});
+
+test('home: a returning guest with quiz results sees their top match', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('isd_profile', JSON.stringify({ quizResults: [{ title: 'SOC Analyst', pct: 91 }] }));
+    localStorage.setItem('isd_quiz_done', '1');
+  });
+  await load(page);
+  await expect(page.locator('#hp3-welcome')).toBeVisible();
+  await expect(page.locator('#hp3-welcome-t')).toContainText('SOC Analyst');
+  await expect(page.locator('#hp3-doors')).toBeHidden();
+});

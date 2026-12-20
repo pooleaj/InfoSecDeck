@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=41">
+<link rel="stylesheet" href="css/styles.css?v=43">
 </head>
 <body>
 <!-- Impact affiliate verification -->
@@ -295,15 +295,48 @@
 
         <p class="hero-lead">
           The career platform built for people serious about cybersecurity.
-          From your first cert to a six-figure role &mdash; every tool, data point, and community you need is here.
+          From your first cert to your next role &mdash; every tool, data point, and community you need is here.
         </p>
 
-        <div class="hero-actions">
-          <button class="hero-btn-quiz" onclick="openHomeQuiz()">New to cyber? Find your path</button>
-          <button class="hero-btn-explore" onclick="document.getElementById('editorial-section').scrollIntoView({behavior:'smooth'})">
-            Explore the Platform
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        <!-- Guests: choose where you are starting -->
+        <div class="hp3-doors" id="hp3-doors">
+          <div class="hp3-doors-label">Where are you starting?</div>
+          <div class="hp3-doors-grid">
+            <button type="button" class="hp3-door hp3-door--teal" onclick="heroDoor('changer')">
+              <span class="hp3-door-k">I&rsquo;m changing careers</span>
+              <span class="hp3-door-t">Show me a realistic first path</span>
+              <span class="hp3-door-go" aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="hp3-door hp3-door--blue" onclick="heroDoor('student')">
+              <span class="hp3-door-k">I&rsquo;m a student</span>
+              <span class="hp3-door-t">What should I study and build?</span>
+              <span class="hp3-door-go" aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="hp3-door hp3-door--green" onclick="heroDoor('practitioner')">
+              <span class="hp3-door-k">I already work in security</span>
+              <span class="hp3-door-t">Plan my next move</span>
+              <span class="hp3-door-go" aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="hp3-door hp3-door--purple" onclick="heroDoor('unsure')">
+              <span class="hp3-door-k">I&rsquo;m not sure yet</span>
+              <span class="hp3-door-t">Find my fit in a few minutes</span>
+              <span class="hp3-door-go" aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+          <button type="button" class="hp3-explore" onclick="document.getElementById('hp3-proof').scrollIntoView({behavior:'smooth'})">
+            Or explore the platform
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
           </button>
+        </div>
+
+        <!-- Returning visitors without an account: pick up where they left off (filled by renderHeroQuickStart) -->
+        <div class="hp3-welcome" id="hp3-welcome" style="display:none">
+          <div class="hp3-welcome-k">Welcome back</div>
+          <div class="hp3-welcome-t" id="hp3-welcome-t"></div>
+          <div class="hp3-welcome-actions">
+            <button type="button" class="hero-btn-quiz" onclick="document.getElementById('hp3-paths').scrollIntoView({behavior:'smooth'})">Keep exploring</button>
+            <button type="button" class="hero-btn-explore" onclick="openHomeQuiz()">Retake the quiz</button>
+          </div>
         </div>
       </div>
 
@@ -329,6 +362,9 @@
             <div class="hmv-certs-label">My Certs</div>
             <div class="hmv-certs-list" id="hmv-certs-list"></div>
           </div>
+
+          <!-- Quick start: the single most useful next step (filled by renderHeroQuickStart) -->
+          <div class="hmv-next" id="hmv-next"></div>
 
           <!-- 4 Personalized Cards -->
           <div class="hmv-cards">
@@ -362,6 +398,52 @@
 
       </div>
 
+    </div>
+  </section>
+
+  <!-- ── PROOF: the market, with sources ── -->
+  <section class="hp3-section hp3-proof" id="hp3-proof">
+    <div class="hp3-inner">
+      <div class="hp3-eyebrow hp3-reveal">The market</div>
+      <h2 class="hp3-h2 hp3-reveal">Demand is real. Employers want proof you can do the work.</h2>
+      <div class="hp3-stats">
+        <div class="hp3-stat hp3-reveal">
+          <div class="hp3-stat-n"><span data-count="129180" data-prefix="$">$129,180</span></div>
+          <div class="hp3-stat-d">Median pay for information security analysts, May 2025.</div>
+          <div class="hp3-stat-s">U.S. Bureau of Labor Statistics</div>
+        </div>
+        <div class="hp3-stat hp3-reveal">
+          <div class="hp3-stat-n"><span data-count="21" data-suffix="%">21%</span></div>
+          <div class="hp3-stat-d">Projected job growth from 2025 to 2035, the fastest on the BLS list.</div>
+          <div class="hp3-stat-s">U.S. Bureau of Labor Statistics</div>
+        </div>
+        <div class="hp3-stat hp3-reveal">
+          <div class="hp3-stat-n"><span data-count="63" data-suffix="%">63%</span></div>
+          <div class="hp3-stat-d">of security professionals say their team is short-staffed, yet hiring is selective.</div>
+          <div class="hp3-stat-s">ISC2 2026 Workforce Study</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PATHS: rendered from data/domains.js ── -->
+  <section class="hp3-section hp3-paths" id="hp3-paths">
+    <div class="hp3-inner">
+      <div class="hp3-eyebrow hp3-reveal">Career paths</div>
+      <h2 class="hp3-h2 hp3-reveal">Nine paths. Pick one to explore.</h2>
+      <div class="hp3-paths-grid" id="hp3-paths-grid"></div>
+    </div>
+  </section>
+
+  <!-- ── FRESHNESS: counts and last-checked date come from the data files ── -->
+  <section class="hp3-section hp3-fresh" id="hp3-fresh">
+    <div class="hp3-inner hp3-fresh-inner">
+      <div class="hp3-fresh-copy hp3-reveal">
+        <div class="hp3-eyebrow">Trust</div>
+        <h2 class="hp3-h2">Checked against the source. Checked again every month.</h2>
+        <p class="hp3-p">Exam codes, prices, and dates come from the issuer&rsquo;s own page, and each one records when it was last checked. If something can&rsquo;t be confirmed, we leave it out.</p>
+      </div>
+      <div class="hp3-fresh-stats hp3-reveal" id="hp3-fresh-stats"></div>
     </div>
   </section>
 
@@ -4049,8 +4131,8 @@
 <script src="data/training.js"></script>
 <script src="data/ladder.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=104"></script>
-<script src="js/auth.js?v=23"></script>
+<script src="js/app.js?v=106"></script>
+<script src="js/auth.js?v=24"></script>
 
 <!-- AUTH MODAL -->
 <!-- Career Quiz Modal -->
