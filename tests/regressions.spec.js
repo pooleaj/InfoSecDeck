@@ -135,3 +135,19 @@ test('role cert lists only reference certs that exist', async ({ page }) => {
   });
   expect(bad).toEqual([]);
 });
+
+test('tools directory renders every tool with a link, including AI tools', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => window.showPage('tools'));
+  const info = await page.evaluate(() => {
+    window.renderTools('', 'All', '');
+    const cards = document.querySelectorAll('#tools-grid .tool-card').length;
+    const noUrl = window.TOOLS.filter((t) => !t.url).map((t) => t.name);
+    const stale = window.TOOLS.filter((t) => /Prisma Cloud|Chronicle SIEM|Lacework/.test(t.name)).map((t) => t.name);
+    return { cards, total: window.TOOLS.length, noUrl, stale, aiTools: window.TOOLS.filter((t) => t.cat === 'AI Security' || t.cat === 'AI SOC').length };
+  });
+  expect(info.cards).toBe(info.total);
+  expect(info.stale).toEqual([]);
+  expect(info.aiTools).toBeGreaterThanOrEqual(9);
+  expect(fatals).toEqual([]);
+});
