@@ -156,7 +156,7 @@ Rules:
         const claudeResp = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 2048, system: systemPrompt, messages: [{ role: 'user', content: messageContent }] }),
+          body: JSON.stringify({ model: (Deno.env.get('CLAUDE_MODEL_SMART') ?? 'claude-sonnet-4-6'), max_tokens: 2048, system: systemPrompt, messages: [{ role: 'user', content: messageContent }] }),
         });
 
         if (!claudeResp.ok) {
@@ -183,7 +183,7 @@ Rules:
     const claudeResp = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 2048, system: systemPrompt, messages: [{ role: 'user', content: userMsg }] }),
+      body: JSON.stringify({ model: (Deno.env.get('CLAUDE_MODEL_SMART') ?? 'claude-sonnet-4-6'), max_tokens: 2048, system: systemPrompt, messages: [{ role: 'user', content: userMsg }] }),
     });
 
     if (!claudeResp.ok) {
@@ -205,7 +205,7 @@ Rules:
 
   } catch (err) {
     console.error('[ats-scanner] error:', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Scan failed' }), {
+    return new Response(JSON.stringify({ error: (((err as Error).message ?? '').startsWith('Claude API') ? 'The AI service is temporarily unavailable. Please try again shortly.' : ((err as Error).message || 'Scan failed')) }), {
       status: 500, headers: { ...CORS, 'Content-Type': 'application/json' },
     });
   }

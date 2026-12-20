@@ -28,7 +28,7 @@ async function callClaude(system: string, userMsg: string, maxTokens = 1024): Pr
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-haiku-4-5-20251001',
+      model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
       max_tokens: maxTokens,
       system,
       messages: [{ role: 'user', content: userMsg }],
@@ -264,7 +264,7 @@ Hire thresholds: 8+ avg → Strong Hire; 6–7.9 → Hire; 4–5.9 → Hold; <4 
 
   } catch (err) {
     console.error('[mock-interview] error:', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Failed' }), {
+    return new Response(JSON.stringify({ error: (((err as Error).message ?? '').startsWith('Claude API') ? 'The AI service is temporarily unavailable. Please try again shortly.' : ((err as Error).message || 'Failed')) }), {
       status: 500, headers: { ...CORS, 'Content-Type': 'application/json' },
     });
   }

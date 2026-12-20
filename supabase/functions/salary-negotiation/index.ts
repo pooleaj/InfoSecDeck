@@ -105,7 +105,7 @@ Rules:
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
         max_tokens: 1500,
         system: systemPrompt,
         messages: [{ role: 'user', content: 'Generate the salary negotiation script now.' }],
@@ -138,7 +138,7 @@ Rules:
 
   } catch (err) {
     console.error('[salary-negotiation] error:', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Failed' }), {
+    return new Response(JSON.stringify({ error: (((err as Error).message ?? '').startsWith('Claude API') ? 'The AI service is temporarily unavailable. Please try again shortly.' : ((err as Error).message || 'Failed')) }), {
       status: 500, headers: { ...CORS, 'Content-Type': 'application/json' },
     });
   }

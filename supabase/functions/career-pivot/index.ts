@@ -155,7 +155,7 @@ Rules: 3-6 transferable skills, 3-5 gaps, 2-4 certifications in priority order, 
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: (Deno.env.get('CLAUDE_MODEL_SMART') ?? 'claude-sonnet-4-6'),
         max_tokens: 3000,
         system: systemPrompt,
         messages: [{ role: 'user', content: messageContent }],
@@ -232,7 +232,7 @@ Rules: 3-6 transferable skills, 3-5 gaps, 2-4 certifications in priority order, 
 
   } catch (err) {
     console.error('[career-pivot] error:', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Analysis failed' }), {
+    return new Response(JSON.stringify({ error: (((err as Error).message ?? '').startsWith('Claude API') ? 'The AI service is temporarily unavailable. Please try again shortly.' : ((err as Error).message || 'Analysis failed')) }), {
       status: 500,
       headers: { ...CORS, 'Content-Type': 'application/json' },
     });

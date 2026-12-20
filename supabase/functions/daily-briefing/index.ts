@@ -176,7 +176,7 @@ Tags (pick 1-3): ransomware, vulnerability, breach, cloud, IAM, APT, compliance,
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
         max_tokens: 1800,
         system: systemPrompt,
         messages: [

@@ -159,7 +159,7 @@ Rules: 5-8 feedback items, 5-8 actions. Be SPECIFIC to the actual resume content
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: (Deno.env.get('CLAUDE_MODEL_SMART') ?? 'claude-sonnet-4-6'),
         max_tokens: 4096,
         system: systemPrompt,
         messages: [{ role: 'user', content: messageContent }],
@@ -241,7 +241,7 @@ Rules: 5-8 feedback items, 5-8 actions. Be SPECIFIC to the actual resume content
 
   } catch (err) {
     console.error('[resume-roaster] error:', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Analysis failed' }), {
+    return new Response(JSON.stringify({ error: (((err as Error).message ?? '').startsWith('Claude API') ? 'The AI service is temporarily unavailable. Please try again shortly.' : ((err as Error).message || 'Analysis failed')) }), {
       status: 500,
       headers: { ...CORS, 'Content-Type': 'application/json' },
     });
