@@ -168,38 +168,46 @@ Return ONLY valid JSON in this exact format (no markdown, no code fences):
 Urgency: critical=active exploit/zero-day/live breach, high=significant new CVE/major policy, medium=notable development, low=general industry news.
 Tags (pick 1-3): ransomware, vulnerability, breach, cloud, IAM, APT, compliance, AI, zero-day, phishing, policy, malware, threat-intel, CISA, nation-state.`;
 
-    const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
-        max_tokens: 1800,
-        system: systemPrompt,
-        messages: [
-          {
-            role: 'user',
-            content: `Here are today's cybersecurity headlines:\n\n${articleList}\n\nGenerate my personalized briefing as JSON.`,
-          },
-        ],
-      }),
-    });
+    // The model occasionally returns malformed JSON; one retry keeps that from reaching the user.
+    const generate = async () => {
+      const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
+          thinking: { type: 'disabled' }, // structured-JSON task: no reasoning budget (newer Haiku models otherwise spend max_tokens on thinking)
 
-    if (!anthropicRes.ok) {
-      const errText = await anthropicRes.text();
-      throw new Error(`Anthropic API error: ${errText}`);
-    }
+          max_tokens: 1800,
+          system: systemPrompt,
+          messages: [
+            {
+              role: 'user',
+              content: `Here are today's cybersecurity headlines:\n\n${articleList}\n\nGenerate my personalized briefing as JSON.`,
+            },
+          ],
+        }),
+      });
 
-    const anthropicData = await anthropicRes.json();
-    const rawText = anthropicData.content?.[0]?.text || '';
+      if (!anthropicRes.ok) {
+        const errText = await anthropicRes.text();
+        throw new Error(`Anthropic API error: ${errText}`);
+      }
 
-    // Extract JSON from response
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('No JSON found in AI response');
-    const briefing = JSON.parse(jsonMatch[0]);
+      const anthropicData = await anthropicRes.json();
+      const rawText = anthropicData.content?.[0]?.text || '';
+
+      // Extract JSON from response
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('No JSON found in AI response');
+      return JSON.parse(jsonMatch[0]) as Record<string, unknown>;
+    };
+    let briefing: Record<string, unknown>;
+    try { briefing = await generate(); }
+    catch (firstErr) { console.warn('[daily-briefing] retrying after:', (firstErr as Error).message); briefing = await generate(); }
 
     // Attach original article links
     briefing.articles = (briefing.articles as Record<string, unknown>[]).map((a) => {

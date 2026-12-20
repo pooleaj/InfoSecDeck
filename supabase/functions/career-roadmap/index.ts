@@ -128,6 +128,8 @@ Do not include placeholder text or generic advice. Tailor every milestone to the
       },
       body: JSON.stringify({
         model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
+        thinking: { type: 'disabled' }, // structured-JSON task: no reasoning budget (newer Haiku models otherwise spend max_tokens on thinking)
+
         max_tokens: 4000,
         system: systemPrompt,
         messages: [{ role: 'user', content: 'Generate my personalized cybersecurity career roadmap as JSON.' }],

@@ -149,6 +149,8 @@ ${job_description.slice(0, 3000)}`;
       },
       body: JSON.stringify({
         model: (Deno.env.get('CLAUDE_MODEL_FAST') ?? 'claude-haiku-4-5-20251001'),
+        thinking: { type: 'disabled' }, // structured-JSON task: no reasoning budget (newer Haiku models otherwise spend max_tokens on thinking)
+
         max_tokens: 1024,
         system: systemPrompt,
         messages: [{ role: 'user', content: 'Analyze this candidate\'s fit and return the scorecard JSON.' }],
