@@ -68,6 +68,14 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CIAM (Certified Identity & Access Manager)",
       "desc": "Identity Management Institute cert covering IAM principles, governance, and architecture."
+     },
+     {
+      "id": "cist",
+      "short": "CIST",
+      "tier": "tier-entry",
+      "kind": "vn",
+      "full": "Certified Identity and Security Technologist (CIST)",
+      "desc": "IMI credential for identity and security systems design and implementation. An approachable first IMI cert."
      }
     ],
     [
@@ -130,14 +138,6 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "Azure Fundamentals (AZ-900)",
       "desc": "Microsoft's cloud fundamentals cert. Required baseline before SC-500. Covers Azure services, pricing, SLAs."
-     },
-     {
-      "id": "cc-csp",
-      "short": "CC-CSP",
-      "tier": "tier-entry",
-      "kind": "vn",
-      "full": "CC + Cloud Fundamentals",
-      "desc": "ISC² CC combined with a cloud provider fundamentals cert — the ideal entry combination for cloud security roles."
      }
     ],
     [
@@ -333,6 +333,30 @@ window.ISD_DATA.ladder = {
       "kind": "vn",
       "full": "CIDPRO (Certified Identity & Directory Professional)",
       "desc": "IDPro foundation-level cert covering directory services, federation, and provisioning."
+     },
+     {
+      "id": "cige",
+      "short": "CIGE",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "Certified Identity Governance Expert (CIGE)",
+      "desc": "IMI credential for identity governance: IGA, access certification, and separation of duties."
+     },
+     {
+      "id": "eiama",
+      "short": "eIAMA",
+      "tier": "tier-mid",
+      "kind": "vn",
+      "full": "INE eIAMA (Certified Identity & Access Management Associate)",
+      "desc": "Practical, hands-on IAM exam from INE covering the identity lifecycle, federation, authorization and privileged access."
+     },
+     {
+      "id": "ping-pro",
+      "short": "Ping Pro",
+      "tier": "tier-mid",
+      "kind": "vs",
+      "full": "Ping Identity Certified Professional",
+      "desc": "Ping Identity product exams (PingFederate, PingAccess, PingDirectory, PingOne) for SSO and federation work."
      }
     ],
     [
@@ -672,20 +696,12 @@ window.ISD_DATA.ladder = {
       "desc": "SailPoint IIQ/IdentityNow certification for IGA implementation and administration."
      },
      {
-      "id": "cige",
-      "short": "CIGE",
+      "id": "ping-expert",
+      "short": "Ping Expert",
       "tier": "tier-senior",
-      "kind": "vn",
-      "full": "Certified Identity Governance Expert (CIGE)",
-      "desc": "IMI credential for identity governance leaders: IGA, access certification, and separation of duties."
-     },
-     {
-      "id": "cist",
-      "short": "CIST",
-      "tier": "tier-senior",
-      "kind": "vn",
-      "full": "Certified Identity and Security Technologist (CIST)",
-      "desc": "IMI credential for technical leaders who design and manage identity and security systems."
+      "kind": "vs",
+      "full": "Ping Identity Certified Expert (PingFederate)",
+      "desc": "Advanced PingFederate exam for architects and senior administrators."
      }
     ],
     [
@@ -846,14 +862,6 @@ window.ISD_DATA.ladder = {
       "desc": "SANS threat intelligence cert. Covers structured analysis, collection, and dissemination for DFIR and threat intel teams."
      },
      {
-      "id": "gcfa-adv",
-      "short": "GCFE-A",
-      "tier": "tier-senior",
-      "kind": "vn",
-      "full": "GCFA + Memory Forensics Path",
-      "desc": "Senior DFIR path: GCFA combined with Volatility/memory analysis skills. A common senior forensics combination."
-     },
-     {
       "id": "mcfe",
       "short": "MCFE",
       "tier": "tier-senior",
@@ -975,14 +983,6 @@ window.ISD_DATA.ladder = {
       "desc": "CISSP concentration for security program managers and CISOs-in-training. Focuses on leadership and program management."
      },
      {
-      "id": "cism-crisc",
-      "short": "CISM+",
-      "tier": "tier-principal",
-      "kind": "vn",
-      "full": "CISM + CRISC (combined path)",
-      "desc": "ISACA's dual-cert path: CISM for management + CRISC for risk. A common executive preparation track in GRC-heavy organizations."
-     },
-     {
       "id": "sabsa-scf",
       "short": "SABSA SCF",
       "tier": "tier-principal",
@@ -1069,25 +1069,9 @@ window.ISD_DATA.ladder = {
       "kind": "vs",
       "full": "AWS Solutions Architect Professional",
       "desc": "AWS's professional-level architecture cert. Complex, multi-account, enterprise-scale AWS environments."
-     },
-     {
-      "id": "ccsp-plus",
-      "short": "CCSP+",
-      "tier": "tier-principal",
-      "kind": "vn",
-      "full": "CCSP + Cloud Vendor Specialty",
-      "desc": "The industry-standard senior cloud security combination: CCSP (vendor-neutral) + AWS/Azure specialty cert."
      }
     ],
     [
-     {
-      "id": "csslp-gweb",
-      "short": "CSSLP+",
-      "tier": "tier-principal",
-      "kind": "vn",
-      "full": "CSSLP + GWEB (Combined Path)",
-      "desc": "Senior AppSec path: CSSLP for SDLC governance + GWEB for technical web security depth."
-     },
      {
       "id": "oswe",
       "short": "OSWE",

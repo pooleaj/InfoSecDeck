@@ -6614,7 +6614,7 @@ var RADAR_CERT_MAP = {
   cs:    ['aws-pro','aws-sec','az500','gcp-ace','gcp-sec','ccsp','ccsk','aws-saa'],
   se:    ['sec-plus','cysa','az500','aws-sec','sscp','cissp'],
   sa:    ['cissp','cism','sabsa','togaf','ccsp','aws-sec','az500'],
-  iam:   ['sec-plus','sc300','az900','okta-pro','okta-admin','cyberark-def','sailpoint','sc900','ciam','cimp','cige','cissp'],
+  iam:   ['sec-plus','sc300','az900','okta-pro','okta-admin','cyberark-def','sailpoint','sc900','ciam','cimp','cige','cist','eiama','ping-pro','cissp'],
   vm:    ['sec-plus','cysa','aws-saa','az900'],
   grc:   ['cism','cisa','crisc','cissp','iso-li','iso27001-la','cgrc'],
   as:    ['bscp','gwapt','gweb','csslp','oscp','ejpt','ewapt'],
