@@ -151,3 +151,18 @@ test('tools directory renders every tool with a link, including AI tools', async
   expect(info.aiTools).toBeGreaterThanOrEqual(9);
   expect(fatals).toEqual([]);
 });
+
+test('glossary has AI terms, no duplicate terms, and an accurate footer count', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => window.showPage('glossary'));
+  const info = await page.evaluate(() => {
+    const names = window.GLOSSARY.map((g) => g.t.toLowerCase());
+    const dupes = names.filter((n, i) => names.indexOf(n) !== i);
+    const footer = document.getElementById('glossary-footer').textContent;
+    return { dupes, footer, n: names.length, hasAI: ['prompt injection', 'llm', 'agentic ai', 'nist ai rmf'].every((t) => names.includes(t)) };
+  });
+  expect(info.dupes).toEqual([]);
+  expect(info.hasAI).toBe(true);
+  expect(info.footer).toContain(`${Math.floor(info.n / 10) * 10}+ terms`);
+  expect(fatals).toEqual([]);
+});
