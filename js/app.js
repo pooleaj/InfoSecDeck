@@ -8936,3 +8936,104 @@ _pageInits.profile = (function(_o) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();
 })();
+
+// ─── ACCESSIBILITY: dialog behavior and keyboard access ─────────────────────
+// Modals open and close by many different mechanisms (classes or inline display), so this watches their
+// state instead of editing every open/close function: ARIA roles, Escape to close, Tab kept inside the
+// open dialog, and focus returned to what opened it. Also makes click-only elements keyboard-operable.
+(function () {
+  var MODALS = {
+    'blog-modal':        { label: 'Blog post',            close: function () { closePost(); } },
+    'iprep-modal':       { label: 'Interview prep',       close: function () { closeIprepModal(); } },
+    'job-detail-modal':  { label: 'Job details',          close: function () { closeJobDetail(); } },
+    'cert-compare-modal':{ label: 'Compare certifications', close: function () { closeCertCompare(); } },
+    'dc-modal':          { label: 'Daily challenge',      close: function () { closeDCModal(); } },
+    'quiz-modal':        { label: 'Career quiz',          close: function () { closeQuizModal(); } },
+    'auth-modal':        { label: 'Sign in',              close: function () { closeAuthModal(); } },
+    'blog-edit-modal':   { label: 'Edit blog post',       close: function () { closeBlogEditor(); } }
+  };
+  var OPEN_CLASSES = ['open', 'ccm-open', 'dc-modal-open'];
+  var FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  var stack = [];   // ids of open modals, oldest first
+  var openers = {}; // id -> element that had focus when the modal opened
+
+  function isOpen(el) {
+    for (var i = 0; i < OPEN_CLASSES.length; i++) if (el.classList.contains(OPEN_CLASSES[i])) return true;
+    var d = el.style.display;
+    return d !== '' && d !== 'none';
+  }
+  function focusables(el) {
+    return Array.prototype.filter.call(el.querySelectorAll(FOCUSABLE), function (n) { return n.offsetParent !== null; });
+  }
+  function sync(id) {
+    var el = document.getElementById(id); if (!el) return;
+    var open = isOpen(el), idx = stack.indexOf(id);
+    if (open && idx === -1) {
+      stack.push(id);
+      openers[id] = document.activeElement;
+      setTimeout(function () {
+        var f = focusables(el)[0];
+        if (!f) { el.setAttribute('tabindex', '-1'); f = el; }
+        try { f.focus({ preventScroll: true }); } catch (e) {}
+      }, 60);
+    } else if (!open && idx !== -1) {
+      stack.splice(idx, 1);
+      var back = openers[id]; delete openers[id];
+      if (back && document.body.contains(back) && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  }
+  function init() {
+    Object.keys(MODALS).forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', MODALS[id].label);
+      new MutationObserver(function () { sync(id); }).observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+      sync(id);
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    var top = stack.length ? stack[stack.length - 1] : null;
+    if (top && e.key === 'Escape') { e.preventDefault(); MODALS[top].close(); return; }
+    if (top && e.key === 'Tab') {
+      var el = document.getElementById(top), f = el ? focusables(el) : [];
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], last = f[f.length - 1];
+      if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    // Enter / Space activates click-only elements that we made focusable below.
+    var t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('data-kb') === '1') {
+      e.preventDefault(); t.click();
+    }
+  });
+
+  // Make div/span/li elements that only have an inline onclick reachable and operable by keyboard.
+  var NATIVE = /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL)$/;
+  function enhance(root) {
+    var nodes = (root || document).querySelectorAll('[onclick]');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (NATIVE.test(n.tagName) || n.hasAttribute('tabindex') || n.getAttribute('data-kb')) continue;
+      var h = n.getAttribute('onclick') || '';
+      if (h.indexOf('event.target===this') !== -1 || h.indexOf('stopPropagation') !== -1) continue; // backdrops
+      if (n.querySelector('a,button,input,select,textarea')) continue; // contains real controls
+      n.setAttribute('tabindex', '0');
+      if (!n.getAttribute('role')) n.setAttribute('role', 'button');
+      n.setAttribute('data-kb', '1');
+    }
+  }
+  var pending = false;
+  function scheduleEnhance() {
+    if (pending) return; pending = true;
+    setTimeout(function () { pending = false; enhance(document); }, 200);
+  }
+  function start() {
+    init(); enhance(document);
+    new MutationObserver(scheduleEnhance).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

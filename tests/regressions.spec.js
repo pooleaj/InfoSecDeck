@@ -207,3 +207,32 @@ test('nav highlights the right group for pages in the dropdowns', async ({ page 
     expect(has, `page ${pg}`).toContain('ncat-' + group);
   }
 });
+
+test('modals: Escape closes, focus stays inside, focus returns to the opener', async ({ page }) => {
+  const fatals = await load(page);
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const btn = document.createElement('button');
+    btn.id = 'a11y-opener'; btn.textContent = 'open'; document.body.appendChild(btn);
+    btn.focus();
+    openAuthModal('login');
+    await wait(200);
+    const m = document.getElementById('auth-modal');
+    const out = { role: m.getAttribute('role'), modal: m.getAttribute('aria-modal'), open: m.classList.contains('open'), focusInside: m.contains(document.activeElement) };
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await wait(200);
+    out.closedByEscape = !m.classList.contains('open');
+    out.focusReturned = document.activeElement === btn;
+    return out;
+  });
+  expect(result).toEqual({ role: 'dialog', modal: 'true', open: true, focusInside: true, closedByEscape: true, focusReturned: true });
+  expect(fatals).toEqual([]);
+});
+
+test('click-only cards are keyboard operable', async ({ page }) => {
+  await load(page);
+  await page.evaluate(() => showPage('blog'));
+  const card = page.locator('.blog-card[onclick]').first();
+  await expect(card).toHaveAttribute('tabindex', '0', { timeout: 5000 });
+  await expect(card).toHaveAttribute('role', 'button');
+});
