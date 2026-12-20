@@ -64,6 +64,17 @@ issuer states:
 | **Events and glossary** | Newly announced dates for TBA events, 12-month horizon, remove anything past; new glossary terms from OWASP, NIST, MITRE, CISA releases |
 | **Market, education, frameworks** | BLS, ISC2, ISACA, SANS workforce/salary releases (annual — only act when a new edition exists); new degree/bootcamp programs; NIST/EU AI Act/CMMC/ISO changes |
 
+## Standing items for the next sweep (remove each once resolved)
+
+- **CompTIA Security+ price.** `certs.sec-plus` says ~$404. A research pass reported $439 on CompTIA's voucher
+  page, but CompTIA renders prices in the browser, so it was not confirmed. Find the current US exam price from
+  CompTIA's own pages (the voucher page, or a cart/checkout page), update the record, and say what you found.
+- **GIAC records.** Other `data/certs.js` GIAC records still say `~$979 · Requires SANS course`. GIAC's pricing page
+  lists $999 per certification attempt and training is separate. Confirm per cert and correct them (GSEC is done).
+- **Training course titles.** `data/training.js` has a Security+ course titled SY0-701; SY0-701 retires June 11, 2027.
+  Check whether the provider has an SY0-801 course and update or flag it.
+- **TryHackMe price** is unconfirmed; leave prices out of site copy unless a primary page shows one.
+
 ## Procedure
 
 1. `git checkout main && git pull`. Create branch `content/YYYY-MM-DD`.
