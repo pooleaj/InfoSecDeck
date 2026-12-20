@@ -1,0 +1,17 @@
+{
+  "version": "5",
+  "redirects": {
+    "https://esm.sh/@supabase/supabase-js@2?target=deno": "https://esm.sh/@supabase/supabase-js@2.106.0?target=deno"
+  },
+  "remote": {
+    "https://esm.sh/@supabase/supabase-js@2.106.0?target=deno": "74d74c0a9644746b8172cd5a2a9ad32616a65c919edc16cdbc6219bc945abe9c"
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@playwright/test@^1.49.0",
+        "npm:serve@^14.2.4"
+      ]
+    }
+  }
+}

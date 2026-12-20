@@ -15,6 +15,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno';
 
 const RESEND_API_KEY  = Deno.env.get('RESEND_API_KEY')!;
+const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!;
 const CRON_SECRET     = Deno.env.get('CRON_SECRET') || '';
 const FROM_EMAIL      = 'InfoSecDeck <hello@infosecdeck.com>'; // Update after verifying domain in Resend
 const SITE_URL        = 'https://infosecdeck.com';
@@ -29,7 +30,7 @@ Deno.serve(async (req) => {
 
   // Verify this is a scheduled/authorized call
   const cronSecret = req.headers.get('x-cron-secret');
-  if (CRON_SECRET && cronSecret !== CRON_SECRET) {
+  if (!CRON_SECRET || cronSecret !== CRON_SECRET) { // fail closed: no secret configured means no access
     return new Response(JSON.stringify({ error: 'Forbidden' }), {
       status: 403, headers: { ...CORS, 'Content-Type': 'application/json' },
     });
@@ -41,22 +42,62 @@ Deno.serve(async (req) => {
   );
 
   try {
-    // Find annual subscribers with renewals 7–30 days away
+    // Stripe is the source of truth for renewals: profiles.subscription_period_end is only set at checkout
+    // and on cancellation, so it can't tell us when an active subscription renews next.
+    // Find ACTIVE, yearly, not-cancelling subscriptions whose period ends 7–30 days from now.
+    const dryRun = new URL(req.url).searchParams.get('dry_run') === '1';
     const now = new Date();
-    const soon = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const minimum = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const soonSec = Math.floor((now.getTime() + 30 * 86400000) / 1000);
+    const minSec  = Math.floor((now.getTime() + 7 * 86400000) / 1000);
 
-    // Query profiles + join auth.users for email
-    const { data: candidates, error } = await supabaseAdmin
-      .from('profiles')
-      .select('id, name, subscription_period_end')
-      .eq('plan', 'pro')
-      .eq('cancel_at_period_end', false)
-      .gte('subscription_period_end', minimum.toISOString())
-      .lte('subscription_period_end', soon.toISOString());
+    const renewals = new Map<string, { customerId: string; periodEnd: number }>();
+    let startingAfter = '';
+    for (let page = 0; page < 20; page++) {
+      const qs = `status=active&limit=100${startingAfter ? '&starting_after=' + startingAfter : ''}`;
+      const res = await fetch(`https://api.stripe.com/v1/subscriptions?${qs}`, {
+        headers: { 'Authorization': `Bearer ${STRIPE_SECRET_KEY}` },
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error('Stripe query failed: ' + (body?.error?.message || res.status));
+      for (const sub of body.data || []) {
+        const interval = sub.items?.data?.[0]?.price?.recurring?.interval;
+        if (interval !== 'year' || sub.cancel_at_period_end) continue;
+        const end = sub.current_period_end || sub.items?.data?.[0]?.current_period_end;
+        if (end >= minSec && end <= soonSec) renewals.set(sub.customer, { customerId: sub.customer, periodEnd: end });
+      }
+      if (!body.has_more) break;
+      startingAfter = body.data[body.data.length - 1].id;
+    }
 
-    if (error) throw new Error('DB query failed: ' + error.message);
-    if (!candidates || candidates.length === 0) {
+    let candidates: { id: string; name: string | null; subscription_period_end: string }[] = [];
+    if (renewals.size) {
+      const { data: profs, error } = await supabaseAdmin
+        .from('profiles')
+        .select('id, name, plan, stripe_customer_id')
+        .in('stripe_customer_id', [...renewals.keys()])
+        .eq('plan', 'pro');
+      if (error) throw new Error('DB query failed: ' + error.message);
+      candidates = (profs || []).map((p) => ({
+        id: p.id, name: p.name,
+        subscription_period_end: new Date(renewals.get(p.stripe_customer_id)!.periodEnd * 1000).toISOString(),
+      }));
+    }
+
+    // Send each renewal reminder once: skip anyone already sent one for this exact renewal date.
+    if (candidates.length) {
+      const { data: prior } = await supabaseAdmin
+        .from('feature_events').select('user_id, meta')
+        .eq('event', 'annual_reminder_sent').in('user_id', candidates.map((c) => c.id));
+      const done = new Set((prior || []).map((e: { user_id: string; meta: { renewal_date?: string } }) => e.user_id + '|' + (e.meta?.renewal_date || '')));
+      candidates = candidates.filter((c) => !done.has(c.id + '|' + c.subscription_period_end));
+    }
+
+    if (dryRun) {
+      return new Response(JSON.stringify({ dry_run: true, would_send: candidates.length, renewals_in_window: renewals.size }), {
+        headers: { ...CORS, 'Content-Type': 'application/json' },
+      });
+    }
+    if (candidates.length === 0) {
       console.log('[send-annual-reminder] No upcoming renewals found');
       return new Response(JSON.stringify({ sent: 0, message: 'No upcoming renewals' }), {
         headers: { ...CORS, 'Content-Type': 'application/json' },
@@ -107,7 +148,7 @@ Deno.serve(async (req) => {
             <p style="margin:0 0 14px;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#0dd4c8;">Your Pro Features</p>
             <table cellpadding="0" cellspacing="0" style="width:100%;">
               ${[
-                ['🔥', 'Resume Roaster Pro', 'Unlimited AI resume analysis'],
+                ['🔥', 'Resume Roaster Pro', 'More AI resume analyses every month'],
                 ['🔀', 'Career Pivot Advisor', 'Full AI roadmap to your target role'],
                 ['🎯', 'Interview Prep AI', 'Follow-up questions from a hiring manager'],
                 ['📊', 'ATS Job Match Scanner', 'Match any job description to your resume'],
@@ -138,6 +179,12 @@ Deno.serve(async (req) => {
 </body>
 </html>`;
 
+      // Claim this renewal before sending so an overlapping or retried run can't send a second email.
+      const claimMeta = { days_until_renewal: daysUntil, renewal_date: candidate.subscription_period_end };
+      const { data: claim, error: claimErr } = await supabaseAdmin.from('feature_events')
+        .insert({ user_id: candidate.id, event: 'annual_reminder_sent', meta: claimMeta }).select('id').single();
+      if (claimErr || !claim) { failed++; console.error('[send-annual-reminder] claim failed:', claimErr?.message); continue; }
+
       const resendResp = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -154,15 +201,10 @@ Deno.serve(async (req) => {
 
       if (resendResp.ok) {
         sent++;
-        // Log analytics
-        supabaseAdmin.from('feature_events').insert({
-          user_id: candidate.id,
-          event: 'annual_reminder_sent',
-          meta: { days_until_renewal: daysUntil, renewal_date: renewDate.toISOString() },
-        }).catch(() => {});
         console.log(`[send-annual-reminder] Sent to ${email} (${daysUntil} days)`);
       } else {
         failed++;
+        await supabaseAdmin.from('feature_events').delete().eq('id', claim.id); // release the claim so tomorrow's run retries
         const errBody = await resendResp.text();
         console.error(`[send-annual-reminder] Failed for ${email}:`, errBody.slice(0, 200));
       }

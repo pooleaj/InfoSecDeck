@@ -22,8 +22,8 @@ select cron.schedule(
   $$
 );
 
--- annual-renewal-reminder has failed every day (pg_net was missing). It is PAUSED, not fixed:
--- send-annual-reminder has no de-duplication and no annual-plan filter, so enabling pg_net would
--- have emailed every Pro user daily for 23 days before renewal. Fix the function, then re-enable:
---   select cron.alter_job(1, active := true);
-select cron.alter_job(1, active := false);
+-- annual-renewal-reminder was paused here because send-annual-reminder had no de-duplication and no
+-- annual-plan filter. Fixed 2026-12-20: the function now reads active yearly subscriptions from Stripe,
+-- sends one email per renewal date (claim row in feature_events), and fails closed without CRON_SECRET.
+-- Verified with ?dry_run=1, then re-enabled:
+select cron.alter_job(1, active := true);
