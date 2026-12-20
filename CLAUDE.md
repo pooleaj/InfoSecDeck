@@ -1,73 +1,70 @@
-# Agent Instructions
+# InfoSecDeck — Project Instructions
 
-You're working inside the **WAT framework** (Workflows, Agents, Tools). This architecture separates concerns so that probabilistic AI handles reasoning while deterministic code handles execution. That separation is what makes this system reliable.
+InfoSecDeck is a free cybersecurity career resource platform (https://infosecdeck.com).
+This file is the architecture map and the rules for working in this repo. See
+[`README.md`](README.md) for the public overview.
 
-## The WAT Architecture
+## Stack — deliberately no-build
 
-**Layer 1: Workflows (The Instructions)**
-- Markdown SOPs stored in `workflows/`
-- Each workflow defines the objective, required inputs, which tools to use, expected outputs, and how to handle edge cases
-- Written in plain language, the same way you'd brief someone on your team
+Vanilla JS single-page app on Supabase + Vercel. **No framework, no bundler, no
+TypeScript, no npm build step for the app.** Keep it that way — it's the same bar as
+the sibling projects (PathfinderEDU, LEAP Solutions).
 
-**Layer 2: Agents (The Decision-Maker)**
-- This is your role. You're responsible for intelligent coordination.
-- Read the relevant workflow, run tools in the correct sequence, handle failures gracefully, and ask clarifying questions when needed
-- You connect intent to execution without trying to do everything yourself
-- Example: If you need to pull data from a website, don't attempt it directly. Read `workflows/scrape_website.md`, figure out the required inputs, then execute `tools/scrape_single_site.py`
+- `index.html` — all page content as `.page` divs (direct children of `<body>`)
+- `js/app.js` — all application logic (~9.7k lines; one file by design)
+- `js/auth.js` — Supabase auth
+- `css/styles.css` — all styling
+- `supabase/` — Postgres migrations + Deno/TS edge functions
+- `vercel.json` — security headers + immutable asset caching
 
-**Layer 3: Tools (The Execution)**
-- Python scripts in `tools/` that do the actual work
-- API calls, data transformations, file operations, database queries
-- Credentials and API keys are stored in `.env`
-- These scripts are consistent, testable, and fast
+## Hard rules
 
-**Why this matters:** When AI tries to handle every step directly, accuracy drops fast. If each step is 90% accurate, you're down to 59% success after just five steps. By offloading execution to deterministic scripts, you stay focused on orchestration and decision-making where you excel.
+1. **Vanilla JS only.** No libraries/frameworks. External deps come via CDN
+   (`@supabase/supabase-js`, Lottie) — don't add a package manager for the frontend.
+2. **Cache-bust on every asset change.** When you edit `js/app.js`, `js/auth.js`, or
+   `css/styles.css`, bump that asset's `?v=N` on its tag in `index.html`. Vercel serves
+   `/js/*` and `/css/*` as `immutable`, so a stale `?v` means users keep the old file.
+   (Automatable via `.claude/hooks/cache-bust.sh` — see below.)
+3. **Don't reintroduce stray files to the repo root.** Screenshots, exports, social/
+   brand source art go in `_local/` or `branding/` (both gitignored). Only runtime
+   assets (`favicon.svg`, `og-image.png`, `sitemap.xml`) live in root.
+4. **Secrets only in `.env`** (gitignored). Document every var in `.env.example`.
 
-## How to Operate
+## Page architecture
 
-**1. Look for existing tools first**
-Before building anything new, check `tools/` based on what your workflow requires. Only create new scripts when nothing exists for that task.
+- `showPage(p)` hides all `.page` divs, shows `#page-{p}` (sets inline `display:block`),
+  closes any open modal, resets `body.overflow`, then calls the optional per-page init
+  hook `_pageInits[p]()`.
+- Routing is **hash/query based** (`#domain-{id}`, `?checkout=success#pricing`) — there
+  is no path-based routing, so `vercel.json` has **no SPA catch-all rewrite** (one would
+  break `/sitemap.xml`, `/og-image.png`, etc.).
+- Register page setup by assigning `_pageInits.{page} = function(){…}` near the end of
+  `app.js`. Many later features wrap an existing init to add behavior — follow that
+  pattern rather than editing the original.
 
-**2. Learn and adapt when things fail**
-When you hit an error:
-- Read the full error message and trace
-- Fix the script and retest (if it uses paid API calls or credits, check with me before running again)
-- Document what you learned in the workflow (rate limits, timing quirks, unexpected behavior)
-- Example: You get rate-limited on an API, so you dig into the docs, discover a batch endpoint, refactor the tool to use it, verify it works, then update the workflow so this never happens again
+## localStorage keys
 
-**3. Keep workflows current**
-Workflows should evolve as you learn. When you find better methods, discover constraints, or encounter recurring issues, update the workflow. That said, don't create or overwrite workflows without asking unless I explicitly tell you to. These are your instructions and need to be preserved and refined, not tossed after one use.
+`isd_dc` (daily challenge), `isd_streak`, `isd_cert_prog`, `isd_stories`, `isd_profile`,
+`isd_radar`, `isd_mock_history`, `isd_briefing`. Prefix new keys with `isd_`.
 
-## The Self-Improvement Loop
+## Backend (Supabase)
 
-Every failure is a chance to make the system stronger:
-1. Identify what broke
-2. Fix the tool
-3. Verify the fix works
-4. Update the workflow with the new approach
-5. Move on with a more robust system
+- Migrations in `supabase/migrations/` are **timestamped and applied manually in the
+  Supabase SQL editor** — not via `db push`.
+- Edge functions in `supabase/functions/`. Cron/webhook-triggered functions
+  (`stripe-webhook`, `ingest-remote-jobs`, scheduled jobs) deploy with `--no-verify-jwt`.
+- Single project ref: `eaynqvgeqdnaswwuwbha` (no dev/demo/prod matrix).
+- Env vars consumed by functions: see `.env.example`; set with `supabase secrets set`.
+- Key tables: `profiles` (plan, stripe_customer_id, purchases, has_resume),
+  `feature_usage` (rate limits), `feedback_*`, `jobs`/`jobs_preview`, `blog_posts`.
+- AI/paid features are rate-limited (`feature_usage`: free 3/mo, pro 30/mo). Don't call
+  Claude before checking the limit; return `_usageInfo` on success.
 
-This loop is how the framework improves over time.
+## Working in this repo
 
-## File Structure
-
-**What goes where:**
-- **Deliverables**: Final outputs go to cloud services (Google Sheets, Slides, etc.) where I can access them directly
-- **Intermediates**: Temporary processing files that can be regenerated
-
-**Directory layout:**
-```
-.tmp/           # Temporary files (scraped data, intermediate exports). Regenerated as needed.
-tools/          # Python scripts for deterministic execution
-workflows/      # Markdown SOPs defining what to do and how
-.env            # API keys and environment variables (NEVER store secrets anywhere else)
-credentials.json, token.json  # Google OAuth (gitignored)
-```
-
-**Core principle:** Local files are just for processing. Anything I need to see or use lives in cloud services. Everything in `.tmp/` is disposable.
-
-## Bottom Line
-
-You sit between what I want (workflows) and what actually gets done (tools). Your job is to read instructions, make smart decisions, call the right tools, recover from errors, and keep improving the system as you go.
-
-Stay pragmatic. Stay reliable. Keep learning.
+- `.claude/commands/isd-deploy.md` — `/isd-deploy [function...]` deploys edge functions
+  in the right order with the right JWT flags.
+- `.claude/hooks/cache-bust.sh` — auto-bumps `?v=N` on asset edits (requires the
+  PostToolUse hook in `.claude/settings.json` to be enabled).
+- Run locally with `npx serve .` (not `file://` — fetch/auth break).
+- CI: `.github/workflows/health.yml` runs Playwright smoke tests on every page route.

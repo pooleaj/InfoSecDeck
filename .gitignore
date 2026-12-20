@@ -1,12 +1,37 @@
 # Secrets — never commit
 .env
+.env.local
+*.pem
+*.key
+*.p12
+credentials.json
+token.json
 
 # Temporary processing files
 .tmp/*
 !.tmp/.gitignore
 
-# macOS
-.DS_Store
+# Local-only clutter (screenshots, exports, social/branding source art)
+_local/
+branding/
+Social Images/
+*.pdf
 
-# Node (if ever added)
+# Build / deploy artifacts
+.vercel/
+dist/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Tests / tooling
 node_modules/
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# macOS / editor noise
+.DS_Store
+*.swp
+.idea/
