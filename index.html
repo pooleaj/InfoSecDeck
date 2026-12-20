@@ -36,9 +36,106 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=43">
+<link rel="stylesheet" href="css/styles.css?v=46">
 </head>
 <body>
+<!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-alarm-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /> <path d="M12 9v4l2 2" /> <path d="M5 3 2 6" /> <path d="m22 6-3-3" /> <path d="M6.38 18.7 4 21" /> <path d="M17.64 18.67 20 21" /></symbol>
+<symbol id="i-app-window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M10 4v4" /> <path d="M2 8h20" /> <path d="M6 4v4" /></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><path d="m8 2 1.88 1.88" /> <path d="M14.12 3.88 16 2" /> <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" /> <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" /> <path d="M12 20v-9" /> <path d="M6.53 9C4.6 8.8 3 7.1 3 5" /> <path d="M6 13H2" /> <path d="M3 21c0-2.1 1.7-3.9 3.8-4" /> <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" /> <path d="M22 13h-4" /> <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" /></symbol>
+<symbol id="i-building-2" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /> <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /> <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M10 6h4" /> <path d="M10 10h4" /> <path d="M10 14h4" /> <path d="M10 18h4" /></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="i-circle-dollar-sign" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 18V6" /></symbol>
+<symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol>
+<symbol id="i-cloud-lightning" viewBox="0 0 24 24"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" /> <path d="m13 12-3 5h4l-3 5" /></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></symbol>
+<symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" /> <path d="M8.5 8.5v.01" /> <path d="M16 15.5v.01" /> <path d="M12 12v.01" /> <path d="M11 17v.01" /> <path d="M7 14v.01" /></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="7 10 12 15 17 10" /> <line x1="12" x2="12" y1="15" y2="3" /></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6" /> <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /> <path d="m21.5 21.5-1.4-1.4" /> <path d="M3.9 3.9 2.5 2.5" /> <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="i-factory" viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M17 18h1" /> <path d="M12 18h1" /> <path d="M7 18h1" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+<symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /> <path d="M18 12v.5" /> <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /> <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /> <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /> <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol>
+<symbol id="i-flask-conical" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></symbol>
+<symbol id="i-folders" viewBox="0 0 24 24"><path d="M20 17a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.9a2 2 0 0 1-1.69-.9l-.81-1.2a2 2 0 0 0-1.67-.9H8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2Z" /> <path d="M2 8v11a2 2 0 0 0 2 2h14" /></symbol>
+<symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" /> <path d="m18 15 4-4" /> <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></symbol>
+<symbol id="i-hand-heart" viewBox="0 0 24 24"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /> <path d="m2 15 6 6" /> <path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z" /></symbol>
+<symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" /></symbol>
+<symbol id="i-hard-hat" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /> <path d="M14 6a6 6 0 0 1 6 6v3" /> <path d="M4 15v-3a6 6 0 0 1 6-6" /> <rect x="2" y="15" width="20" height="4" rx="1" /></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" /></symbol>
+<symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" /></symbol>
+<symbol id="i-lock-open" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+<symbol id="i-medal" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" /></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z" /> <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <line x1="12" x2="12" y1="19" y2="22" /></symbol>
+<symbol id="i-microscope" viewBox="0 0 24 24"><path d="M6 18h8" /> <path d="M3 22h18" /> <path d="M14 22a7 7 0 1 0 0-14h-1" /> <path d="M9 14h2" /> <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /> <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" /> <path d="M18 14h-8" /> <path d="M15 18h-5" /> <path d="M10 6h8v4h-8V6Z" /></symbol>
+<symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /> <path d="m7.5 4.27 9 5.15" /></symbol>
+<symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M13.234 20.252 21 12.3" /> <path d="m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486" /></symbol>
+<symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79" /> <path d="M4 3h.01" /> <path d="M22 8h.01" /> <path d="M15 2h.01" /> <path d="M22 20h.01" /> <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /> <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /> <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /> <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" /></symbol>
+<symbol id="i-pen-line" viewBox="0 0 24 24"><path d="M12 20h9" /> <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" /></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+<symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" /> <path d="M4 6h.01" /> <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35" /> <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67" /> <path d="M12 18h.01" /> <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67" /> <circle cx="12" cy="12" r="2" /> <path d="m13.41 10.59 5.66-5.66" /></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /> <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /> <path d="M7 21h10" /> <path d="M12 3v18" /> <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></symbol>
+<symbol id="i-scroll-text" viewBox="0 0 24 24"><path d="M15 12h-5" /> <path d="M15 8h-5" /> <path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
+<symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+<symbol id="i-swords" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /> <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" /> <line x1="5" x2="9" y1="14" y2="18" /> <line x1="7" x2="4" y1="17" y2="20" /> <line x1="3" x2="5" y1="19" y2="21" /></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></symbol>
+<symbol id="i-telescope" viewBox="0 0 24 24"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" /> <path d="m13.56 11.747 4.332-.924" /> <path d="m16 21-3.105-6.21" /> <path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" /> <path d="m6.158 8.633 1.114 4.456" /> <path d="m8 21 3.105-6.21" /> <circle cx="12" cy="13" r="2" /></symbol>
+<symbol id="i-thumbs-down" viewBox="0 0 24 24"><path d="M17 14V2" /> <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" /></symbol>
+<symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M7 10v12" /> <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol>
+<symbol id="i-trending-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+<symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></symbol>
+<symbol id="i-user-search" viewBox="0 0 24 24"><circle cx="10" cy="7" r="4" /> <path d="M10.3 15H7a4 4 0 0 0-4 4v2" /> <circle cx="17" cy="17" r="3" /> <path d="m21 21-1.9-1.9" /></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol>
+</svg>
 <!-- Impact affiliate verification -->
 <span id="impact-site-verification" style="display:none;">Impact-Site-Verification: d23f0a72-5011-4408-8a3a-124538f5e614</span>
 <nav>
@@ -68,23 +165,23 @@
       <button class="ncbtn" onclick="toggleDrop('career')">Career <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-career">
         <div class="ndi" onclick="showPage('home');openHomeQuiz();closeAllDrops()">
-          <span class="ndi-icon">🧭</span>
+          <span class="ndi-icon"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Career Quiz</span><span class="ndi-desc">3 minutes to find the path that fits you</span></div>
         </div>
         <div class="ndi" onclick="showPage('ladder');closeAllDrops()">
-          <span class="ndi-icon">🪜</span>
+          <span class="ndi-icon"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Career Ladder</span><span class="ndi-desc">Six tiers from Help Desk to CISO</span></div>
         </div>
         <div class="ndi" onclick="showPage('career-ladder');closeAllDrops()">
-          <span class="ndi-icon">🗺️</span>
+          <span class="ndi-icon"><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">My Career Roadmap</span><span class="ndi-desc">Build your personalized career path</span></div>
         </div>
         <div class="ndi" onclick="showPage('pivot');closeAllDrops()">
-          <span class="ndi-icon">🔀</span>
+          <span class="ndi-icon"><svg class="ic ic-shuffle" aria-hidden="true"><use href="#i-shuffle"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Career Pivot Advisor</span><span class="ndi-desc">AI-powered domain switching guide</span></div>
         </div>
         <div class="ndi" onclick="showPage('salary');closeAllDrops()">
-          <span class="ndi-icon">💰</span>
+          <span class="ndi-icon"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Salary Guide</span><span class="ndi-desc">Compensation data by role &amp; tier</span></div>
         </div>
       </div>
@@ -95,31 +192,31 @@
       <button class="ncbtn" onclick="toggleDrop('learn')">Learn <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-learn">
         <div class="ndi" onclick="showPage('domains');closeAllDrops()">
-          <span class="ndi-icon">🗂️</span>
+          <span class="ndi-icon"><svg class="ic ic-folders" aria-hidden="true"><use href="#i-folders"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Security Domains</span><span class="ndi-desc">SOC, IAM, Cloud, GRC, AI Security &amp; more</span></div>
         </div>
         <div class="ndi" onclick="showPage('homelab');closeAllDrops()">
-          <span class="ndi-icon">🖥️</span>
+          <span class="ndi-icon"><svg class="ic ic-monitor" aria-hidden="true"><use href="#i-monitor"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Home Lab Guide</span><span class="ndi-desc">Build your own practice environment</span></div>
         </div>
         <div class="ndi" onclick="showPage('training');closeAllDrops()">
-          <span class="ndi-icon">🎓</span>
+          <span class="ndi-icon"><svg class="ic ic-graduation-cap" aria-hidden="true"><use href="#i-graduation-cap"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Training</span><span class="ndi-desc">Certificates, degrees &amp; bootcamps</span></div>
         </div>
         <div class="ndi" onclick="showPage('certs');closeAllDrops()">
-          <span class="ndi-icon">📜</span>
+          <span class="ndi-icon"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Certifications</span><span class="ndi-desc">Roadmap grid by domain &amp; tier</span></div>
         </div>
         <div class="ndi" onclick="showPage('certranks');closeAllDrops()">
-          <span class="ndi-icon">🏆</span>
+          <span class="ndi-icon"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Cert Rankings</span><span class="ndi-desc">Best certs by ROI, demand &amp; more</span></div>
         </div>
         <div class="ndi" onclick="showPage('glossary');closeAllDrops()">
-          <span class="ndi-icon">📖</span>
+          <span class="ndi-icon"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Glossary</span><span class="ndi-desc">Cybersecurity terms &amp; acronyms</span></div>
         </div>
         <div class="ndi" onclick="showPage('games');closeAllDrops()">
-          <span class="ndi-icon">🎮</span>
+          <span class="ndi-icon"><svg class="ic ic-gamepad-2" aria-hidden="true"><use href="#i-gamepad-2"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Security Challenges</span><span class="ndi-desc">CTF, packet detective &amp; more</span></div>
         </div>
       </div>
@@ -130,31 +227,31 @@
       <button class="ncbtn" onclick="toggleDrop('tools')">Job Tools <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-tools">
         <div class="ndi" onclick="showPage('jobs');closeAllDrops()">
-          <span class="ndi-icon">💼</span>
+          <span class="ndi-icon"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Job Board</span><span class="ndi-desc">Curated remote listings by domain</span></div>
         </div>
         <div class="ndi" onclick="showPage('roaster');closeAllDrops()">
-          <span class="ndi-icon">🔥</span>
+          <span class="ndi-icon"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Resume Roaster</span><span class="ndi-desc">AI-powered resume analysis</span></div>
         </div>
         <div class="ndi" onclick="showPage('resume');closeAllDrops()">
-          <span class="ndi-icon">📄</span>
+          <span class="ndi-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Resume Templates</span><span class="ndi-desc">Role-specific templates &amp; tips</span></div>
         </div>
         <div class="ndi" onclick="showPage('ats');closeAllDrops()">
-          <span class="ndi-icon">📊</span>
+          <span class="ndi-icon"><svg class="ic ic-chart-column" aria-hidden="true"><use href="#i-chart-column"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">ATS Job Match Scanner <span class="ndi-pro-badge">Pro</span></span><span class="ndi-desc">Match your resume to any job description</span></div>
         </div>
         <div class="ndi" onclick="showPage('interview');closeAllDrops()">
-          <span class="ndi-icon">🎯</span>
+          <span class="ndi-icon"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Interview Prep</span><span class="ndi-desc">Domain-specific Q&amp;A and guides</span></div>
         </div>
         <div class="ndi" onclick="showPage('radar');closeAllDrops()">
-          <span class="ndi-icon">📡</span>
+          <span class="ndi-icon"><svg class="ic ic-radar" aria-hidden="true"><use href="#i-radar"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Role Readiness Radar</span><span class="ndi-desc">See your gap vs any target role</span></div>
         </div>
         <div class="ndi" onclick="showPage('mock');closeAllDrops()">
-          <span class="ndi-icon">🎤</span>
+          <span class="ndi-icon"><svg class="ic ic-mic" aria-hidden="true"><use href="#i-mic"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">AI Mock Interview</span><span class="ndi-desc">Practice with AI-powered interviewers</span></div>
         </div>
       </div>
@@ -165,19 +262,19 @@
       <button class="ncbtn" onclick="toggleDrop('intel')">Intel <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-intel">
         <div class="ndi" onclick="showPage('news');closeAllDrops()">
-          <span class="ndi-icon">📰</span>
+          <span class="ndi-icon"><svg class="ic ic-newspaper" aria-hidden="true"><use href="#i-newspaper"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">My Daily Briefing</span><span class="ndi-desc">AI-personalized cybersecurity news</span></div>
         </div>
         <div class="ndi" onclick="showPage('threats');closeAllDrops()">
-          <span class="ndi-icon">📡</span>
+          <span class="ndi-icon"><svg class="ic ic-radar" aria-hidden="true"><use href="#i-radar"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Threat Landscape</span><span class="ndi-desc">Curated news &amp; advisories</span></div>
         </div>
         <div class="ndi" onclick="showPage('tools');closeAllDrops()">
-          <span class="ndi-icon">🛠️</span>
+          <span class="ndi-icon"><svg class="ic ic-hammer" aria-hidden="true"><use href="#i-hammer"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Tool Encyclopedia</span><span class="ndi-desc">80+ security tools catalogued</span></div>
         </div>
         <div class="ndi" onclick="showPage('calendar');closeAllDrops()">
-          <span class="ndi-icon">📅</span>
+          <span class="ndi-icon"><svg class="ic ic-calendar" aria-hidden="true"><use href="#i-calendar"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">CTF &amp; Conf Calendar</span><span class="ndi-desc">Upcoming events &amp; competitions</span></div>
         </div>
       </div>
@@ -188,23 +285,23 @@
       <button class="ncbtn" onclick="toggleDrop('community')">Community <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-community">
         <div class="ndi" onclick="showPage('blog');closeAllDrops()">
-          <span class="ndi-icon">✍️</span>
+          <span class="ndi-icon"><svg class="ic ic-pen-line" aria-hidden="true"><use href="#i-pen-line"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Blog</span><span class="ndi-desc">Career insights &amp; site updates</span></div>
         </div>
         <div class="ndi" onclick="showPage('reviews');closeAllDrops()">
-          <span class="ndi-icon">💬</span>
+          <span class="ndi-icon"><svg class="ic ic-message-square" aria-hidden="true"><use href="#i-message-square"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Reviews</span><span class="ndi-desc">Community feedback &amp; ratings</span></div>
         </div>
         <div class="ndi" onclick="showPage('feedback');closeAllDrops()">
-          <span class="ndi-icon">💡</span>
+          <span class="ndi-icon"><svg class="ic ic-lightbulb ic-yellow" aria-hidden="true"><use href="#i-lightbulb"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Feature Requests</span><span class="ndi-desc">Vote &amp; report issues</span></div>
         </div>
         <div class="ndi" onclick="showPage('stories');closeAllDrops()">
-          <span class="ndi-icon">🏆</span>
+          <span class="ndi-icon"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Wall of Wins</span><span class="ndi-desc">Community success stories</span></div>
         </div>
         <div class="ndi" onclick="showPage('about');closeAllDrops()">
-          <span class="ndi-icon">👤</span>
+          <span class="ndi-icon"><svg class="ic ic-user" aria-hidden="true"><use href="#i-user"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">About</span><span class="ndi-desc">Who built this &amp; why</span></div>
         </div>
       </div>
@@ -239,7 +336,7 @@
           </div>
           <div class="ndrop-divider"></div>
           <div class="ndi" onclick="showPage('profile');closeAllDrops()">
-            <span class="ndi-icon">&#128100;</span>
+            <span class="ndi-icon"><svg class="ic ic-user" aria-hidden="true"><use href="#i-user"/></svg></span>
             <div class="ndi-text"><span class="ndi-label">My Account</span><span class="ndi-desc">Profile, certs &amp; saved data</span></div>
           </div>
           <div class="ndi" onclick="showPage('pricing');closeAllDrops()">
@@ -247,7 +344,7 @@
             <div class="ndi-text"><span class="ndi-label">Subscription</span><span class="ndi-desc" id="adrop-sub-desc">View plans &amp; billing</span></div>
           </div>
           <div class="ndi" onclick="showPage('stories');closeAllDrops()">
-            <span class="ndi-icon">&#127942;</span>
+            <span class="ndi-icon"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></span>
             <div class="ndi-text"><span class="ndi-label">Wall of Wins</span><span class="ndi-desc">Share your career win</span></div>
           </div>
           <div class="ndrop-divider"></div>
@@ -259,7 +356,7 @@
         <!-- Logged-out menu -->
         <div id="account-drop-guest" style="display:none">
           <div class="ndi" onclick="openAuthModal('login');closeAllDrops()">
-            <span class="ndi-icon">&#128274;</span>
+            <span class="ndi-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></span>
             <div class="ndi-text"><span class="ndi-label">Sign In</span><span class="ndi-desc">Access your account</span></div>
           </div>
           <div class="ndi" onclick="openAuthModal('signup');closeAllDrops()">
@@ -348,7 +445,7 @@
           <div class="hmv-greeting">Welcome back</div>
           <div class="hmv-name" id="hmv-name">Cyber Pro</div>
           <div class="hmv-role-row" id="hmv-role-row">
-            <span class="hmv-role-icon">&#128188;</span>
+            <span class="hmv-role-icon"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg></span>
             <span class="hmv-role-text" id="hmv-role-text">Loading your profile&hellip;</span>
           </div>
 
@@ -369,17 +466,17 @@
           <!-- 4 Personalized Cards -->
           <div class="hmv-cards">
             <div class="hmv-card hmv-card-salary" onclick="goToMySalary()">
-              <div class="hmv-card-icon">&#x1F4B0;</div>
+              <div class="hmv-card-icon"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg></div>
               <div class="hmv-card-title">My Salary</div>
               <div class="hmv-card-sub" id="hmv-sal-sub">Salary Guide</div>
             </div>
             <div class="hmv-card hmv-card-jobs" onclick="goToMyJobBoard()">
-              <div class="hmv-card-icon">&#x1F4BC;</div>
+              <div class="hmv-card-icon"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg></div>
               <div class="hmv-card-title">My Job Board</div>
               <div class="hmv-card-sub" id="hmv-job-sub">Job Search</div>
             </div>
             <div class="hmv-card hmv-card-ladder" onclick="showPage('career-ladder')">
-              <div class="hmv-card-icon">&#x1F5FA;&#xFE0F;</div>
+              <div class="hmv-card-icon"><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg></div>
               <div class="hmv-card-title">My Roadmap</div>
               <div class="hmv-card-sub" id="hmv-ladder-sub">Career Path</div>
             </div>
@@ -440,7 +537,7 @@
     <div class="hp3-inner hp3-fresh-inner">
       <div class="hp3-fresh-copy hp3-reveal">
         <div class="hp3-eyebrow">Trust</div>
-        <h2 class="hp3-h2">Checked against the source. Checked again every month.</h2>
+        <h2 class="hp3-h2">Kept current. Checked against the source.</h2>
         <p class="hp3-p">Exam codes, prices, and dates come from the issuer&rsquo;s own page, and each one records when it was last checked. If something can&rsquo;t be confirmed, we leave it out.</p>
       </div>
       <div class="hp3-fresh-stats hp3-reveal" id="hp3-fresh-stats"></div>
@@ -505,10 +602,10 @@
               <div class="eic-title">Certification Guide</div>
             </div>
             <div class="ed-inline-card ed-card-sm" onclick="showPage('certs')" style="margin-top:10px">
-              <div class="eic-title" style="color:#f5c842">📊 Cert ROI Calculator</div>
+              <div class="eic-title" style="color:#f5c842"><svg class="ic ic-chart-column" aria-hidden="true"><use href="#i-chart-column"/></svg> Cert ROI Calculator</div>
             </div>
             <div class="ed-inline-card ed-card-sm" onclick="showPage('radar')" style="margin-top:10px">
-              <div class="eic-title" style="color:#c084fc">🎯 Role Readiness Radar</div>
+              <div class="eic-title" style="color:#c084fc"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> Role Readiness Radar</div>
             </div>
           </div>
         </div>
@@ -614,13 +711,13 @@
         </div>
         <div class="ed-closing-cards">
           <div class="ed-inline-card ed-card-sm" onclick="showPage('stories')">
-            <div class="eic-title">🏆 Wall of Wins</div>
+            <div class="eic-title"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg> Wall of Wins</div>
           </div>
           <div class="ed-inline-card ed-card-sm" onclick="showPage('news')">
-            <div class="eic-title">📰 Daily Briefing</div>
+            <div class="eic-title"><svg class="ic ic-newspaper" aria-hidden="true"><use href="#i-newspaper"/></svg> Daily Briefing</div>
           </div>
           <div class="ed-inline-card ed-card-sm" onclick="showPage('blog')">
-            <div class="eic-title">✍️ Blog</div>
+            <div class="eic-title"><svg class="ic ic-pen-line" aria-hidden="true"><use href="#i-pen-line"/></svg> Blog</div>
           </div>
         </div>
       </div>
@@ -719,7 +816,7 @@
     <div class="dcg">
       <div class="dch3" style="--accent:rgba(34,211,238,.3);--glow:rgba(34,211,238,.12);">
         <div class="dch3-top">
-          <span class="dch3-icon">🔐</span>
+          <span class="dch3-icon"><svg class="ic ic-lock-keyhole" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#22d3ee;">IAM</div>
             <div class="dch3-sal">$100K–$140K</div>
@@ -728,13 +825,13 @@
         <div class="dch3-roles">IAM Eng · PAM Eng · IGA Analyst · SSO Engineer</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('iam')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('IAM')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('IAM')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(249,115,22,.3);--glow:rgba(249,115,22,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">🛡️</span>
+          <span class="dch3-icon"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#f97316;">SOC / IR</div>
             <div class="dch3-sal">$100K–$145K</div>
@@ -743,13 +840,13 @@
         <div class="dch3-roles">SOC Analyst II · Incident Responder · Detection Eng · Threat Hunter</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('soc')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('SOC / IR')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('SOC / IR')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(168,85,247,.3);--glow:rgba(168,85,247,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">⚙️</span>
+          <span class="dch3-icon"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#c084fc;">Security Eng.</div>
             <div class="dch3-sal">$120K–$165K</div>
@@ -758,13 +855,13 @@
         <div class="dch3-roles">Security Eng · Network Sec Eng · Vulnerability Mgmt · PKI Eng</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('eng')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Security Engineering')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Security Engineering')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(16,232,126,.3);--glow:rgba(16,232,126,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">☁️</span>
+          <span class="dch3-icon"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#10e87e;">Cloud Security</div>
             <div class="dch3-sal">$115K–$165K</div>
@@ -773,13 +870,13 @@
         <div class="dch3-roles">Cloud Sec Eng · Cloud IAM Eng · CSPM Analyst · DevSecOps</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('cloud')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Cloud Security')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Cloud Security')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(244,63,94,.3);--glow:rgba(244,63,94,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">🔴</span>
+          <span class="dch3-icon"><svg class="ic ic-circle ic-red" aria-hidden="true"><use href="#i-circle"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#f05d78;">Offensive Sec.</div>
             <div class="dch3-sal">$110K–$160K</div>
@@ -788,13 +885,13 @@
         <div class="dch3-roles">Penetration Tester · Red Team · Vuln Researcher · Bug Bounty</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('red')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Offensive')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('Offensive')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(245,200,66,.3);--glow:rgba(245,200,66,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">📋</span>
+          <span class="dch3-icon"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#f5c842;">GRC</div>
             <div class="dch3-sal">$95K–$145K</div>
@@ -803,13 +900,13 @@
         <div class="dch3-roles">GRC Analyst II · Risk Analyst · Compliance Mgr · Privacy Eng</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('grc')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('GRC')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('GRC')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(129,140,248,.3);--glow:rgba(129,140,248,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">🔬</span>
+          <span class="dch3-icon"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#818cf8;">DFIR</div>
             <div class="dch3-sal">$105K–$155K</div>
@@ -818,13 +915,13 @@
         <div class="dch3-roles">DFIR Analyst · Malware Analyst · Threat Intel · Forensic Examiner</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('forensics')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('DFIR')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('DFIR')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3" style="--accent:rgba(251,146,60,.3);--glow:rgba(251,146,60,.1);">
         <div class="dch3-top">
-          <span class="dch3-icon">🔧</span>
+          <span class="dch3-icon"><svg class="ic ic-wrench" aria-hidden="true"><use href="#i-wrench"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#fb923c;">AppSec</div>
             <div class="dch3-sal">$110K–$158K</div>
@@ -833,13 +930,13 @@
         <div class="dch3-roles">AppSec Eng · DevSecOps · Secure Code Reviewer · Threat Modeler</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('appsec')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('AppSec')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('AppSec')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
 
       <div class="dch3 dch3-new" style="--accent:rgba(56,189,248,.3);--glow:rgba(56,189,248,.12);">
         <div class="dch3-top">
-          <span class="dch3-icon">🤖</span>
+          <span class="dch3-icon"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></span>
           <div class="dch3-info">
             <div class="dch3-name" style="color:#38bdf8;">AI Security <span class="dch3-new-badge">New</span></div>
             <div class="dch3-sal">$130K–$185K</div>
@@ -848,7 +945,7 @@
         <div class="dch3-roles">AI Security Eng · ML Red Team · AI Trust &amp; Safety · MLSecOps Eng</div>
         <div class="dch3-btns">
           <button class="dch3-btn-info" onclick="event.stopPropagation();showDomain('aisec')">ⓘ Info</button>
-          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('AI Security')">💼 Jobs</button>
+          <button class="dch3-btn-jobs" onclick="event.stopPropagation();showSalaryFilter('AI Security')"><svg class="ic ic-briefcase" aria-hidden="true"><use href="#i-briefcase"/></svg> Jobs</button>
         </div>
       </div>
     </div>
@@ -957,15 +1054,15 @@
   <div class="ey a1">Specializations</div><div class="st a2">Security Domains</div>
   <p class="ss a3">Every major cybersecurity specialization — click to explore skills, tools, certifications, and how to break in.</p>
   <div class="dgrid a3" id="domains-grid">
-    <div class="dcard" onclick="showDomain('iam')" style="border-color:rgba(34,211,238,.18);"><div class="tbar" style="background:linear-gradient(90deg,#3b82f6,#22d3ee)"></div><div class="dcb"><div class="dci">🔐</div><div class="dcn" style="color:#22d3ee;">Identity &amp; Access Management</div><div class="dct">Who has access to what — and proving it</div><div class="dcm"><span class="dcs">$100K–$140K mid</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('soc')" style="border-color:rgba(249,115,22,.18);"><div class="tbar" style="background:linear-gradient(90deg,#f97316,#f43f5e)"></div><div class="dcb"><div class="dci">🛡️</div><div class="dcn" style="color:#f97316;">Security Operations (SOC)</div><div class="dct">Detect, respond, and contain — 24/7</div><div class="dcm"><span class="dcs">$100K–$145K mid</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('eng')" style="border-color:rgba(168,85,247,.18);"><div class="tbar" style="background:linear-gradient(90deg,#9333ea,#3b82f6)"></div><div class="dcb"><div class="dci">⚙️</div><div class="dcn" style="color:#c084fc;">Security Engineering &amp; Architecture</div><div class="dct">Build the defenses. Design the blueprint.</div><div class="dcm"><span class="dcs">$120K–$165K mid</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('cloud')" style="border-color:rgba(34,211,238,.18);"><div class="tbar" style="background:linear-gradient(90deg,#22d3ee,#9333ea)"></div><div class="dcb"><div class="dci">☁️</div><div class="dcn" style="color:#22d3ee;">Cloud Security</div><div class="dct">Securing infrastructure you don't physically own</div><div class="dcm"><span class="dcs">$125K–$170K · Fastest growing</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('appsec')" style="border-color:rgba(249,115,22,.18);"><div class="tbar" style="background:linear-gradient(90deg,#f97316,#9333ea)"></div><div class="dcb"><div class="dci">🔧</div><div class="dcn" style="color:#fb923c;">AppSec &amp; DevSecOps</div><div class="dct">Secure the code. Shift left.</div><div class="dcm"><span class="dcs">$120K–$160K mid</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('red')" style="border-color:rgba(244,63,94,.18);"><div class="tbar" style="background:linear-gradient(90deg,#f43f5e,#f97316)"></div><div class="dcb"><div class="dci">🔴</div><div class="dcn" style="color:#f87171;">Offensive Security (Red Team)</div><div class="dct">Think like the attacker. Break things legally.</div><div class="dcm"><span class="dcs">$115K–$160K mid</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('grc')" style="border-color:rgba(0,224,122,.18);"><div class="tbar" style="background:linear-gradient(90deg,#00e07a,#3b82f6)"></div><div class="dcb"><div class="dci">📋</div><div class="dcn" style="color:#00e07a;">GRC &amp; Privacy</div><div class="dct">The bridge between security and the business</div><div class="dcm"><span class="dcs">$95K–$135K · Best non-tech entry</span><span class="dca">→</span></div></div></div>
-    <div class="dcard" onclick="showDomain('forensics')" style="border-color:rgba(168,85,247,.18);"><div class="tbar" style="background:linear-gradient(90deg,#a855f7,#f43f5e)"></div><div class="dcb"><div class="dci">🔬</div><div class="dcn" style="color:#a78bfa;">Digital Forensics &amp; Threat Intel</div><div class="dct">Investigate. Attribute. Anticipate.</div><div class="dcm"><span class="dcs">$105K–$155K mid</span><span class="dca">→</span></div></div></div>
-    <div class="dcard dcard-new" onclick="showDomain('aisec')" style="border-color:rgba(99,202,255,.25);"><div class="tbar" style="background:linear-gradient(90deg,#38bdf8,#818cf8)"></div><div class="dcb"><div class="dci">🤖</div><div class="dcn" style="color:#38bdf8;">AI Security</div><div class="dct">Secure AI/ML systems — the fastest-emerging domain</div><div class="dcm"><span class="dcs">$130K–$180K · Emerging</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('iam')" style="border-color:rgba(34,211,238,.18);"><div class="tbar" style="background:linear-gradient(90deg,#3b82f6,#22d3ee)"></div><div class="dcb"><div class="dci"><svg class="ic ic-lock-keyhole" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></div><div class="dcn" style="color:#22d3ee;">Identity &amp; Access Management</div><div class="dct">Who has access to what — and proving it</div><div class="dcm"><span class="dcs">$100K–$140K mid</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('soc')" style="border-color:rgba(249,115,22,.18);"><div class="tbar" style="background:linear-gradient(90deg,#f97316,#f43f5e)"></div><div class="dcb"><div class="dci"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg></div><div class="dcn" style="color:#f97316;">Security Operations (SOC)</div><div class="dct">Detect, respond, and contain — 24/7</div><div class="dcm"><span class="dcs">$100K–$145K mid</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('eng')" style="border-color:rgba(168,85,247,.18);"><div class="tbar" style="background:linear-gradient(90deg,#9333ea,#3b82f6)"></div><div class="dcb"><div class="dci"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg></div><div class="dcn" style="color:#c084fc;">Security Engineering &amp; Architecture</div><div class="dct">Build the defenses. Design the blueprint.</div><div class="dcm"><span class="dcs">$120K–$165K mid</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('cloud')" style="border-color:rgba(34,211,238,.18);"><div class="tbar" style="background:linear-gradient(90deg,#22d3ee,#9333ea)"></div><div class="dcb"><div class="dci"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></div><div class="dcn" style="color:#22d3ee;">Cloud Security</div><div class="dct">Securing infrastructure you don't physically own</div><div class="dcm"><span class="dcs">$125K–$170K · Fastest growing</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('appsec')" style="border-color:rgba(249,115,22,.18);"><div class="tbar" style="background:linear-gradient(90deg,#f97316,#9333ea)"></div><div class="dcb"><div class="dci"><svg class="ic ic-wrench" aria-hidden="true"><use href="#i-wrench"/></svg></div><div class="dcn" style="color:#fb923c;">AppSec &amp; DevSecOps</div><div class="dct">Secure the code. Shift left.</div><div class="dcm"><span class="dcs">$120K–$160K mid</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('red')" style="border-color:rgba(244,63,94,.18);"><div class="tbar" style="background:linear-gradient(90deg,#f43f5e,#f97316)"></div><div class="dcb"><div class="dci"><svg class="ic ic-circle ic-red" aria-hidden="true"><use href="#i-circle"/></svg></div><div class="dcn" style="color:#f87171;">Offensive Security (Red Team)</div><div class="dct">Think like the attacker. Break things legally.</div><div class="dcm"><span class="dcs">$115K–$160K mid</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('grc')" style="border-color:rgba(0,224,122,.18);"><div class="tbar" style="background:linear-gradient(90deg,#00e07a,#3b82f6)"></div><div class="dcb"><div class="dci"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div class="dcn" style="color:#00e07a;">GRC &amp; Privacy</div><div class="dct">The bridge between security and the business</div><div class="dcm"><span class="dcs">$95K–$135K · Best non-tech entry</span><span class="dca">→</span></div></div></div>
+    <div class="dcard" onclick="showDomain('forensics')" style="border-color:rgba(168,85,247,.18);"><div class="tbar" style="background:linear-gradient(90deg,#a855f7,#f43f5e)"></div><div class="dcb"><div class="dci"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg></div><div class="dcn" style="color:#a78bfa;">Digital Forensics &amp; Threat Intel</div><div class="dct">Investigate. Attribute. Anticipate.</div><div class="dcm"><span class="dcs">$105K–$155K mid</span><span class="dca">→</span></div></div></div>
+    <div class="dcard dcard-new" onclick="showDomain('aisec')" style="border-color:rgba(99,202,255,.25);"><div class="tbar" style="background:linear-gradient(90deg,#38bdf8,#818cf8)"></div><div class="dcb"><div class="dci"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></div><div class="dcn" style="color:#38bdf8;">AI Security</div><div class="dct">Secure AI/ML systems — the fastest-emerging domain</div><div class="dcm"><span class="dcs">$130K–$180K · Emerging</span><span class="dca">→</span></div></div></div>
   </div>
   <div id="domain-detail-inline" style="display:none;"></div>
 </div>
@@ -987,7 +1084,7 @@
     <div class="st" style="margin-bottom:6px;">Cert Roadmap by Domain &amp; Career Stage</div>
     <p style="font-size:.78rem;color:var(--mt);line-height:1.6;">Hover any badge for details. Click to expand full info. Columns = domains &middot; rows = career stage.</p>
     <div class="cpt-summary" id="cpt-summary">
-      <button class="cpt-compare-btn" onclick="openCertCompare()">&#x2696;&#xFE0F; Compare Certs</button>
+      <button class="cpt-compare-btn" onclick="openCertCompare()"><svg class="ic ic-scale" aria-hidden="true"><use href="#i-scale"/></svg> Compare Certs</button>
     </div>
     <div class="cert-legend" style="justify-content:center;">
       <div class="cl-item"><span class="cl-dot" style="background:rgba(0,224,122,.25);border-color:rgba(0,224,122,.5);"></span>Entry</div>
@@ -1004,7 +1101,7 @@
   <div class="cert-roi-tool" id="cert-roi-tool">
     <div class="crt-header">
       <div class="crt-title-row">
-        <span class="crt-icon">💰</span>
+        <span class="crt-icon"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg></span>
         <span class="crt-title">Cert ROI Calculator</span>
         <span class="crt-sub">Estimate salary impact &amp; payback period</span>
       </div>
@@ -1043,16 +1140,16 @@
     <div class="cdom-header">
       <div class="cdom-header-spacer"></div>
       <div class="cdom-header-cols">
-        <div class="cdom-hcell"><div class="cdom-hicon">🛡️</div><div class="cdom-hname">General Security</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">🔐</div><div class="cdom-hname">Identity & Access</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">👁️</div><div class="cdom-hname">SOC & Incident Response</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">⚙️</div><div class="cdom-hname">Security Engineering</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">☁️</div><div class="cdom-hname">Cloud Security</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">🔧</div><div class="cdom-hname">AppSec & DevSecOps</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">🔴</div><div class="cdom-hname">Offensive Security</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">📋</div><div class="cdom-hname">GRC & Compliance</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">🔬</div><div class="cdom-hname">DFIR & Forensics</div></div>
-        <div class="cdom-hcell"><div class="cdom-hicon">🤖</div><div class="cdom-hname">AI Security <span class="col-new">New</span></div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg></div><div class="cdom-hname">General Security</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-lock-keyhole" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></div><div class="cdom-hname">Identity & Access</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-eye" aria-hidden="true"><use href="#i-eye"/></svg></div><div class="cdom-hname">SOC & Incident Response</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg></div><div class="cdom-hname">Security Engineering</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></div><div class="cdom-hname">Cloud Security</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-wrench" aria-hidden="true"><use href="#i-wrench"/></svg></div><div class="cdom-hname">AppSec & DevSecOps</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-circle ic-red" aria-hidden="true"><use href="#i-circle"/></svg></div><div class="cdom-hname">Offensive Security</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg></div><div class="cdom-hname">GRC & Compliance</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg></div><div class="cdom-hname">DFIR & Forensics</div></div>
+        <div class="cdom-hcell"><div class="cdom-hicon"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></div><div class="cdom-hname">AI Security <span class="col-new">New</span></div></div>
       </div>
     </div>
 
@@ -1185,7 +1282,7 @@
 
   <!-- Login gate -->
   <div id="cr-login-gate" style="display:none;text-align:center;padding:48px 20px;">
-    <div style="font-size:2rem;margin-bottom:10px;">🏆</div>
+    <div style="font-size:2rem;margin-bottom:10px;"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></div>
     <div style="font-weight:700;color:var(--tx);font-size:1rem;margin-bottom:6px;">Sign in to view cert rankings</div>
     <p style="color:var(--mt);font-size:.85rem;margin-bottom:20px;">Free for all registered users.</p>
     <button class="btn-primary" onclick="_showSignInModal()">Sign In / Create Account</button>
@@ -1195,10 +1292,10 @@
   <div id="cr-content" style="display:none;">
     <!-- Ranking tabs -->
     <div class="cr-tabs" id="cr-tabs">
-      <button class="cr-tab active" onclick="crSetTab('demand',this)">🔥 Most In-Demand</button>
-      <button class="cr-tab" onclick="crSetTab('salary',this)">💰 Highest Salary Boost</button>
-      <button class="cr-tab" onclick="crSetTab('roi',this)">📈 Best ROI</button>
-      <button class="cr-tab" onclick="crSetTab('beginner',this)">🚀 Best for Beginners</button>
+      <button class="cr-tab active" onclick="crSetTab('demand',this)"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> Most In-Demand</button>
+      <button class="cr-tab" onclick="crSetTab('salary',this)"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg> Highest Salary Boost</button>
+      <button class="cr-tab" onclick="crSetTab('roi',this)"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg> Best ROI</button>
+      <button class="cr-tab" onclick="crSetTab('beginner',this)"><svg class="ic ic-rocket" aria-hidden="true"><use href="#i-rocket"/></svg> Best for Beginners</button>
     </div>
     <!-- Domain filter -->
     <div class="cr-filter-row">
@@ -1243,11 +1340,11 @@
   <!-- Filter bar -->
   <div class="t-filters a3" id="t-filters">
     <button class="t-filter-btn active" data-cat="all" onclick="filterTraining('all')">All Programs</button>
-    <button class="t-filter-btn" data-cat="featured" onclick="filterTraining('featured')">⭐ Featured Picks</button>
-    <button class="t-filter-btn" data-cat="cert" onclick="filterTraining('cert')">📜 Certificates</button>
-    <button class="t-filter-btn" data-cat="degree" onclick="filterTraining('degree')">🎓 Degrees</button>
-    <button class="t-filter-btn" data-cat="bootcamp" onclick="filterTraining('bootcamp')">🚀 Bootcamps</button>
-    <button class="t-filter-btn" data-cat="platform" onclick="filterTraining('platform')">🎮 Platforms</button>
+    <button class="t-filter-btn" data-cat="featured" onclick="filterTraining('featured')"><svg class="ic ic-star ic-yellow" aria-hidden="true"><use href="#i-star"/></svg> Featured Picks</button>
+    <button class="t-filter-btn" data-cat="cert" onclick="filterTraining('cert')"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> Certificates</button>
+    <button class="t-filter-btn" data-cat="degree" onclick="filterTraining('degree')"><svg class="ic ic-graduation-cap" aria-hidden="true"><use href="#i-graduation-cap"/></svg> Degrees</button>
+    <button class="t-filter-btn" data-cat="bootcamp" onclick="filterTraining('bootcamp')"><svg class="ic ic-rocket" aria-hidden="true"><use href="#i-rocket"/></svg> Bootcamps</button>
+    <button class="t-filter-btn" data-cat="platform" onclick="filterTraining('platform')"><svg class="ic ic-gamepad-2" aria-hidden="true"><use href="#i-gamepad-2"/></svg> Platforms</button>
   </div>
 
   <!-- Training list — populated by renderTraining() in app.js -->
@@ -1267,12 +1364,12 @@
   <p class="ss a3">Six interactive mini-games designed to teach real-world security concepts. No experience needed — just curiosity.</p>
 
   <div class="game-tabs a3">
-    <button class="gtab active" id="gtab-ctf" onclick="switchGame('ctf')">🚩 CTF Challenge</button>
-    <button class="gtab" id="gtab-packet" onclick="switchGame('packet')">🔍 Packet Detective</button>
-    <button class="gtab" id="gtab-phish" onclick="switchGame('phish')">🎣 Phish or Fish?</button>
-    <button class="gtab" id="gtab-attack" onclick="switchGame('attack')">🎯 ATT&CK Mapper</button>
-    <button class="gtab" id="gtab-logs" onclick="switchGame('logs')">📋 Log Analysis</button>
-    <button class="gtab" id="gtab-ir" onclick="switchGame('ir')">🚨 Incident Response</button>
+    <button class="gtab active" id="gtab-ctf" onclick="switchGame('ctf')"><svg class="ic ic-flag ic-red" aria-hidden="true"><use href="#i-flag"/></svg> CTF Challenge</button>
+    <button class="gtab" id="gtab-packet" onclick="switchGame('packet')"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg> Packet Detective</button>
+    <button class="gtab" id="gtab-phish" onclick="switchGame('phish')"><svg class="ic ic-fish" aria-hidden="true"><use href="#i-fish"/></svg> Phish or Fish?</button>
+    <button class="gtab" id="gtab-attack" onclick="switchGame('attack')"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> ATT&CK Mapper</button>
+    <button class="gtab" id="gtab-logs" onclick="switchGame('logs')"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg> Log Analysis</button>
+    <button class="gtab" id="gtab-ir" onclick="switchGame('ir')"><svg class="ic ic-siren ic-red" aria-hidden="true"><use href="#i-siren"/></svg> Incident Response</button>
   </div>
 
   <!-- ── CTF GAME ── -->
@@ -1286,12 +1383,12 @@
       <div class="ctf-level" id="ctf-lvl-1" onclick="loadCTF(1)">
         <div class="cl-num" style="color:var(--lb);border-color:rgba(34,211,238,.3);">2</div>
         <div class="cl-info"><div class="cl-name">Crypto: Decode the Message</div><div class="cl-diff" style="color:var(--lb);">Intermediate · Base64 Encoding</div></div>
-        <div class="cl-status" id="ctf-status-1" style="color:var(--dm);">🔒</div>
+        <div class="cl-status" id="ctf-status-1" style="color:var(--dm);"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
       </div>
       <div class="ctf-level" id="ctf-lvl-2" onclick="loadCTF(2)">
         <div class="cl-num" style="color:var(--or);border-color:rgba(249,115,22,.3);">3</div>
         <div class="cl-info"><div class="cl-name">OSINT: Find the Threat Actor</div><div class="cl-diff" style="color:var(--or);">Advanced · Open Source Intelligence</div></div>
-        <div class="cl-status" id="ctf-status-2" style="color:var(--dm);">🔒</div>
+        <div class="cl-status" id="ctf-status-2" style="color:var(--dm);"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
       </div>
     </div>
 
@@ -1312,10 +1409,10 @@
     <div class="game-learn-links" style="margin-top:20px;">
       <div class="gll-title">Liked this? Explore further →</div>
       <div class="gll-links">
-        <a class="gll-link" href="https://app.hackthebox.com/" target="_blank" rel="noopener">🎯 Hack The Box</a>
-        <a class="gll-link" href="https://tryhackme.com/" target="_blank" rel="noopener">🟩 TryHackMe</a>
-        <span class="gll-link" onclick="showDomain('forensics')">🔬 DFIR Domain Guide</span>
-        <span class="gll-link" onclick="showPage('certs')">📜 Cert Roadmap</span>
+        <a class="gll-link" href="https://app.hackthebox.com/" target="_blank" rel="noopener"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> Hack The Box</a>
+        <a class="gll-link" href="https://tryhackme.com/" target="_blank" rel="noopener"><svg class="ic ic-circle ic-green" aria-hidden="true"><use href="#i-circle"/></svg> TryHackMe</a>
+        <span class="gll-link" onclick="showDomain('forensics')"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg> DFIR Domain Guide</span>
+        <span class="gll-link" onclick="showPage('certs')"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> Cert Roadmap</span>
       </div>
     </div>
   </div>
@@ -1328,10 +1425,10 @@
     <div class="game-learn-links" style="margin-top:20px;">
       <div class="gll-title">Liked this? Explore further →</div>
       <div class="gll-links">
-        <a class="gll-link" href="https://blueteamlabs.online/" target="_blank" rel="noopener">🔵 Blue Team Labs</a>
-        <span class="gll-link" onclick="showDomain('forensics')">🔬 DFIR Domain Guide</span>
-        <span class="gll-link" onclick="showDomain('soc')">🛡️ SOC Domain Guide</span>
-        <span class="gll-link" onclick="showPage('certs')">📜 GCFE / GCFA Certs</span>
+        <a class="gll-link" href="https://blueteamlabs.online/" target="_blank" rel="noopener"><svg class="ic ic-circle ic-blue" aria-hidden="true"><use href="#i-circle"/></svg> Blue Team Labs</a>
+        <span class="gll-link" onclick="showDomain('forensics')"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg> DFIR Domain Guide</span>
+        <span class="gll-link" onclick="showDomain('soc')"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg> SOC Domain Guide</span>
+        <span class="gll-link" onclick="showPage('certs')"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> GCFE / GCFA Certs</span>
       </div>
     </div>
   </div>
@@ -1342,10 +1439,10 @@
     <div class="game-learn-links" style="margin-top:20px;">
       <div class="gll-title">Liked this? Explore further →</div>
       <div class="gll-links">
-        <span class="gll-link" onclick="showDomain('soc')">🛡️ SOC Analyst Path</span>
-        <span class="gll-link" onclick="showDomain('grc')">📋 GRC & Security Awareness</span>
-        <a class="gll-link" href="https://phishingquiz.withgoogle.com/" target="_blank" rel="noopener">🎣 Google Phishing Quiz</a>
-        <span class="gll-link" onclick="showPage('certs')">📜 Security+ Covers Phishing</span>
+        <span class="gll-link" onclick="showDomain('soc')"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg> SOC Analyst Path</span>
+        <span class="gll-link" onclick="showDomain('grc')"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg> GRC & Security Awareness</span>
+        <a class="gll-link" href="https://phishingquiz.withgoogle.com/" target="_blank" rel="noopener"><svg class="ic ic-fish" aria-hidden="true"><use href="#i-fish"/></svg> Google Phishing Quiz</a>
+        <span class="gll-link" onclick="showPage('certs')"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> Security+ Covers Phishing</span>
       </div>
     </div>
   </div>
@@ -1353,7 +1450,7 @@
   <!-- ── MITRE ATT&CK MAPPER ── -->
   <div class="game-panel" id="game-attack">
     <div class="gw-inner">
-      <h2 class="game-title">🎯 MITRE ATT&CK Mapper</h2>
+      <h2 class="game-title"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> MITRE ATT&CK Mapper</h2>
       <p class="game-desc">Read the attack scenario and select the correct MITRE ATT&CK tactic and technique. 8 rounds — each harder than the last.</p>
       <div id="atk-inner"></div>
       <div class="game-learn-links">
@@ -1367,7 +1464,7 @@
   <!-- ── LOG ANALYSIS CHALLENGE ── -->
   <div class="game-panel" id="game-logs">
     <div class="gw-inner">
-      <h2 class="game-title">📋 Log Analysis Challenge</h2>
+      <h2 class="game-title"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg> Log Analysis Challenge</h2>
       <p class="game-desc">Analyze real-world security logs and identify the attack. 5 cases — ranging from beginner to advanced.</p>
       <div id="log-inner"></div>
       <div class="game-learn-links">
@@ -1381,7 +1478,7 @@
   <!-- ── INCIDENT RESPONSE SIMULATOR ── -->
   <div class="game-panel" id="game-ir">
     <div class="gw-inner">
-      <h2 class="game-title">🚨 Incident Response Simulator</h2>
+      <h2 class="game-title"><svg class="ic ic-siren ic-red" aria-hidden="true"><use href="#i-siren"/></svg> Incident Response Simulator</h2>
       <p class="game-desc">You're the incident commander. Make the right calls across 3 real-world incidents — ransomware, BEC, and insider threat.</p>
       <div id="ir-inner"></div>
       <div class="game-learn-links">
@@ -1417,7 +1514,7 @@
 </div>
 <div class="roaster-wrap">
   <div class="roaster-hero a1">
-    <div class="roaster-badge">🔥 AI-Powered · Instant Results · Not Stored</div>
+    <div class="roaster-badge"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> AI-Powered · Instant Results · Not Stored</div>
     <div class="rh1">Get Your Resume <span>Roasted.</span></div>
     <p class="roaster-sub">Upload your cybersecurity resume, pick your target role, and get a brutally honest AI score with actionable feedback — powered by Claude.</p>
   </div>
@@ -1428,13 +1525,13 @@
       <div class="sec-label">Step 1 — Upload Your Resume</div>
       <div class="dropzone" id="r-dropzone">
         <input type="file" class="dz-input" id="r-file-input" accept=".pdf,.docx">
-        <span class="dz-icon">📄</span>
+        <span class="dz-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></span>
         <div class="dz-title">Drop your resume here or click to browse</div>
         <div class="dz-sub">PDF or DOCX — not stored, sent directly to Claude AI</div>
         <div class="dz-types"><span class="dz-type">PDF</span><span class="dz-type">DOCX</span></div>
       </div>
       <div class="file-preview" id="r-file-preview">
-        <div style="font-size:1.4rem;" id="r-fp-icon">📄</div>
+        <div style="font-size:1.4rem;" id="r-fp-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></div>
         <div style="flex:1;"><div style="font-weight:700;font-size:.85rem;" id="r-fp-name">resume.pdf</div><div style="font-family:var(--fm);font-size:.58rem;color:var(--mt);" id="r-fp-size">0KB · Ready</div></div>
         <div class="fp-remove" onclick="rClearFile()">✕ Remove</div>
       </div>
@@ -1477,13 +1574,13 @@
       </div>
       <div class="cfg-label" style="margin-bottom:10px;">Roast Intensity</div>
       <div class="intensity-row" style="margin-bottom:20px;">
-        <label class="int-opt"><input type="radio" name="rintensity" value="balanced" checked style="accent-color:var(--or);"> 🎯 Balanced</label>
-        <label class="int-opt"><input type="radio" name="rintensity" value="brutal" style="accent-color:var(--rd);"> 🔥 Brutal — no sugarcoating</label>
-        <label class="int-opt"><input type="radio" name="rintensity" value="gentle" style="accent-color:var(--lb);"> 💙 Encouraging</label>
+        <label class="int-opt"><input type="radio" name="rintensity" value="balanced" checked style="accent-color:var(--or);"> <svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> Balanced</label>
+        <label class="int-opt"><input type="radio" name="rintensity" value="brutal" style="accent-color:var(--rd);"> <svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> Brutal — no sugarcoating</label>
+        <label class="int-opt"><input type="radio" name="rintensity" value="gentle" style="accent-color:var(--lb);"> <svg class="ic ic-heart ic-blue" aria-hidden="true"><use href="#i-heart"/></svg> Encouraging</label>
       </div>
       <!-- Resume Roaster Pro upsell — hidden for Pro users -->
       <div class="rpu-card" id="roaster-pro-upsell">
-        <div class="rpu-icon">&#128274;</div>
+        <div class="rpu-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
         <div class="rpu-body">
           <div class="rpu-heading">Want the full picture? <span class="rpu-badge">Pro</span></div>
           <div class="rpu-desc">Unlock <strong>Resume Roaster Pro</strong> — deep AI analysis with an ATS compatibility score, 6-dimension breakdown, and line-by-line role-specific feedback powered by Claude.</div>
@@ -1496,7 +1593,7 @@
       </div>
 
       <div class="r-err" id="r-err"><div class="r-err-title" id="r-err-title">Error</div><div class="r-err-msg" id="r-err-msg"></div></div>
-      <button class="roast-btn" id="r-submit-btn" onclick="rSubmit()">🔥 Roast My Resume</button>
+      <button class="roast-btn" id="r-submit-btn" onclick="rSubmit()"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> Roast My Resume</button>
       <p class="roaster-disclaimer">By analyzing your resume, you agree that InfoSecDeck will store your analysis results to unlock job board features. <span class="roaster-disclaimer-link" onclick="showPage('about')">Learn more</span></p>
     </div>
 
@@ -1533,9 +1630,9 @@
     <div class="r-fb-card"><div class="sec-label">Detailed Feedback</div><div class="r-fb-list" id="r-fb-list"></div></div>
     <div class="r-actions-card"><div class="sec-label">Priority Action Items</div><div class="r-action-list" id="r-action-list"></div></div>
     <div class="r-retry-row">
-      <button class="r-retry-btn primary" onclick="rReset()">🔥 Roast Another Resume</button>
-      <button class="r-retry-btn" onclick="showPage('training')">🎓 Browse Training Programs</button>
-      <button class="r-retry-btn" onclick="showPage('certs')">📜 View Cert Roadmap</button>
+      <button class="r-retry-btn primary" onclick="rReset()"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> Roast Another Resume</button>
+      <button class="r-retry-btn" onclick="showPage('training')"><svg class="ic ic-graduation-cap" aria-hidden="true"><use href="#i-graduation-cap"/></svg> Browse Training Programs</button>
+      <button class="r-retry-btn" onclick="showPage('certs')"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> View Cert Roadmap</button>
     </div>
   </div>
 </div>
@@ -1611,7 +1708,7 @@
     <div style="padding:2px 0;background:linear-gradient(90deg,var(--bl),var(--pu));"></div>
     <div style="padding:28px 28px 24px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-        <span style="font-family:var(--fm);font-size:.52rem;text-transform:uppercase;letter-spacing:.14em;padding:3px 9px;border-radius:4px;background:rgba(59,130,246,.1);color:var(--bl);border:1px solid rgba(59,130,246,.2);">📌 Pinned · Site Update</span>
+        <span style="font-family:var(--fm);font-size:.52rem;text-transform:uppercase;letter-spacing:.14em;padding:3px 9px;border-radius:4px;background:rgba(59,130,246,.1);color:var(--bl);border:1px solid rgba(59,130,246,.2);"><svg class="ic ic-pin" aria-hidden="true"><use href="#i-pin"/></svg> Pinned · Site Update</span>
         <span style="font-family:var(--fm);font-size:.54rem;color:var(--dm);">February 2026</span>
       </div>
       <div style="font-size:1.3rem;font-weight:800;letter-spacing:-.03em;line-height:1.2;margin-bottom:10px;">Welcome to InfoSecDeck — What We're Building and Why</div>
@@ -1652,7 +1749,7 @@
   <div class="sal-toggle-row a3">
     <div class="sal-toggle-card" id="sal-tc-calc" onclick="toggleSalTool('calc')">
       <div class="stc-left">
-        <div class="stc-icon">💰</div>
+        <div class="stc-icon"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg></div>
         <div class="stc-body">
           <div class="stc-title">Salary Calculator</div>
           <div class="stc-desc">Estimate your market value by role, experience &amp; location</div>
@@ -1663,9 +1760,9 @@
     <div class="sal-toggle-sep"></div>
     <div class="sal-toggle-card" id="sal-tc-sng" onclick="toggleSalTool('sng')">
       <div class="stc-left">
-        <div class="stc-icon">💬</div>
+        <div class="stc-icon"><svg class="ic ic-message-square" aria-hidden="true"><use href="#i-message-square"/></svg></div>
         <div class="stc-body">
-          <div class="stc-title">Negotiation Script <span class="pro-lock-badge" style="margin-left:8px;font-size:.55rem;vertical-align:middle;">🔒 Pro</span></div>
+          <div class="stc-title">Negotiation Script <span class="pro-lock-badge" style="margin-left:8px;font-size:.55rem;vertical-align:middle;"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg> Pro</span></div>
           <div class="stc-desc">Get a personalized, ready-to-use negotiation playbook</div>
         </div>
       </div>
@@ -1677,7 +1774,7 @@
   <div class="sal-expand-panel" id="sal-expand-panel">
     <!-- Salary Calculator -->
     <div class="sal-calc" id="sal-calc" style="display:none">
-      <div class="sc-title">💰 Salary Calculator</div>
+      <div class="sc-title"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg> Salary Calculator</div>
       <div class="sc-subtitle">Estimate your market value based on role, experience, location, and certifications.</div>
       <div class="sc-form">
         <div class="sc-form-row">
@@ -1708,12 +1805,12 @@
     <!-- Salary Negotiation Script Generator -->
     <div class="sng-tool" id="sng-tool" style="display:none">
       <div class="sng-header">
-        <div class="sng-icon">💬</div>
+        <div class="sng-icon"><svg class="ic ic-message-square" aria-hidden="true"><use href="#i-message-square"/></svg></div>
         <div class="sng-header-text">
           <div class="sng-title">Salary Negotiation Script Generator</div>
           <div class="sng-subtitle">Get a personalized, ready-to-use negotiation script for your offer</div>
         </div>
-        <span class="pro-lock-badge">🔒 Pro</span>
+        <span class="pro-lock-badge"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg> Pro</span>
       </div>
       <div class="sng-form" id="sng-form">
         <div class="sng-form-grid">
@@ -1855,7 +1952,7 @@
   <!-- TILE MENU -->
   <div class="iprep-menu a3" id="iprep-menu">
 
-    <div class="iprep-tier-label">🔵 Entry Level — Tier 2</div>
+    <div class="iprep-tier-label"><svg class="ic ic-circle ic-blue" aria-hidden="true"><use href="#i-circle"/></svg> Entry Level — Tier 2</div>
     <div class="iprep-tile" onclick="selectIprepTile(this,'soc1')">
       <div class="iprep-tile-dot"></div>
       <div class="iprep-tile-name">SOC Analyst I</div>
@@ -1897,7 +1994,7 @@
       <div class="iprep-tile-tier">T2 · DFIR</div>
     </div>
 
-    <div class="iprep-tier-label">🟡 Mid-Level — Tier 3</div>
+    <div class="iprep-tier-label"><svg class="ic ic-circle ic-yellow" aria-hidden="true"><use href="#i-circle"/></svg> Mid-Level — Tier 3</div>
     <div class="iprep-tile" onclick="selectIprepTile(this,'soc2')">
       <div class="iprep-tile-dot"></div>
       <div class="iprep-tile-name">SOC Analyst II</div>
@@ -1939,7 +2036,7 @@
       <div class="iprep-tile-tier">T3 · DFIR</div>
     </div>
 
-    <div class="iprep-tier-label">🔴 Senior / Lead — Tier 4 IC</div>
+    <div class="iprep-tier-label"><svg class="ic ic-circle ic-red" aria-hidden="true"><use href="#i-circle"/></svg> Senior / Lead — Tier 4 IC</div>
     <div class="iprep-tile" onclick="selectIprepTile(this,'senior-soc')">
       <div class="iprep-tile-dot"></div>
       <div class="iprep-tile-name">Senior SOC / Threat Hunter</div>
@@ -1981,7 +2078,7 @@
       <div class="iprep-tile-tier">T4 IC · Multi-domain</div>
     </div>
 
-    <div class="iprep-tier-label">🟠 Manager / Director — Tier 4–5 Management</div>
+    <div class="iprep-tier-label"><svg class="ic ic-circle ic-orange" aria-hidden="true"><use href="#i-circle"/></svg> Manager / Director — Tier 4–5 Management</div>
     <div class="iprep-tile" onclick="selectIprepTile(this,'soc-mgr')">
       <div class="iprep-tile-dot"></div>
       <div class="iprep-tile-name">SOC Manager</div>
@@ -1998,7 +2095,7 @@
       <div class="iprep-tile-tier">T5 Mgmt · Multi-domain</div>
     </div>
 
-    <div class="iprep-tier-label">🔴 Executive — Tier 6</div>
+    <div class="iprep-tier-label"><svg class="ic ic-circle ic-red" aria-hidden="true"><use href="#i-circle"/></svg> Executive — Tier 6</div>
     <div class="iprep-tile" onclick="selectIprepTile(this,'ciso')">
       <div class="iprep-tile-dot"></div>
       <div class="iprep-tile-name">CISO / VP of Security</div>
@@ -2010,7 +2107,7 @@
   <!-- Q&A Content -->
   <div id="interview-content" style="display:none;">
     <div style="text-align:center;padding:60px 0;color:var(--mt);">
-      <div style="font-size:2.5rem;margin-bottom:14px;">🎯</div>
+      <div style="font-size:2.5rem;margin-bottom:14px;"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg></div>
       <div style="font-family:var(--fm);font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;">Select a role above to load interview questions</div>
     </div>
   </div>
@@ -2043,7 +2140,7 @@
 
     <!-- Card 1: Virtualization -->
     <div class="lab-card" onclick="showHomelabDetail('lab-virt')" style="--lab-color:rgba(16,232,126,.25);--lab-border:rgba(16,232,126,.35);">
-      <div class="lab-card-icon">🖥️</div>
+      <div class="lab-card-icon"><svg class="ic ic-monitor" aria-hidden="true"><use href="#i-monitor"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Foundation: Virtualization</div>
         <div class="lab-card-sub">Start here — everything else runs on top</div>
@@ -2054,7 +2151,7 @@
 
     <!-- Card 2: Defensive / SIEM -->
     <div class="lab-card" onclick="showHomelabDetail('lab-siem')" style="--lab-color:rgba(34,211,238,.2);--lab-border:rgba(34,211,238,.35);">
-      <div class="lab-card-icon">🛡️</div>
+      <div class="lab-card-icon"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Defensive Lab: SIEM + Detection</div>
         <div class="lab-card-sub">SOC Analyst, DFIR, Security Engineer</div>
@@ -2065,7 +2162,7 @@
 
     <!-- Card 3: Offensive -->
     <div class="lab-card" onclick="showHomelabDetail('lab-offensive')" style="--lab-color:rgba(240,93,120,.18);--lab-border:rgba(240,93,120,.35);">
-      <div class="lab-card-icon">🔴</div>
+      <div class="lab-card-icon"><svg class="ic ic-circle ic-red" aria-hidden="true"><use href="#i-circle"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Offensive Lab: Attack Practice</div>
         <div class="lab-card-sub">Penetration Tester, Red Team Operator</div>
@@ -2076,7 +2173,7 @@
 
     <!-- Card 4: Active Directory -->
     <div class="lab-card" onclick="showHomelabDetail('lab-ad')" style="--lab-color:rgba(107,159,255,.18);--lab-border:rgba(107,159,255,.35);">
-      <div class="lab-card-icon">🏢</div>
+      <div class="lab-card-icon"><svg class="ic ic-building-2" aria-hidden="true"><use href="#i-building-2"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Active Directory Lab</div>
         <div class="lab-card-sub">Essential for most enterprise security roles</div>
@@ -2087,7 +2184,7 @@
 
     <!-- Card 5: Cloud Lab -->
     <div class="lab-card" onclick="showHomelabDetail('lab-cloud')" style="--lab-color:rgba(251,191,36,.15);--lab-border:rgba(251,191,36,.35);">
-      <div class="lab-card-icon">☁️</div>
+      <div class="lab-card-icon"><svg class="ic ic-cloud" aria-hidden="true"><use href="#i-cloud"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Cloud Lab: AWS / Azure</div>
         <div class="lab-card-sub">Cloud Security Engineer, Architect</div>
@@ -2098,7 +2195,7 @@
 
     <!-- Card 6: IDS/IPS -->
     <div class="lab-card" onclick="showHomelabDetail('lab-ids')" style="--lab-color:rgba(251,146,60,.2);--lab-border:rgba(251,146,60,.35);">
-      <div class="lab-card-icon">🚨</div>
+      <div class="lab-card-icon"><svg class="ic ic-siren ic-red" aria-hidden="true"><use href="#i-siren"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">IDS/IPS Lab: Threat Detection</div>
         <div class="lab-card-sub">Detect attacks in real time with Suricata and Zeek</div>
@@ -2109,7 +2206,7 @@
 
     <!-- Card 7: Malware Analysis -->
     <div class="lab-card" onclick="showHomelabDetail('lab-malware')" style="--lab-color:rgba(192,38,211,.18);--lab-border:rgba(192,38,211,.35);">
-      <div class="lab-card-icon">🦠</div>
+      <div class="lab-card-icon"><svg class="ic ic-bug" aria-hidden="true"><use href="#i-bug"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Malware Analysis Lab</div>
         <div class="lab-card-sub">Safely detonate and analyze malicious samples</div>
@@ -2120,7 +2217,7 @@
 
     <!-- Card 8: Web App Pentesting -->
     <div class="lab-card" onclick="showHomelabDetail('lab-webapp')" style="--lab-color:rgba(20,184,166,.2);--lab-border:rgba(20,184,166,.35);">
-      <div class="lab-card-icon">🌐</div>
+      <div class="lab-card-icon"><svg class="ic ic-globe" aria-hidden="true"><use href="#i-globe"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Web App Pentesting Lab</div>
         <div class="lab-card-sub">Practice OWASP Top 10 attacks safely</div>
@@ -2131,7 +2228,7 @@
 
     <!-- Card 9: Container Security -->
     <div class="lab-card" onclick="showHomelabDetail('lab-container')" style="--lab-color:rgba(14,165,233,.2);--lab-border:rgba(14,165,233,.35);">
-      <div class="lab-card-icon">📦</div>
+      <div class="lab-card-icon"><svg class="ic ic-package" aria-hidden="true"><use href="#i-package"/></svg></div>
       <div class="lab-card-body">
         <div class="lab-card-title">Container Security Lab</div>
         <div class="lab-card-sub">Scan, monitor, and attack Docker and Kubernetes</div>
@@ -2174,7 +2271,7 @@
   <p class="ss a3">Curated links to the sources that matter — no noise, no vendor marketing. The feeds and sites practitioners actually use to stay current.</p>
   <div class="a3" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
     <div style="background:var(--sf);border:1px solid rgba(244,63,94,.2);border-radius:14px;padding:22px;">
-      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--rd);margin-bottom:10px;">⚡ Real-Time Advisories</div>
+      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--rd);margin-bottom:10px;"><svg class="ic ic-zap ic-yellow" aria-hidden="true"><use href="#i-zap"/></svg> Real-Time Advisories</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">CISA KEV Catalog</span></a>
         <a href="https://isc.sans.edu/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">SANS Internet Storm Center</span></a>
@@ -2183,7 +2280,7 @@
       </div>
     </div>
     <div style="background:var(--sf);border:1px solid rgba(59,130,246,.2);border-radius:14px;padding:22px;">
-      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--bl);margin-bottom:10px;">📰 News & Analysis</div>
+      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--bl);margin-bottom:10px;"><svg class="ic ic-newspaper" aria-hidden="true"><use href="#i-newspaper"/></svg> News & Analysis</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <a href="https://krebsonsecurity.com/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">Krebs on Security</span></a>
         <a href="https://www.darkreading.com/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">Dark Reading</span></a>
@@ -2192,7 +2289,7 @@
       </div>
     </div>
     <div style="background:var(--sf);border:1px solid rgba(168,85,247,.2);border-radius:14px;padding:22px;">
-      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--pu);margin-bottom:10px;">🔬 Threat Intelligence</div>
+      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--pu);margin-bottom:10px;"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg> Threat Intelligence</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <a href="https://attack.mitre.org/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">MITRE ATT&CK Framework</span></a>
         <a href="https://otx.alienvault.com/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">AlienVault OTX</span></a>
@@ -2201,7 +2298,7 @@
       </div>
     </div>
     <div style="background:var(--sf);border:1px solid rgba(0,224,122,.2);border-radius:14px;padding:22px;">
-      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--gn);margin-bottom:10px;">🎙️ Podcasts & Community</div>
+      <div style="font-family:var(--fm);font-size:.5rem;text-transform:uppercase;letter-spacing:.16em;color:var(--gn);margin-bottom:10px;"><svg class="ic ic-mic" aria-hidden="true"><use href="#i-mic"/></svg> Podcasts & Community</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <a href="https://darknetdiaries.com/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">Darknet Diaries (Podcast)</span></a>
         <a href="https://www.reddit.com/r/netsec/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);text-decoration:none;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='rgba(255,255,255,.03)'"><span style="font-size:.82rem;color:var(--tx);font-weight:600;">r/netsec</span></a>
@@ -2255,7 +2352,7 @@
 
   <!-- Login gate -->
   <div id="news-auth-gate" style="display:none;text-align:center;padding:60px 0;">
-    <div style="font-size:2rem;margin-bottom:12px;">🔒</div>
+    <div style="font-size:2rem;margin-bottom:12px;"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
     <div style="font-weight:600;margin-bottom:8px;">Sign in to generate your briefing</div>
     <div style="color:var(--ts);font-size:.88rem;margin-bottom:20px;">Free accounts get one fresh briefing per day. Pro accounts refresh anytime.</div>
     <button class="nb-gen-btn" onclick="openAuthModal('login')">Sign In / Create Free Account</button>
@@ -2317,7 +2414,7 @@
   </div>
 
   <div id="job-listings-empty" style="display:none;" class="job-listings-state">
-    <div style="font-size:2rem;margin-bottom:8px;">&#128269;</div>
+    <div style="font-size:2rem;margin-bottom:8px;"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg></div>
     <div>No jobs found. Check back soon or try refreshing.</div>
   </div>
 
@@ -2325,7 +2422,7 @@
 
   <!-- Recruiter Coming Soon card -->
   <div class="recruiter-cta-card a3" style="margin-top:32px;">
-    <div class="recruiter-cta-icon">&#128084;</div>
+    <div class="recruiter-cta-icon"><svg class="ic ic-user-round" aria-hidden="true"><use href="#i-user-round"/></svg></div>
     <div class="recruiter-cta-body">
       <div class="recruiter-cta-title">For Recruiters — Talent Vault</div>
       <p class="recruiter-cta-desc">Semantic search across vetted cybersecurity candidates. No keyword spam — find professionals by skills, not buzzwords.</p>
@@ -2415,7 +2512,7 @@
         </div>
         <!-- Sub-state B: no existing roast -->
         <div id="jd-no-roast" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;">
-          <div class="jd-action-lock">&#128196;</div>
+          <div class="jd-action-lock"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></div>
           <div class="jd-action-title">Upload your resume to apply</div>
           <p class="jd-action-desc">Get a free AI critique of your resume — then apply with one click.</p>
           <button class="jd-unlock-btn" onclick="goToRoasterOnboarding()">Analyze My Resume &#8594;</button>
@@ -2435,7 +2532,7 @@
     <!-- Check My Fit (JFA in modal — logged-in users only) -->
     <div id="jd-jfa-section" style="display:none;">
       <div class="jd-jfa-bar">
-        <div class="jd-jfa-bar-title">&#127919; Will I Get This Job?</div>
+        <div class="jd-jfa-bar-title"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> Will I Get This Job?</div>
         <button class="jd-jfa-run-btn" id="jd-jfa-run-btn" onclick="_jdRunJFA()">Check My Fit &#8594;</button>
       </div>
       <div id="jd-jfa-result"></div>
@@ -2455,7 +2552,7 @@
   <!-- Gated: show only when logged in -->
   <div id="clp-auth-gate" style="display:none">
     <div class="clp-gate-card">
-      <div class="clp-gate-icon">&#128274;</div>
+      <div class="clp-gate-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
       <div class="clp-gate-title">Sign In to Generate Your Roadmap</div>
       <p class="clp-gate-sub">Your AI-powered career roadmap is personal — sign in to generate and save it to your account.</p>
       <div class="clp-gate-btns">
@@ -2470,7 +2567,7 @@
 
     <!-- Section A: Starting Point -->
     <div class="crw-section a1">
-      <div class="crw-section-hd">&#128205; Where Are You Now?</div>
+      <div class="crw-section-hd"><svg class="ic ic-map-pin" aria-hidden="true"><use href="#i-map-pin"/></svg> Where Are You Now?</div>
       <div class="crw-start-row">
         <input type="text" id="crw-current-role" class="crw-input" placeholder="e.g. Help Desk Technician, SOC Analyst I, IT Administrator..." />
         <input type="number" id="crw-years-exp" class="crw-input crw-years-input" placeholder="Years of experience" min="0" max="40" oninput="_crwSaveGoals()" />
@@ -2482,7 +2579,7 @@
 
     <!-- Section B: Goals -->
     <div class="crw-section a2">
-      <div class="crw-section-hd">&#127919; Where Do You Want to Go?</div>
+      <div class="crw-section-hd"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg> Where Do You Want to Go?</div>
       <div class="crw-goal-row">
         <div class="crw-goal-item">
           <label class="crw-goal-label">Next Goal <span class="crw-goal-hint">near-term, 1–2 years</span></label>
@@ -2497,7 +2594,7 @@
 
     <!-- Generate -->
     <div class="crw-gen-wrap a3">
-      <button class="crw-gen-btn" id="crw-gen-btn" onclick="generateRoadmap()">&#10024; Generate My Roadmap</button>
+      <button class="crw-gen-btn" id="crw-gen-btn" onclick="generateRoadmap()"><svg class="ic ic-sparkles" aria-hidden="true"><use href="#i-sparkles"/></svg> Generate My Roadmap</button>
       <div id="crw-usage-meter" class="crw-usage-note" style="display:none"></div>
       <div id="crw-error" class="crw-error" style="display:none"></div>
     </div>
@@ -2515,7 +2612,7 @@
     <div class="crw-timeline" id="crw-timeline"></div>
     <div class="crw-regen-row">
       <button class="clp-btn-ghost" onclick="generateRoadmap()">&#8635; Regenerate</button>
-      <button class="clp-btn-primary" onclick="saveRoadmap()">&#x1F4BE; Save Roadmap</button>
+      <button class="clp-btn-primary" onclick="saveRoadmap()"><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"/></svg> Save Roadmap</button>
     </div>
   </div>
 
@@ -2597,7 +2694,7 @@
       <label class="pivot-label">4. Upload your resume for a personalized assessment <span style="color:var(--mt);font-weight:400;">(optional)</span></label>
       <div class="pivot-upload-zone" id="pivot-upload-zone" onclick="document.getElementById('pivot-resume').click()">
         <div id="pivot-upload-label">
-          <div style="font-size:1.5rem;margin-bottom:8px;">📄</div>
+          <div style="font-size:1.5rem;margin-bottom:8px;"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></div>
           <div style="font-size:.82rem;color:var(--mt);">Click to upload PDF or Word doc</div>
           <div style="font-size:.7rem;color:var(--dm);margin-top:4px;">Without a resume, you'll get general guidance. With one, Claude will personalize the advice.</div>
         </div>
@@ -2607,7 +2704,7 @@
 
     <!-- Career Pivot Pro upsell — hidden for Pro users -->
     <div class="ppu-card" id="pivot-pro-upsell">
-      <div class="ppu-icon">&#128274;</div>
+      <div class="ppu-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
       <div class="ppu-body">
         <div class="ppu-heading">Get a full AI-powered roadmap <span class="ppu-badge">Pro</span></div>
         <div class="ppu-desc">Upgrade to <strong>Career Pivot Advisor Pro</strong> — receive a complete, step-by-step AI roadmap from your current role to your target domain, personalized to your experience level and resume.</div>
@@ -2668,8 +2765,8 @@
     </div>
     <div class="r-retry-row">
       <button class="r-retry-btn primary" onclick="pivotReset()">↩ New Pivot Plan</button>
-      <button class="r-retry-btn" onclick="showPage('certs')">📜 View Cert Roadmap</button>
-      <button class="r-retry-btn" onclick="showPage('resume')">📄 Resume Templates</button>
+      <button class="r-retry-btn" onclick="showPage('certs')"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> View Cert Roadmap</button>
+      <button class="r-retry-btn" onclick="showPage('resume')"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg> Resume Templates</button>
     </div>
   </div>
 
@@ -2704,9 +2801,9 @@
   </div>
   <div class="tools-badge-filters" id="tools-badge-filters">
     <button class="tbf-chip active" onclick="setToolBadge('')">All Tools</button>
-    <button class="tbf-chip" onclick="setToolBadge('industry-standard')">🏆 Industry Standard</button>
-    <button class="tbf-chip" onclick="setToolBadge('top-pick')">⭐ Top Pick</button>
-    <button class="tbf-chip" onclick="setToolBadge('trending')">🔥 Trending</button>
+    <button class="tbf-chip" onclick="setToolBadge('industry-standard')"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg> Industry Standard</button>
+    <button class="tbf-chip" onclick="setToolBadge('top-pick')"><svg class="ic ic-star ic-yellow" aria-hidden="true"><use href="#i-star"/></svg> Top Pick</button>
+    <button class="tbf-chip" onclick="setToolBadge('trending')"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> Trending</button>
   </div>
   <div class="tools-grid" id="tools-grid"></div>
 </div>
@@ -2717,11 +2814,11 @@
 <div style="padding:52px 28px 100px;max-width:900px;margin:0 auto;">
   <div class="ey a1">Events</div>
   <div class="st a2">CTF &amp; Conference Calendar</div>
-  <p class="ss a3">Upcoming cybersecurity events, CTF competitions, conferences, and free webinars. Updated annually.</p>
+  <p class="ss a3">Upcoming cybersecurity events, CTF competitions, conferences, and free webinars. Dates are confirmed against each organizer&rsquo;s own site.</p>
   <div class="cal-filters" id="cal-filters"></div>
   <div class="cal-list" id="cal-list"></div>
   <div style="margin-top:32px;padding:16px 20px;background:var(--sf);border:1px solid var(--bd2);border-radius:12px;font-size:.76rem;color:var(--mt);">
-    💡 <strong style="color:var(--tx);">Tip:</strong> Check <a href="https://ctftime.org" target="_blank" style="color:var(--bl);">CTFtime.org</a> for a continuously updated list of all active CTF competitions. Past events are automatically hidden. Events shown are within the next 12 months.
+    <svg class="ic ic-lightbulb ic-yellow" aria-hidden="true"><use href="#i-lightbulb"/></svg> <strong style="color:var(--tx);">Tip:</strong> Check <a href="https://ctftime.org" target="_blank" style="color:var(--bl);">CTFtime.org</a> for a continuously updated list of all active CTF competitions. Past events are automatically hidden. Events shown are within the next 12 months.
   </div>
 </div>
 </div>
@@ -2747,7 +2844,7 @@
 
   <!-- Submit Form -->
   <div class="story-submit-section">
-    <div class="ssf-header">🏆 Share Your Win</div>
+    <div class="ssf-header"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg> Share Your Win</div>
     <p class="ssf-sub">Made a career transition? Passed a hard cert? Got your first security role? Inspire the next person.</p>
     <div class="ssf-form">
       <div class="ssf-row">
@@ -2778,7 +2875,7 @@
         <label class="ssf-label">One Piece of Advice <span class="ssf-optional">(optional)</span></label>
         <input type="text" id="ssf-tip" class="ssf-input" placeholder="e.g. Get the OSCP before anything else." maxlength="200">
       </div>
-      <button class="ssf-submit" onclick="submitStory()">Share My Win 🏆</button>
+      <button class="ssf-submit" onclick="submitStory()">Share My Win <svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></button>
     </div>
   </div>
 </div>
@@ -2795,8 +2892,8 @@
   <!-- Top bar: type tabs + submit button -->
   <div class="fb-topbar a3">
     <div class="fb-tabs" id="fb-tabs">
-      <button class="fb-tab active" id="fb-tab-feature" onclick="fbSetType('feature')">✨ Feature Requests</button>
-      <button class="fb-tab" id="fb-tab-issue" onclick="fbSetType('issue')">🐛 Issues &amp; Bugs</button>
+      <button class="fb-tab active" id="fb-tab-feature" onclick="fbSetType('feature')"><svg class="ic ic-sparkles" aria-hidden="true"><use href="#i-sparkles"/></svg> Feature Requests</button>
+      <button class="fb-tab" id="fb-tab-issue" onclick="fbSetType('issue')"><svg class="ic ic-bug" aria-hidden="true"><use href="#i-bug"/></svg> Issues &amp; Bugs</button>
     </div>
     <button class="fb-submit-btn" onclick="fbOpenForm()">+ Submit</button>
   </div>
@@ -2849,7 +2946,7 @@
 
   <!-- Login gate (shown when guest tries to vote/comment/submit) -->
   <div class="fb-login-gate" id="fb-login-gate" style="display:none;">
-    <div class="fb-gate-icon">🔒</div>
+    <div class="fb-gate-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
     <div class="fb-gate-title">Sign in to vote and comment</div>
     <p class="fb-gate-sub">Free account — no credit card required.</p>
     <div class="fb-gate-btns">
@@ -2867,7 +2964,7 @@
 <div id="search-overlay" class="search-overlay" onclick="if(event.target===this)closeSearchDirect()">
   <div class="search-box">
     <div class="search-input-wrap">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg></span>
       <input id="search-input" class="search-input" placeholder="Search roles, certs, tools, topics..." oninput="runSearch(this.value)" autocomplete="off" spellcheck="false">
       <button class="search-close-btn" onclick="closeSearchDirect()">Esc</button>
     </div>
@@ -2879,7 +2976,7 @@
 <div id="cert-compare-modal" class="cert-compare-modal" onclick="if(event.target===this)closeCertCompare()">
   <div class="ccm-inner">
     <div class="ccm-header">
-      <h2 class="ccm-title">⚖️ Compare Certifications</h2>
+      <h2 class="ccm-title"><svg class="ic ic-scale" aria-hidden="true"><use href="#i-scale"/></svg> Compare Certifications</h2>
       <button class="ccm-close" onclick="closeCertCompare()">✕</button>
     </div>
     <div class="ccm-selectors" id="ccm-selectors"></div>
@@ -2892,7 +2989,7 @@
 
 <!-- ═══════════════════════════════ QUIZ FLOATING BUTTON ═══════════════════════════════ -->
 <button class="quiz-float-btn" id="quiz-float-btn" onclick="openQuizFloat()" title="Find Your Cyber Career Path" style="display:none">
-  <span class="qfb-icon">🧭</span>
+  <span class="qfb-icon"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg></span>
   <span class="qfb-label">What's my Cyber Career?</span>
 </button>
 
@@ -2901,7 +2998,7 @@
   <div class="dc-modal-inner">
     <div class="dc-modal-header">
       <div class="dc-modal-title-wrap">
-        <span class="dc-modal-icon">⚡</span>
+        <span class="dc-modal-icon"><svg class="ic ic-zap ic-yellow" aria-hidden="true"><use href="#i-zap"/></svg></span>
         <div>
           <div class="dc-modal-title">Daily Security Challenge</div>
           <div class="dc-modal-streak-display" id="dc-modal-streak">Start your streak today!</div>
@@ -2911,7 +3008,7 @@
     </div>
     <div id="dc-modal-body"><!-- rendered by JS --></div>
     <div id="dc-modal-signup" class="dc-signup-prompt" style="display:none;">
-      <div class="dc-signup-icon">🔥</div>
+      <div class="dc-signup-icon"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg></div>
       <div class="dc-signup-text">
         <strong>Track your streak &amp; score history</strong>
         <p>Create a free account to save your progress, compete with the community, and unlock advanced challenges.</p>
@@ -2939,7 +3036,7 @@
     </div>
     <div class="ph-auth-area" id="ph-auth-area">
       <div class="ph-supabase-note">
-        <div class="ph-note-icon">&#128274;</div>
+        <div class="ph-note-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></div>
         <div>
           <strong>Sign in to sync your data</strong>
           <p>Your progress saves locally. Sign in to access it across all devices.</p>
@@ -3063,7 +3160,7 @@
   <!-- Admin Usage Panel (admin-only, hidden for regular users) -->
   <div class="profile-section admin-only" id="admin-usage-section" style="display:none;">
     <div class="profile-section-hd" style="display:flex;align-items:center;gap:10px;">
-      <span>🛡️ Admin — AI Feature Usage</span>
+      <span><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg> Admin — AI Feature Usage</span>
       <button onclick="_renderAdminUsage()" style="margin-left:auto;font-size:.72rem;padding:3px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--c2);color:var(--ft);cursor:pointer;">↻ Refresh</button>
     </div>
     <div id="admin-usage-panel">
@@ -3074,7 +3171,7 @@
   <!-- Admin Blog Panel (admin-only, hidden for regular users) -->
   <div class="profile-section admin-only" id="admin-blog-section" style="display:none;">
     <div class="profile-section-hd" style="display:flex;align-items:center;gap:10px;">
-      <span>✍️ Admin — Blog Posts</span>
+      <span><svg class="ic ic-pen-line" aria-hidden="true"><use href="#i-pen-line"/></svg> Admin — Blog Posts</span>
       <button onclick="openBlogEditor(null)" style="margin-left:auto;font-size:.72rem;padding:3px 10px;border-radius:6px;border:1px solid var(--bl);background:rgba(77,158,255,.08);color:var(--bl);cursor:pointer;font-weight:700;">+ New Post</button>
       <button onclick="_renderBlogAdminPanel()" style="font-size:.72rem;padding:3px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--c2);color:var(--ft);cursor:pointer;">↻ Refresh</button>
     </div>
@@ -3086,7 +3183,7 @@
   <!-- Admin Feedback Panel (admin-only) -->
   <div class="profile-section admin-only" id="admin-feedback-section" style="display:none;">
     <div class="profile-section-hd" style="display:flex;align-items:center;gap:10px;">
-      <span>💡 Admin — Feature Requests &amp; Issues</span>
+      <span><svg class="ic ic-lightbulb ic-yellow" aria-hidden="true"><use href="#i-lightbulb"/></svg> Admin — Feature Requests &amp; Issues</span>
       <button onclick="_renderAdminFeedback()" style="margin-left:auto;font-size:.72rem;padding:3px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--c2);color:var(--ft);cursor:pointer;">↻ Refresh</button>
     </div>
     <div id="admin-feedback-panel">
@@ -3116,7 +3213,7 @@
       <!-- Left: Job Description -->
       <div class="ats-panel">
         <div class="ats-panel-hd">
-          <span class="ats-panel-icon">📋</span>
+          <span class="ats-panel-icon"><svg class="ic ic-clipboard-list" aria-hidden="true"><use href="#i-clipboard-list"/></svg></span>
           <div>
             <div class="ats-panel-title">Job Description</div>
             <div class="ats-panel-sub">Paste the full job posting</div>
@@ -3132,7 +3229,7 @@
       <!-- Right: Resume -->
       <div class="ats-panel">
         <div class="ats-panel-hd">
-          <span class="ats-panel-icon">📄</span>
+          <span class="ats-panel-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></span>
           <div>
             <div class="ats-panel-title">Your Resume <span class="ats-optional">optional</span></div>
             <div class="ats-panel-sub">Upload for personalized match scoring</div>
@@ -3149,7 +3246,7 @@
           </div>
         </div>
         <div id="ats-file-info" style="display:none" class="ats-file-info">
-          <span class="ats-file-icon">📎</span>
+          <span class="ats-file-icon"><svg class="ic ic-paperclip" aria-hidden="true"><use href="#i-paperclip"/></svg></span>
           <span id="ats-file-name">resume.pdf</span>
           <button class="ats-file-remove" onclick="atsRemoveFile()">✕</button>
         </div>
@@ -3310,7 +3407,7 @@
       <div class="radar-sliders" id="radar-sliders">
         <div class="rsl-item">
           <div class="rsl-header">
-            <span class="rsl-label">🖥️ Technical Skills</span>
+            <span class="rsl-label"><svg class="ic ic-monitor" aria-hidden="true"><use href="#i-monitor"/></svg> Technical Skills</span>
             <span class="rsl-vals"><span class="rsl-cur" id="rv-tech">5</span><span class="rsl-sep">/</span><span class="rsl-tgt" id="rt-tech">8</span></span>
           </div>
           <input class="rsl-range" type="range" min="1" max="10" value="5" id="rs-tech" data-dim="tech" oninput="updateRadar()">
@@ -3324,7 +3421,7 @@
         </div>
         <div class="rsl-item">
           <div class="rsl-header">
-            <span class="rsl-label">📜 Certifications</span>
+            <span class="rsl-label"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg> Certifications</span>
             <span class="rsl-vals"><span class="rsl-cur" id="rv-certs">5</span><span class="rsl-sep">/</span><span class="rsl-tgt" id="rt-certs">5</span></span>
           </div>
           <input class="rsl-range" type="range" min="1" max="10" value="5" id="rs-certs" data-dim="certs" oninput="updateRadar()">
@@ -3338,7 +3435,7 @@
         </div>
         <div class="rsl-item">
           <div class="rsl-header">
-            <span class="rsl-label">🗂️ Domain Knowledge</span>
+            <span class="rsl-label"><svg class="ic ic-folders" aria-hidden="true"><use href="#i-folders"/></svg> Domain Knowledge</span>
             <span class="rsl-vals"><span class="rsl-cur" id="rv-domain">5</span><span class="rsl-sep">/</span><span class="rsl-tgt" id="rt-domain">5</span></span>
           </div>
           <input class="rsl-range" type="range" min="1" max="10" value="5" id="rs-domain" data-dim="domain" oninput="updateRadar()">
@@ -3352,7 +3449,7 @@
         </div>
         <div class="rsl-item">
           <div class="rsl-header">
-            <span class="rsl-label">🔬 Hands-on Practice</span>
+            <span class="rsl-label"><svg class="ic ic-microscope" aria-hidden="true"><use href="#i-microscope"/></svg> Hands-on Practice</span>
             <span class="rsl-vals"><span class="rsl-cur" id="rv-handson">5</span><span class="rsl-sep">/</span><span class="rsl-tgt" id="rt-handson">5</span></span>
           </div>
           <input class="rsl-range" type="range" min="1" max="10" value="5" id="rs-handson" data-dim="handson" oninput="updateRadar()">
@@ -3367,7 +3464,7 @@
         </div>
         <div class="rsl-item">
           <div class="rsl-header">
-            <span class="rsl-label">🗣️ Communication</span>
+            <span class="rsl-label"><svg class="ic ic-megaphone" aria-hidden="true"><use href="#i-megaphone"/></svg> Communication</span>
             <span class="rsl-vals"><span class="rsl-cur" id="rv-comms">5</span><span class="rsl-sep">/</span><span class="rsl-tgt" id="rt-comms">6</span></span>
           </div>
           <input class="rsl-range" type="range" min="1" max="10" value="5" id="rs-comms" data-dim="comms" oninput="updateRadar()">
@@ -3381,7 +3478,7 @@
         </div>
         <div class="rsl-item">
           <div class="rsl-header">
-            <span class="rsl-label">⏱️ Experience</span>
+            <span class="rsl-label"><svg class="ic ic-timer" aria-hidden="true"><use href="#i-timer"/></svg> Experience</span>
             <span class="rsl-vals"><span class="rsl-cur" id="rv-exp">5</span><span class="rsl-sep">/</span><span class="rsl-tgt" id="rt-exp">3</span></span>
           </div>
           <input class="rsl-range" type="range" min="1" max="10" value="5" id="rs-exp" data-dim="exp" style="display:none" oninput="updateRadar()">
@@ -3403,7 +3500,7 @@
       </div>
 
       <div class="radar-actions">
-        <button class="radar-save-btn" onclick="saveRadar()">💾 Save Progress</button>
+        <button class="radar-save-btn" onclick="saveRadar()"><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"/></svg> Save Progress</button>
         <span class="radar-saved-msg" id="radar-saved-msg"></span>
       </div>
     </div>
@@ -3435,8 +3532,8 @@
         </ul>
       </div>
       <div class="mock-mode-card mock-mode-rec" id="mmc-voice" onclick="selectMockMode('voice')">
-        <div class="mmc-badge mmc-badge-rec">⭐ Recommended</div>
-        <div class="mmc-icon">🎤</div>
+        <div class="mmc-badge mmc-badge-rec"><svg class="ic ic-star ic-yellow" aria-hidden="true"><use href="#i-star"/></svg> Recommended</div>
+        <div class="mmc-icon"><svg class="ic ic-mic" aria-hidden="true"><use href="#i-mic"/></svg></div>
         <div class="mmc-name">Voice Mode</div>
         <div class="mmc-desc">Speak your answers like a real interview</div>
         <ul class="mmc-features">
@@ -3457,9 +3554,9 @@
         <div class="mock-config-field">
           <label class="mcf-label">Interviewer Persona</label>
           <select id="mock-persona">
-            <option value="technical">⚙️ Technical Lead</option>
-            <option value="ciso">🛡️ CISO</option>
-            <option value="hr">👤 HR Screener</option>
+            <option value="technical">Technical Lead</option>
+            <option value="ciso">CISO</option>
+            <option value="hr">HR Screener</option>
           </select>
         </div>
         <div class="mock-config-field">
@@ -3482,7 +3579,7 @@
     <!-- Header bar -->
     <div class="mock-int-header">
       <div class="mih-left">
-        <div class="mih-persona" id="mih-persona"><span class="mih-persona-icon">⚙️</span><span class="mih-persona-name">Technical Lead</span></div>
+        <div class="mih-persona" id="mih-persona"><span class="mih-persona-icon"><svg class="ic ic-settings" aria-hidden="true"><use href="#i-settings"/></svg></span><span class="mih-persona-name">Technical Lead</span></div>
         <div class="mih-progress">Question <span id="mih-q-num">1</span> of 5</div>
       </div>
       <div class="mih-right">
@@ -3505,7 +3602,7 @@
     <div id="mock-text-area" class="mock-answer-area">
       <textarea id="mock-answer-text" class="mat-textarea" placeholder="Type your answer here..." onpaste="return false" onkeyup="mockTextKeyup()"></textarea>
       <div class="mat-meta">
-        <span class="mat-hint">⚠ Paste disabled — type to practice recall</span>
+        <span class="mat-hint"><svg class="ic ic-triangle-alert ic-yellow" aria-hidden="true"><use href="#i-triangle-alert"/></svg> Paste disabled — type to practice recall</span>
         <span class="mat-char-count"><span id="mat-char-count">0</span> words</span>
       </div>
     </div>
@@ -3515,7 +3612,7 @@
       <div class="mva-transcript" id="mva-transcript">Tap the mic to start speaking...</div>
       <div class="mva-controls">
         <button class="mva-mic-btn" id="mva-mic-btn" onclick="toggleMockMic()">
-          <span class="mva-mic-icon">🎤</span>
+          <span class="mva-mic-icon"><svg class="ic ic-mic" aria-hidden="true"><use href="#i-mic"/></svg></span>
           <span id="mva-mic-label">Start Speaking</span>
         </button>
         <div class="mva-filler-count" id="mva-filler-count" style="display:none">
@@ -3770,7 +3867,7 @@
 
   <!-- Guarantee strip -->
   <div class="pricing-guarantee a5">
-    <span class="pg-icon">&#128274;</span>
+    <span class="pg-icon"><svg class="ic ic-lock" aria-hidden="true"><use href="#i-lock"/></svg></span>
     <span>Cancel anytime &mdash; no questions asked. Grandfathered pricing: your rate never increases once you subscribe.</span>
   </div>
 
@@ -3797,21 +3894,21 @@
     <p class="pricing-otp-sub">Don't need a full subscription? Buy individual Pro features once — no recurring charge.</p>
     <div class="otp-grid">
       <div class="otp-card">
-        <div class="otp-icon">&#128293;</div>
+        <div class="otp-icon"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg></div>
         <div class="otp-name">Resume Roaster Pro</div>
         <div class="otp-desc">One deep AI analysis of your resume. Includes ATS score, tone feedback, and rewrite suggestions.</div>
         <div class="otp-price">$7.99</div>
         <button class="otp-btn" id="otp-btn-roaster" onclick="startOtpCheckout('roaster')">Buy Now</button>
       </div>
       <div class="otp-card">
-        <div class="otp-icon">&#128260;</div>
+        <div class="otp-icon"><svg class="ic ic-refresh-cw" aria-hidden="true"><use href="#i-refresh-cw"/></svg></div>
         <div class="otp-name">Career Pivot Advisor Pro</div>
         <div class="otp-desc">Full AI-generated pivot roadmap from your current role to your target. Step-by-step with cert recommendations.</div>
         <div class="otp-price">$9.99</div>
         <button class="otp-btn" id="otp-btn-pivot" onclick="startOtpCheckout('pivot')">Buy Now</button>
       </div>
       <div class="otp-card">
-        <div class="otp-icon">&#128196;</div>
+        <div class="otp-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></div>
         <div class="otp-name">Resume Template Pack</div>
         <div class="otp-desc">8 ATS-optimized, role-specific templates: SOC Analyst, Pen Tester, Cloud Security, GRC, IAM, and more.</div>
         <div class="otp-price">$14.99</div>
@@ -3857,37 +3954,37 @@
   <div class="pw-section-label a3">Start here</div>
   <div class="pw-cards a3">
     <div class="pw-card" onclick="showPage('roaster')">
-      <div class="pw-card-icon">&#128293;</div>
+      <div class="pw-card-icon"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg></div>
       <div class="pw-card-name">Resume Roaster Pro</div>
       <div class="pw-card-desc">Get an AI deep-dive on your resume — ATS score, tone, and rewrite suggestions.</div>
       <div class="pw-card-cta">Open &rarr;</div>
     </div>
     <div class="pw-card" onclick="showPage('pivot')">
-      <div class="pw-card-icon">&#128260;</div>
+      <div class="pw-card-icon"><svg class="ic ic-refresh-cw" aria-hidden="true"><use href="#i-refresh-cw"/></svg></div>
       <div class="pw-card-name">Career Pivot Advisor Pro</div>
       <div class="pw-card-desc">Generate a full AI roadmap from your current role to your target domain.</div>
       <div class="pw-card-cta">Open &rarr;</div>
     </div>
     <div class="pw-card" onclick="showPage('interview')">
-      <div class="pw-card-icon">&#127942;</div>
+      <div class="pw-card-icon"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></div>
       <div class="pw-card-name">Interview Prep Pro</div>
       <div class="pw-card-desc">Full Q&amp;A bank and AI follow-up questions for your target role.</div>
       <div class="pw-card-cta">Open &rarr;</div>
     </div>
     <div class="pw-card" onclick="showPage('resume')">
-      <div class="pw-card-icon">&#128196;</div>
+      <div class="pw-card-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></div>
       <div class="pw-card-name">8 ATS-Optimized Templates</div>
       <div class="pw-card-desc">Role-specific resume templates — SOC Analyst, Pen Tester, Cloud Security, GRC, and more.</div>
       <div class="pw-card-cta">Open &rarr;</div>
     </div>
     <div class="pw-card" onclick="showPage('salary')">
-      <div class="pw-card-icon">&#128178;</div>
+      <div class="pw-card-icon"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg></div>
       <div class="pw-card-name">Salary Calculator</div>
       <div class="pw-card-desc">See what your role is worth by experience, location, and certifications.</div>
       <div class="pw-card-cta">Open &rarr;</div>
     </div>
     <div class="pw-card" onclick="showPage('profile')">
-      <div class="pw-card-icon">&#128100;</div>
+      <div class="pw-card-icon"><svg class="ic ic-user" aria-hidden="true"><use href="#i-user"/></svg></div>
       <div class="pw-card-name">Your Profile</div>
       <div class="pw-card-desc">Update your role, certs, and experience so Pro tools are tailored to you.</div>
       <div class="pw-card-cta">Open &rarr;</div>
@@ -4130,8 +4227,9 @@
 <script src="data/events.js"></script>
 <script src="data/training.js"></script>
 <script src="data/ladder.js"></script>
+<script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=106"></script>
+<script src="js/app.js?v=108"></script>
 <script src="js/auth.js?v=24"></script>
 
 <!-- AUTH MODAL -->
@@ -4315,7 +4413,7 @@
 <!-- New User Onboarding Modal (first Google OAuth login) -->
 <div id="new-user-modal" class="new-user-modal">
   <div class="num-inner">
-    <div class="num-icon">&#127881;</div>
+    <div class="num-icon"><svg class="ic ic-party-popper" aria-hidden="true"><use href="#i-party-popper"/></svg></div>
     <h2 class="num-title">Welcome to InfoSecDeck!</h2>
     <p class="num-sub">Your account is ready. Tell us a bit about yourself so we can personalize your experience.</p>
     <div class="num-field">
@@ -4411,7 +4509,7 @@
 <div id="cookie-banner" class="cookie-banner" style="display:none">
   <div class="cookie-banner-inner">
     <div class="cookie-banner-text">
-      <span class="cookie-banner-icon">&#127850;</span>
+      <span class="cookie-banner-icon"><svg class="ic ic-cookie" aria-hidden="true"><use href="#i-cookie"/></svg></span>
       <span>We use cookies for authentication and analytics (Google Analytics 4). See our <span class="cookie-link" onclick="showPage('privacy')">Privacy Policy</span> for details.</span>
     </div>
     <div class="cookie-banner-actions">

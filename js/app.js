@@ -4864,7 +4864,7 @@ function generateRoadmap() {
       _nrmReset();
       if (!res.ok || (res.data && res.data.error)) {
         var msg = (res.data && res.data.error) ? res.data.error : ('Server error ' + res.status);
-        if (res.status === 429) msg = 'Monthly limit reached (' + (res.data.used||'?') + '/' + (res.data.limit||'?') + ' uses). Upgrade to Pro for unlimited roadmaps.';
+        if (res.status === 429) msg = 'Monthly limit reached (' + (res.data.used||'?') + '/' + (res.data.limit||'?') + ' uses). Upgrade to Pro for more roadmaps.';
         if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
         return;
       }
@@ -9172,7 +9172,7 @@ function renderHomeFresh() {
   if (when) {
     var ok = document.createElement('div'); ok.className = 'hp3-fs hp3-fs--ok'; ok.style.gridColumn = '1 / -1';
     var n2 = document.createElement('div'); n2.className = 'hp3-fs-n'; n2.textContent = 'Last checked ' + when;
-    var l2 = document.createElement('div'); l2.className = 'hp3-fs-l'; l2.textContent = 'Reviewed against issuer pages and rechecked monthly';
+    var l2 = document.createElement('div'); l2.className = 'hp3-fs-l'; l2.textContent = 'Every record shows when it was last checked';
     ok.appendChild(n2); ok.appendChild(l2); host.appendChild(ok);
   }
 }
@@ -9212,3 +9212,68 @@ function initHomeReveal() {
   function go() { renderHomePaths(); renderHomeFresh(); renderHeroQuickStart(); initHomeReveal(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+// ─── ICONS: swap emoji for the SVG icons in the sprite (data/icons.js has the map) ───────────────────────
+// Static markup was converted at build time; this handles everything that arrives later (data files, JS templates,
+// toasts, AI output). Emoji in attributes, <option> text and <title> are removed because those can't hold an icon.
+var ISD_ICONS = (function () {
+  var MAP = (window.ISD_DATA && ISD_DATA.icons && ISD_DATA.icons.map) || {};
+  var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
+  if (!keys.length) return { scan: function () {} };
+  var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  var RE = new RegExp('(' + keys.map(esc).join('|') + ')\\uFE0F?', 'g');
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1, SVG: 1, svg: 1 };
+  var NS = 'http://www.w3.org/2000/svg';
+  function make(e) {
+    var m = MAP[e], svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ic ic-' + m.i + (m.c ? ' ic-' + m.c : ''));
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(NS, 'use'); use.setAttribute('href', '#i-' + m.i); svg.appendChild(use);
+    return svg;
+  }
+  function swapText(node) {
+    var t = node.nodeValue; RE.lastIndex = 0;
+    if (!RE.test(t)) return;
+    RE.lastIndex = 0;
+    var frag = document.createDocumentFragment(), last = 0, mt;
+    while ((mt = RE.exec(t))) {
+      if (mt.index > last) frag.appendChild(document.createTextNode(t.slice(last, mt.index)));
+      frag.appendChild(make(mt[1])); last = mt.index + mt[0].length;
+    }
+    if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  }
+  function stripAttrs(el) {
+    ['title', 'placeholder', 'aria-label', 'alt', 'data-full', 'data-desc'].forEach(function (a) {
+      var v = el.getAttribute && el.getAttribute(a);
+      if (v) { RE.lastIndex = 0; if (RE.test(v)) { RE.lastIndex = 0; el.setAttribute(a, v.replace(RE, '').replace(/^\s+/, '')); } }
+    });
+  }
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (root.parentNode && !SKIP[root.parentNode.nodeName]) swapText(root); return; }
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    stripAttrs(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { return (n.parentNode && !SKIP[n.parentNode.nodeName]) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+    }), nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(swapText);
+    root.querySelectorAll('[title],[placeholder],[aria-label],[data-full],[data-desc]').forEach(stripAttrs);
+  }
+  var queue = [], pending = false;
+  function flush() { pending = false; var q = queue; queue = []; q.forEach(scan); }
+  function start() {
+    scan(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === 'characterData') queue.push(m.target);
+        else m.addedNodes.forEach(function (n) { queue.push(n); });
+      });
+      if (!pending && queue.length) { pending = true; requestAnimationFrame(flush); }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  return { scan: scan };
+})();
+if (document.title) document.title = document.title.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]\s*/gu, '');

@@ -148,10 +148,10 @@ Deno.serve(async (req) => {
             <p style="margin:0 0 14px;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#0dd4c8;">Your Pro Features</p>
             <table cellpadding="0" cellspacing="0" style="width:100%;">
               ${[
-                ['🔥', 'Resume Roaster Pro', 'More AI resume analyses every month'],
-                ['🔀', 'Career Pivot Advisor', 'Full AI roadmap to your target role'],
-                ['🎯', 'Interview Prep AI', 'Follow-up questions from a hiring manager'],
-                ['📊', 'ATS Job Match Scanner', 'Match any job description to your resume'],
+                ['•', 'Resume Roaster Pro', 'More AI resume analyses every month'],
+                ['•', 'Career Pivot Advisor', 'Full AI roadmap to your target role'],
+                ['•', 'Interview Prep AI', 'Follow-up questions from a hiring manager'],
+                ['•', 'ATS Job Match Scanner', 'Match any job description to your resume'],
               ].map(([icon, name, desc]) => `
               <tr><td style="padding:6px 0;vertical-align:top;">
                 <span style="font-size:1rem;margin-right:10px;">${icon}</span>

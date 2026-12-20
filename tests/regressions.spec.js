@@ -293,3 +293,25 @@ test('home: a returning guest with quiz results sees their top match', async ({ 
   await expect(page.locator('#hp3-welcome-t')).toContainText('SOC Analyst');
   await expect(page.locator('#hp3-doors')).toBeHidden();
 });
+
+test('icons: no mapped emoji reach the page, icons render from the sprite', async ({ page }) => {
+  const fatals = await load(page);
+  const leftovers = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const emojis = Object.keys(ISD_DATA.icons.map);
+    const bad = new Set();
+    const views = [() => showPage('home'), () => showPage('certs'), () => showPage('training'), () => showPage('tools'), () => showPage('glossary'), () => showDomain('soc'), () => showDomain('aisec'), () => showPage('pricing')];
+    for (const v of views) {
+      v(); await wait(450);
+      document.body.querySelectorAll('*').forEach((el) => {
+        if (el.closest('script,style,svg')) return;
+        el.childNodes.forEach((n) => { if (n.nodeType === 3) emojis.forEach((e) => { if (n.nodeValue.includes(e)) bad.add(e); }); });
+      });
+    }
+    return { bad: [...bad], icons: document.querySelectorAll('svg.ic use').length, unresolved: [...document.querySelectorAll('svg.ic use')].filter((u) => !document.querySelector(u.getAttribute('href'))).length };
+  });
+  expect(leftovers.bad).toEqual([]);
+  expect(leftovers.icons).toBeGreaterThan(50);
+  expect(leftovers.unresolved).toBe(0);
+  expect(fatals).toEqual([]);
+});

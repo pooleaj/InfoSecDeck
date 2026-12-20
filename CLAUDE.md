@@ -39,6 +39,14 @@ the sibling projects (PathfinderEDU, LEAP Solutions).
    pricing/marketing copy are still hand-written HTML in `index.html`.
 5. **Secrets only in `.env`** (gitignored). Document every var in `.env.example`.
 
+## Icons (no emoji in the UI)
+
+Icons are Lucide SVGs in the sprite at the top of `index.html` (`<svg class="ic"><use href="#i-NAME"/></svg>`).
+`data/icons.js` maps emoji to sprite icons, and `ISD_ICONS` in `js/app.js` swaps any emoji that reaches the page
+(data files, JS templates, toasts, AI output) for its icon, so content may still contain emoji. To add an icon, add a
+`<symbol id="i-NAME">` to the sprite and a map entry; `node tools/validate-data.js` checks every mapped icon exists.
+Don't introduce emoji that aren't in the map (they'd render as text emoji). Typographic glyphs (★ ✓ ✕ arrows) are fine.
+
 ## Page architecture
 
 - `showPage(p)` hides all `.page` divs, shows `#page-{p}` (sets inline `display:block`),

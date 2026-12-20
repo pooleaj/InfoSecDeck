@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const DIR = path.join(__dirname, '..', 'data');
-const FILES = ['certs', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'salaries', 'ladder'];
+const FILES = ['certs', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'salaries', 'ladder', 'icons'];
 const problems = [];
 const bad = (where, msg) => problems.push(`${where}: ${msg}`);
 
@@ -146,6 +146,13 @@ if (data.ladder && Array.isArray(data.ladder.rows)) {
   const unplaced = Object.keys(data.certs).filter((k) => !placed.has(k));
   if (process.argv.includes('--ladder')) console.log(`certs without a ladder badge (${unplaced.length}): ` + unplaced.join(', '));
 } else bad('ISD_DATA', '"ladder" is not defined');
+
+// icons: every mapped emoji must point at a symbol that exists in the sprite in index.html
+if (data.icons && data.icons.map) {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const have = new Set([...html.matchAll(/<symbol id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
+  Object.entries(data.icons.map).forEach(([emoji, v]) => { if (!have.has(v.i)) bad(`icons.${emoji}`, `no sprite symbol "i-${v.i}" in index.html`); });
+} else bad('ISD_DATA', '"icons" is not defined');
 
 // every data set must be present
 ['certs', 'certAliases', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'calcBaseSal', 'certBonuses', 'salData']

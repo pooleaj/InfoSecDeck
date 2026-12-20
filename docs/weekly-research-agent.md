@@ -44,6 +44,7 @@ Never hand-edit `js/app.js` for content.
 4. Don't copy vendor marketing numbers (detection rates, "reduces MTTR by X%", "industry-leading") into the site.
 5. Never invent a URL. Every link you write must have loaded (HTTP 200) when you checked it.
 6. Keep the site's existing style: short, plain descriptions; same field shapes as neighbouring records.
+7. No emoji in new text. The site shows icons instead; if a record needs one, use only emoji listed in `data/icons.js`.
 
 ## Coming soon (announced, not yet available)
 
