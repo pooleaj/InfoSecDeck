@@ -1,0 +1,55 @@
+# The Best Broad-Based Cybersecurity Certifications for Beginners (0–2 Years Experience)
+
+ISC2 CC is no longer free; GSEC price/format corrected from GIAC; Security+ price and DoD wording updated; unsourced ranking claims softened.
+
+- **DoD 8570 is superseded; CompTIA lists 8140.03M approval**
+  - was: `General / GRC · DoD 8570 Approved`
+  - now: `General / GRC · DoD 8140 Approved`
+- **Unsourced "more than any other" claim; 8570 outdated**
+  - was: `Security+ is the cert that appears in more entry-level job postings than any other in cybersecurity. It's DoD 8570 / DoD 8140 approved,`
+  - now: `Security+ is one of the certs entry-level job postings ask for most often. It's approved under DoD Directive 8140.03M,`
+- **Unsourced ROI claim**
+  - was: `The ROI is unmatched at this price point — Security+ turns "looking for work" into "getting interviews."`
+  - now: `For many career changers it is the most common first step toward interviews.`
+- **Unsourced chart labelled as data**
+  - was: `Entry-Level Job Posting Demand (relative)`
+  - now: `How often each appears in entry-level postings (our rough estimate, not survey data)`
+- **Price changed with SY0-801; could not confirm a single figure**
+  - was: `>~$404</span>`
+  - now: `>See CompTIA for current price</span>`
+- **Google cert is priced as a Coursera subscription (~$49/mo in the US per Coursera), not ~$200**
+  - was: `>~$200</span>`
+  - now: `>Coursera subscription</span>`
+- **ISC2 One Million Certified closed; standard CC exam fee is $199**
+  - was: `>Free*</span>`
+  - now: `>$199 exam</span>`
+- **No longer zero cost**
+  - was: `Foundation · Zero Cost`
+  - now: `Foundation`
+- **Free-exam program ended**
+  - was: `The study materials are free through ISC2's self-paced course, and the exam fee has been waived through their One Million Certified initiative — verify current availability at isc2.org.`
+  - now: `ISC2's One Million Certified in Cybersecurity program, which offered a free course and exam, has closed to new enrollments. The standard exam fee is now $199; check isc2.org for current training optio`
+- **No longer free**
+  - was: `Best for:</strong> Anyone who wants a credentialed foundation cert without spending money. Fast, free, and legitimate.`
+  - now: `Best for:</strong> Anyone who wants a credentialed foundation cert from the organization behind CISSP. Quick to prepare for and legitimate.`
+- **GIAC lists $999 for the GSEC exam; SANS training is extra**
+  - was: `>~$2,499</span>`
+  - now: `>$999 exam</span>`
+- **GSEC format per GIAC page**
+  - was: `Open-book · Time-pressured · 180 questions · 5 hours`
+  - now: `Open-book · Hands-on CyberLive labs · 4 hours · 72% to pass`
+- **"Network forensics" is not listed on the GIAC exam page**
+  - was: `Cryptography · Incident Handling · Linux Security · Windows Security · Network Forensics`
+  - now: `Defense in Depth · Cloud Security · Incident Handling · Cryptography · Linux · Windows`
+- **Same**
+  - was: `and covers cryptography, incident handling, Linux security, Windows security, and network forensics in real depth.`
+  - now: `and covers defense in depth, cloud security, incident handling, cryptography, Linux, and Windows.`
+- **Footnote about waived fee**
+  - was: `* Exam fee currently waived — verify availability at isc2.org before planning your study schedule`
+  - now: `The free-exam program has ended; the standard exam fee is $199 (verify at isc2.org)`
+- **No longer free**
+  - was: `Want free + fast`
+  - now: `Want fast`
+- **No longer free**
+  - was: `. Free, 1–2 months, legitimate credential. Follow it up with Security+.`
+  - now: `. Quick to prepare for, with a $199 exam. Follow it up with Security+.`

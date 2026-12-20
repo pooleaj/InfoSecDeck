@@ -1,0 +1,164 @@
+<!-- BLOG POST: How to Build a Cybersecurity Home Lab on a Budget -->
+
+<!-- HOOK CALLOUT -->
+<div style="background:rgba(13,212,200,.07);border:1px solid rgba(13,212,200,.22);border-radius:12px;padding:20px 24px;margin:0 0 32px">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;color:#0dd4c8;margin-bottom:10px">The most common excuse</div>
+  <div style="font-size:.92rem;color:#dde6f0;line-height:1.65">"I'll build a home lab once I have the money." You don't need a $5,000 server rack. You don't need a dedicated room. You need a laptop, an afternoon, and a free download. This guide walks through three budget tiers — from <strong style="color:#fff">$0</strong> to <strong style="color:#fff">$300</strong> — and exactly what you can practice at each one.</div>
+</div>
+
+<!-- WHY IT MATTERS -->
+<h2 style="font-size:1.15rem;font-weight:700;color:#dde6f0;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">Why a Home Lab Matters</h2>
+<p style="font-size:.92rem;color:#a8bdd0;line-height:1.7;margin:0 0 14px">Certs prove you studied. A home lab proves you did the work. The difference between two candidates with identical Security+ certifications is almost always the one who can say: <em style="color:#dde6f0">"I set up a lab, ran these attacks, and here's what I learned."</em></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px">
+  <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:14px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.55rem;text-transform:uppercase;letter-spacing:.1em;color:#3d5166;margin-bottom:8px">What it gives you</div>
+    <ul style="font-size:.85rem;color:#a8bdd0;line-height:1.8;margin:0;padding-left:18px">
+      <li>Hands-on skills that certs only describe</li>
+      <li>A portfolio to talk about in interviews</li>
+      <li>Confidence to own problems, not escalate them</li>
+    </ul>
+  </div>
+  <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:14px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.55rem;text-transform:uppercase;letter-spacing:.1em;color:#3d5166;margin-bottom:8px">Interview signal</div>
+    <div style="font-size:.85rem;color:#a8bdd0;line-height:1.6">"Tell me about your home lab" is one of the most common entry-level interview questions. The lab is your answer.</div>
+  </div>
+</div>
+
+<!-- TIER SECTION HEADER -->
+<h2 style="font-size:1.15rem;font-weight:700;color:#dde6f0;margin:0 0 20px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">The 3 Budget Tiers</h2>
+
+<!-- TIER 1: FREE -->
+<div style="background:rgba(18,25,41,.6);border:1px solid rgba(16,232,126,.22);border-radius:14px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,#10e87e,rgba(16,232,126,.2))"></div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap">
+        <span style="font-size:1.3rem">💻</span>
+        <span style="font-size:1.05rem;font-weight:700;color:#fff">Tier 1 — The Free Lab</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.12em;color:#10e87e">$0 · Runs on your existing laptop</div>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;background:rgba(16,232,126,.12);border:1px solid rgba(16,232,126,.28);color:#10e87e;padding:4px 12px;border-radius:20px;white-space:nowrap;align-self:flex-start">Free</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;text-align:center">
+      <div style="font-size:.8rem;font-weight:700;color:#fff;margin-bottom:4px">VirtualBox</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#10e87e">Free</div>
+      <div style="font-size:.75rem;color:#7a90a8;margin-top:4px">Hypervisor</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;text-align:center">
+      <div style="font-size:.8rem;font-weight:700;color:#fff;margin-bottom:4px">Kali Linux</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#10e87e">Free ISO</div>
+      <div style="font-size:.75rem;color:#7a90a8;margin-top:4px">Attack VM</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;text-align:center">
+      <div style="font-size:.8rem;font-weight:700;color:#fff;margin-bottom:4px">Metasploitable 2</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#10e87e">Free ISO</div>
+      <div style="font-size:.75rem;color:#7a90a8;margin-top:4px">Target VM</div>
+    </div>
+  </div>
+  <p style="font-size:.9rem;color:#a8bdd0;line-height:1.7;margin:0 0 14px">Download VirtualBox, install Kali Linux as your attack machine, and spin up Metasploitable 2 as your intentionally vulnerable target. Both run simultaneously on your existing laptop — no extra hardware required. This setup lets you practice vulnerability scanning with Nmap, web application attacks with Burp Suite, and basic network reconnaissance. It's fully isolated: nothing you do in the lab touches the real internet.</p>
+  <div style="background:rgba(16,232,126,.07);border-left:3px solid #10e87e;border-radius:0 8px 8px 0;padding:10px 14px;font-size:.85rem;color:#dde6f0"><strong style="color:#10e87e">What you'll practice:</strong> Nmap scans · Metasploit exploits · Web app vulnerabilities (DVWA) · Basic OSINT techniques</div>
+</div>
+
+<!-- TIER 2: $50-150 -->
+<div style="background:rgba(18,25,41,.6);border:1px solid rgba(77,158,255,.22);border-radius:14px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,#4d9eff,rgba(77,158,255,.2))"></div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap">
+        <span style="font-size:1.3rem">🖥</span>
+        <span style="font-size:1.05rem;font-weight:700;color:#fff">Tier 2 — Add a Network Layer</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.12em;color:#4d9eff">$50–$150 · Raspberry Pi + pfSense</div>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;background:rgba(77,158,255,.12);border:1px solid rgba(77,158,255,.28);color:#4d9eff;padding:4px 12px;border-radius:20px;white-space:nowrap;align-self:flex-start">~$85</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px">
+      <div style="font-size:.82rem;font-weight:700;color:#fff;margin-bottom:4px">Raspberry Pi 4 (~$85)</div>
+      <div style="font-size:.78rem;color:#7a90a8">Runs pfSense or OPNsense as a software firewall. Sits between your lab network and the rest of your router.</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px">
+      <div style="font-size:.82rem;font-weight:700;color:#fff;margin-bottom:4px">pfSense (free software)</div>
+      <div style="font-size:.78rem;color:#7a90a8">Full-featured open-source firewall. The same software used by small businesses and government agencies.</div>
+    </div>
+  </div>
+  <p style="font-size:.9rem;color:#a8bdd0;line-height:1.7;margin:0 0 14px">Adding a Raspberry Pi running pfSense shifts your perspective from attacker to defender. You're no longer just running exploits — you're writing firewall rules, monitoring traffic, and watching what your attacks actually look like on the wire. This is where you start thinking like a SOC analyst, not just a student.</p>
+  <div style="background:rgba(77,158,255,.07);border-left:3px solid #4d9eff;border-radius:0 8px 8px 0;padding:10px 14px;font-size:.85rem;color:#dde6f0"><strong style="color:#4d9eff">What you'll practice:</strong> Firewall rule writing · Traffic analysis · IDS/IPS configuration · VLAN basics · Log review</div>
+</div>
+
+<!-- TIER 3: $150-300 -->
+<div style="background:rgba(18,25,41,.6);border:1px solid rgba(245,200,66,.2);border-radius:14px;padding:24px;margin-bottom:32px;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,#f5c842,rgba(245,200,66,.2))"></div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap">
+        <span style="font-size:1.3rem">🔧</span>
+        <span style="font-size:1.05rem;font-weight:700;color:#fff">Tier 3 — Enterprise-Style Lab</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.12em;color:#f5c842">$150–$300 · Used mini PC + managed switch</div>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);color:#f5c842;padding:4px 12px;border-radius:20px;white-space:nowrap;align-self:flex-start">~$220</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px">
+      <div style="font-size:.82rem;font-weight:700;color:#fff;margin-bottom:4px">Used mini PC ($80–$150)</div>
+      <div style="font-size:.78rem;color:#7a90a8">Dell OptiPlex, Lenovo ThinkCentre, or HP EliteDesk. Run Proxmox for full virtualization — host multiple VMs with real specs.</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px">
+      <div style="font-size:.82rem;font-weight:700;color:#fff;margin-bottom:4px">Managed switch ($40–$70)</div>
+      <div style="font-size:.78rem;color:#7a90a8">TP-Link TL-SG108E is the budget standard. Enables real VLAN segmentation between lab segments.</div>
+    </div>
+  </div>
+  <p style="font-size:.9rem;color:#a8bdd0;line-height:1.7;margin:0 0 14px">At Tier 3 you're building something that looks and behaves like a real enterprise network. Run a Windows Server VM with Active Directory. Practice privilege escalation, lateral movement, and domain takeover in a legal environment. Run Splunk or Elastic Stack for log aggregation. This is the lab that gets you hired at enterprise security teams.</p>
+  <div style="background:rgba(245,200,66,.07);border-left:3px solid #f5c842;border-radius:0 8px 8px 0;padding:10px 14px;font-size:.85rem;color:#dde6f0"><strong style="color:#f5c842">What you'll practice:</strong> Active Directory attacks · VLAN segmentation · SIEM log aggregation · Threat hunting · Incident response workflows</div>
+</div>
+
+<!-- BUDGET COMPARISON -->
+<h2 style="font-size:1.15rem;font-weight:700;color:#dde6f0;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">Budget at a Glance (approximate; hardware prices change, so check current listings)</h2>
+<div style="background:rgba(255,255,255,.03);border-radius:10px;padding:16px;margin-bottom:32px">
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <span style="font-size:.88rem;color:#dde6f0;font-weight:600">Tier 1 — VirtualBox + Kali + Metasploitable</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#10e87e;font-weight:700">$0</span>
+    </div>
+    <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#10e87e,rgba(16,232,126,.3));width:5%"></div>
+  </div>
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <span style="font-size:.88rem;color:#dde6f0;font-weight:600">Tier 2 — + Raspberry Pi pfSense firewall</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#4d9eff;font-weight:700">~$85</span>
+    </div>
+    <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#4d9eff,rgba(77,158,255,.3));width:28%"></div>
+  </div>
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <span style="font-size:.88rem;color:#dde6f0;font-weight:600">Tier 3 — + Used mini PC + managed switch</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#f5c842;font-weight:700">~$220</span>
+    </div>
+    <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#f5c842,rgba(245,200,66,.3));width:73%"></div>
+  </div>
+</div>
+
+<!-- RESUME TIP CALLOUT -->
+<div style="background:linear-gradient(135deg,rgba(13,212,200,.06),rgba(77,158,255,.06));border:1px solid rgba(13,212,200,.18);border-radius:14px;padding:24px;margin-bottom:32px">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:#0dd4c8;margin-bottom:10px">Don't just build it — document it</div>
+  <p style="font-size:.9rem;color:#a8bdd0;line-height:1.65;margin:0 0 12px">Every lab configuration you build is a resume bullet. Every attack you run and document is a portfolio item. "Configured multi-VLAN home lab with Proxmox, pfSense, and Active Directory; practiced lateral movement and privilege escalation techniques" is the kind of line that gets you an interview callback over someone with the same certs and no lab experience.</p>
+  <p style="font-size:.88rem;color:#a8bdd0;line-height:1.65;margin:0">Write up your lab builds in a GitHub README or a simple Google Doc. Describe what you built, what you attacked, what you found, and what you would do differently. That writeup is your portfolio.</p>
+</div>
+
+<!-- ISD CTA -->
+<h2 style="font-size:1.15rem;font-weight:700;color:#dde6f0;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">Build It, Track It, Get Hired</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <a href="#homelab" style="text-decoration:none;display:block;background:rgba(13,212,200,.07);border:1px solid rgba(13,212,200,.2);border-radius:10px;padding:16px">
+    <div style="font-size:1.2rem;margin-bottom:8px">🧪</div>
+    <div style="font-size:.88rem;font-weight:700;color:#0dd4c8;margin-bottom:4px">Home Lab Builder</div>
+    <div style="font-size:.78rem;color:#7a90a8;line-height:1.5">InfoSecDeck's guided lab setup tracks your configuration and suggests what to practice next.</div>
+  </a>
+  <a href="#ladder" style="text-decoration:none;display:block;background:rgba(77,158,255,.07);border:1px solid rgba(77,158,255,.2);border-radius:10px;padding:16px">
+    <div style="font-size:1.2rem;margin-bottom:8px">🪜</div>
+    <div style="font-size:.88rem;font-weight:700;color:#4d9eff;margin-bottom:4px">Career Ladder</div>
+    <div style="font-size:.78rem;color:#7a90a8;line-height:1.5">See which lab skills map to which roles on the entry → senior progression.</div>
+  </a>
+</div>
