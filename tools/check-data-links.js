@@ -45,7 +45,7 @@ async function check(url) {
 const classify = (r) => {
   if (r.status >= 200 && r.status < 400) return 'ok';
   if ([401, 403, 405, 429, 999].includes(r.status) || r.status >= 500) return 'unverified';
-  if (r.status === 0 && r.error === 'timeout') return 'unverified';
+  if (r.status === 0 && (r.error === 'timeout' || r.error === 'ECONNRESET' || r.error === 'UND_ERR_SOCKET')) return 'unverified'; // bot-blocked or flaky, not provably dead
   return 'broken'; // 404, 410, other 4xx, DNS failure
 };
 
