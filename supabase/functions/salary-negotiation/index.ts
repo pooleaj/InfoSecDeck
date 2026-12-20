@@ -125,11 +125,12 @@ Rules:
     try { result = JSON.parse(cleaned); }
     catch { const m = raw.match(/\{[\s\S]*\}/); if (m) result = JSON.parse(m[0]); else throw new Error('Failed to parse response'); }
 
-    supabaseAdmin.from('feature_events').insert({
+    // (the supabase-js query builder has no .catch; wrap it in a real Promise)
+    Promise.resolve(supabaseAdmin.from('feature_events').insert({
       user_id: user.id,
       event: 'salary_negotiation_generated',
       meta: { role, current_offer, target_salary, gap_pct: gapPct },
-    }).catch(() => {});
+    })).catch(() => {});
 
     console.log(`[salary-negotiation] userId=${user.id} role=${role} offer=${current_offer} target=${target_salary}`);
     return new Response(JSON.stringify(result), {
