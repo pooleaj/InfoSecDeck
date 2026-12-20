@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const DIR = path.join(__dirname, '..', 'data');
-const FILES = ['certs', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'salaries'];
+const FILES = ['certs', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'salaries', 'ladder'];
 const problems = [];
 const bad = (where, msg) => problems.push(`${where}: ${msg}`);
 
@@ -124,6 +124,28 @@ Object.entries(data.certBonuses || {}).forEach(([k, v]) => { if (typeof v !== 'n
   if (![s.min, s.mid, s.max].every((n) => typeof n === 'number' && n > 0)) bad(w, 'min/mid/max must be positive numbers');
   else if (!(s.min <= s.mid && s.mid <= s.max)) bad(w, `expected min <= mid <= max, got ${s.min}/${s.mid}/${s.max}`);
 });
+
+// ladder: 5 tier rows x 10 domain columns; every badge must point at a real cert
+if (data.ladder && Array.isArray(data.ladder.rows)) {
+  const rows = data.ladder.rows;
+  if (rows.length !== 5) bad('ladder', `expected 5 tier rows, found ${rows.length}`);
+  const placed = new Set();
+  rows.forEach((row) => {
+    if (!Array.isArray(row.cols) || row.cols.length !== 10) bad(`ladder.${row.key}`, 'expected 10 domain columns');
+    (row.cols || []).forEach((col, ci) => col.forEach((b) => {
+      if (b.more !== undefined) return;
+      const w = `ladder.${row.key}[${ci}].${b.id}`;
+      if (!data.certs[b.id] && !data.certAliases[b.id]) bad(w, 'id is not in certs or certAliases');
+      if (!/^tier-(entry|mid|senior|principal|exec)$/.test(b.tier || '')) bad(w, `bad tier "${b.tier}"`);
+      if (b.kind !== 'vn' && b.kind !== 'vs') bad(w, `kind must be vn or vs, got "${b.kind}"`);
+      ['short', 'full', 'desc'].forEach((f) => { if (!b[f] || typeof b[f] !== 'string') bad(w, `missing ${f}`); });
+      placed.add(data.certAliases[b.id] || b.id);
+    }));
+  });
+  // certs with no ladder badge are allowed (the Certifications page lists them all), but report them so a new cert isn't forgotten
+  const unplaced = Object.keys(data.certs).filter((k) => !placed.has(k));
+  if (process.argv.includes('--ladder')) console.log(`certs without a ladder badge (${unplaced.length}): ` + unplaced.join(', '));
+} else bad('ISD_DATA', '"ladder" is not defined');
 
 // every data set must be present
 ['certs', 'certAliases', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'calcBaseSal', 'certBonuses', 'salData']

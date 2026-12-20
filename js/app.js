@@ -249,6 +249,38 @@ var CERTS = ISD_DATA.certs;
 // ── CERTS Aliases (HTML badge IDs → canonical CERTS key) ──
 Object.keys(ISD_DATA.certAliases).forEach(function(k){ CERTS[k] = CERTS[ISD_DATA.certAliases[k]]; });
 
+// ── Certification ladder: badges are rendered from data/ladder.js into the empty .cdomain-col containers ──
+(function renderCertLadder(){
+  var rows = document.querySelectorAll('.ctier-row .cdomains');
+  var L = ISD_DATA.ladder && ISD_DATA.ladder.rows;
+  if (!L) return;
+  L.forEach(function(row, ri){
+    var cols = rows[ri] && rows[ri].querySelectorAll('.cdomain-col');
+    if (!cols) return;
+    row.cols.forEach(function(items, ci){
+      var col = cols[ci]; if (!col) return;
+      items.forEach(function(b){
+        var el;
+        if (b.more) {
+          el = document.createElement('span');
+          el.className = 'cb-placeholder';
+          el.setAttribute('style', 'font-size:11px;color:var(--mt);opacity:.6;padding:4px 0;display:block;');
+          el.textContent = b.more;
+        } else {
+          el = document.createElement('span');
+          el.className = 'cb ' + b.tier + ' ' + b.kind;
+          el.setAttribute('data-full', b.full);
+          el.setAttribute('data-desc', b.desc);
+          el.setAttribute('data-cert-key', b.id);
+          el.setAttribute('onclick', "openCert('" + b.id + "')");
+          el.textContent = b.short;
+        }
+        col.appendChild(el);
+      });
+    });
+  });
+})();
+
 // Tier→Ladder mapping
 var TIER_TO_LADDER={
   'Entry (Tier 1–2)':'Tier 1–2: Entry Level / Early Career (0–3 yrs exp)',

@@ -236,3 +236,16 @@ test('click-only cards are keyboard operable', async ({ page }) => {
   await expect(card).toHaveAttribute('tabindex', '0', { timeout: 5000 });
   await expect(card).toHaveAttribute('role', 'button');
 });
+
+test('cert ladder is rendered from data/ladder.js', async ({ page }) => {
+  await load(page);
+  const r = await page.evaluate(() => {
+    const expected = ISD_DATA.ladder.rows.reduce((n, row) => n + row.cols.reduce((m, c) => m + c.filter((b) => b.id).length, 0), 0);
+    const badges = [...document.querySelectorAll('.cdomain-col .cb')];
+    const unresolved = badges.map((b) => b.getAttribute('data-cert-key')).filter((k) => !CERTS[k]);
+    return { expected, rendered: badges.length, unresolved, cols: document.querySelectorAll('.cdomain-col').length };
+  });
+  expect(r.cols).toBe(50);
+  expect(r.rendered).toBe(r.expected);
+  expect(r.unresolved).toEqual([]);
+});

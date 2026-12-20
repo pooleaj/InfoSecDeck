@@ -25,12 +25,13 @@ issue for broken links, past events and stale facts, so problems surface between
 | Tier | Content | Agent may |
 |---|---|---|
 | Automatic (not in this repo) | job feed, news briefing, threat feed | nothing — these run on their own |
-| **Proposes, owner approves** | `data/certs.js`, `data/tools.js`, `data/events.js`, `data/glossary.js`, `data/training.js`, `data/salaries.js`, `data/roles.js` (add or correct records) | edit in a PR |
+| **Proposes, owner approves** | `data/certs.js`, `data/tools.js`, `data/events.js`, `data/glossary.js`, `data/training.js`, `data/salaries.js`, `data/roles.js`, `data/ladder.js` (add or correct records) | edit in a PR |
 | **Drafts, owner publishes** | blog posts | write a draft under `content/blog/` (see "Weekly blog draft") |
 | **Owner-written** | `data/domains.js` narrative (`overview`, `day`, `steps`, `ai`), career pathways, voice and tone, pricing copy, the existing blog posts | **never edit.** If something there looks wrong, describe it under "Needs owner" in the PR |
 
-If a change also needs hand-written HTML (a new cert needs a ladder badge in `index.html`), make it in the same
-PR and say so. Never hand-edit `js/app.js` for content.
+A new cert that should appear on the ladder also needs an entry in `data/ladder.js` (row = tier, column = domain;
+see the header comment there). Domain cards and pricing copy in `index.html` are owner-written; don't edit them.
+Never hand-edit `js/app.js` for content.
 
 ## Sourcing rules (the point of the whole exercise)
 

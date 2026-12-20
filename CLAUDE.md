@@ -33,8 +33,10 @@ the sibling projects (PathfinderEDU, LEAP Solutions).
    assets (`favicon.svg`, `og-image.png`, `sitemap.xml`) live in root.
 4. **Content lives in `data/*.js`.** Edit certs, tools, glossary, events, etc. there and run
    `node tools/validate-data.js` (also part of `npx playwright test` and CI). No `?v` bump needed for data.
-   Some content is still hand-written HTML in `index.html` and must be edited alongside the data: the
-   certification ladder badges (`openCert('id')`), domain cards, and pricing/marketing copy.
+   The certification ladder grid is data too: `data/ladder.js` places each cert badge (row = tier, column =
+   domain) and `renderCertLadder` in `js/app.js` draws it. A new cert needs a record in `certs.js` and, to show on the
+   ladder, an entry in `ladder.js` (`node tools/validate-data.js --ladder` lists certs without a badge). Domain cards and
+   pricing/marketing copy are still hand-written HTML in `index.html`.
 5. **Secrets only in `.env`** (gitignored). Document every var in `.env.example`.
 
 ## Page architecture
