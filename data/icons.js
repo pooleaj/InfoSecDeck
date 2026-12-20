@@ -346,6 +346,15 @@ window.ISD_DATA.icons = {
   },
   "🙏": {
    "i": "hand-heart"
+  },
+  "⌨": {
+   "i": "keyboard"
+  },
+  "🆓": {
+   "i": "gift"
+  },
+  "🆕": {
+   "i": "sparkles"
   }
  }
 };
