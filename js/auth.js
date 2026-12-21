@@ -414,7 +414,7 @@ function _syncFromDB() {
 // ─── DB SYNC: push to Supabase ───────────────────────────────
 function syncProfileToDB(p) {
   if (!_currentUser) return;
-  _sb.from('profiles').upsert({
+  var row = {
     id: _currentUser.id,
     name: p.name || '',
     username: p.username || '',
@@ -424,10 +424,12 @@ function syncProfileToDB(p) {
     location: p.location || '',
     bio: p.bio || '',
     saved_salary: p.savedSalary ? JSON.stringify({ text: p.savedSalary, nums: p.savedSalaryNums || [], role: p.savedSalaryRole || '', exp: p.savedSalaryExp || '', loc: p.savedSalaryLoc || '' }) : '',
-    my_certs: JSON.stringify(p.myCerts || []),
-    career_ladder: JSON.stringify(p.careerLadder || {}),
     updated_at: new Date().toISOString()
-  }).then(function(res) {
+  };
+  // Only write certs / ladder when the caller actually has them, so a partial profile can't blank the DB copy.
+  if (p.myCerts) row.my_certs = JSON.stringify(p.myCerts);
+  if (p.careerLadder) row.career_ladder = JSON.stringify(p.careerLadder);
+  _sb.from('profiles').upsert(row).then(function(res) {
     if (res.error) console.error('[ISD] Profile sync write error:', res.error);
   });
 }

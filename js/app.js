@@ -1112,7 +1112,7 @@ initPhish();
 var attackScenarios=[
   {id:0,scenario:'The attacker registers a domain nearly identical to the victim company\'s domain (paypa1.com vs paypal.com) and sends credential-harvesting emails.',answer:0,options:['T1566.002 – Spear Phishing Link / Initial Access','T1078 – Valid Accounts / Defense Evasion','T1059 – Command Scripting / Execution','T1110 – Brute Force / Credential Access'],explain:'Typosquatting + phishing link = T1566.002, under Initial Access tactic.',xp:100},
   {id:1,scenario:'After gaining a foothold, the attacker runs "net user /domain" and "net group /domain" on the compromised workstation.',answer:1,options:['T1059.001 – PowerShell / Execution','T1069 – Permission Groups Discovery / Discovery','T1021 – Remote Services / Lateral Movement','T1082 – System Information Discovery / Discovery'],explain:'Querying domain users and groups = T1069 Permission Groups Discovery.',xp:100},
-  {id:2,scenario:'The malware checks in with its C2 server every 300 seconds using HTTPS to a cloud service that also hosts legitimate traffic.',answer:2,options:['T1071.001 – Web Protocols / Command and Control','T1105 – Ingress Tool Transfer / Command and Control','T1071.004 – DNS / Command and Control','T1568 – Dynamic Resolution / C2'],explain:'HTTPS C2 blended with legitimate cloud traffic = T1071.001 Web Protocols C2, a common defense-evasion technique.',xp:150},
+  {id:2,scenario:'The malware checks in with its C2 server every 300 seconds using HTTPS to a cloud service that also hosts legitimate traffic.',answer:0,options:['T1071.001 – Web Protocols / Command and Control','T1105 – Ingress Tool Transfer / Command and Control','T1071.004 – DNS / Command and Control','T1568 – Dynamic Resolution / C2'],explain:'HTTPS C2 blended with legitimate cloud traffic = T1071.001 Web Protocols C2, a common defense-evasion technique.',xp:150},
   {id:3,scenario:'The attacker dumps the LSASS process memory to extract plaintext credentials and NTLM hashes from active sessions.',answer:3,options:['T1003.003 – NTDS / Credential Access','T1110.002 – Password Cracking / Credential Access','T1021.002 – SMB/Windows Admin Shares / Lateral Movement','T1003.001 – LSASS Memory / Credential Access'],explain:'Dumping LSASS memory is T1003.001 OS Credential Dumping: LSASS Memory — a classic Mimikatz technique.',xp:150},
   {id:4,scenario:'An attacker adds a scheduled task named "WindowsUpdateCheck" that runs a payload every morning at 8AM.',answer:1,options:['T1055 – Process Injection / Defense Evasion','T1053.005 – Scheduled Task / Persistence','T1547.001 – Registry Run Keys / Persistence','T1078 – Valid Accounts / Persistence'],explain:'Scheduled task = T1053.005 Scheduled Task/Job. A top persistence mechanism because it survives reboots and looks legitimate.',xp:100},
   {id:5,scenario:'The attacker exfiltrates 12GB of data by encoding it in DNS TXT record queries to a domain they control.',answer:0,options:['T1048.003 – Exfiltration Over Unencrypted Protocol','T1020 – Automated Exfiltration / Exfiltration','T1041 – Exfiltration Over C2 Channel','T1071.004 – DNS / C2'],explain:'DNS exfiltration = T1048.003. DNS is rarely inspected deeply, making it a popular covert channel for data theft.',xp:200},
@@ -1593,7 +1593,7 @@ function _renderBlogGrid() {
   }).join('')
   +'<div class="blog-card" style="border-style:dashed;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;">'
   +'<div style="font-size:1.6rem;">✍️</div><div style="font-weight:700;font-size:.88rem;">More posts coming soon</div>'
-  +'<div style="font-size:.74rem;color:var(--mt);">We publish weekly.</div>'
+  +'<div style="font-size:.74rem;color:var(--mt);">Career guides, cert breakdowns and job-search tactics.</div>'
   +'<span class="gll-link" onclick="showPage(\'reviews\')" style="margin-top:4px;">💬 Suggest a Topic</span></div>';
 }
 
@@ -4568,6 +4568,8 @@ saveProfile=function(){
     pitch:(document.getElementById('pf-pitch')&&document.getElementById('pf-pitch').value)||''
   };
   var existing={};try{existing=JSON.parse(localStorage.getItem(_PROFILE_KEY)||'{}');}catch(e){}
+  // Keep everything the form doesn't edit (myCerts, careerLadder, saved-salary metadata, ...)
+  p=Object.assign({},existing,p);
   p.savedSalary=existing.savedSalary||'';
   try{localStorage.setItem(_PROFILE_KEY,JSON.stringify(p));}catch(e){}
   updateProfileDisplay(p);
@@ -5470,7 +5472,7 @@ function _updateUpgradeNavBtn() {
     btn.style.display = '';
     btn.textContent = 'Sign Up';
     btn.title = 'Sign Up';
-    btn.onclick = function() { showPage('pricing'); if (typeof closeAllDrops === 'function') closeAllDrops(); };
+    btn.onclick = function() { if (typeof openAuthModal === 'function') openAuthModal('signup'); if (typeof closeAllDrops === 'function') closeAllDrops(); };
     btn.classList.remove('nav-upgrade-btn--pro');
   } else if (!isPro) {
     btn.style.display = '';
@@ -8253,6 +8255,7 @@ function generateBriefing() {
       _nbShow('news-loading', false);
       if (!res.ok || (res.data && res.data.error)) {
         var errMsg = (res.data && res.data.error) ? res.data.error : ('Server error ' + res.status);
+        if (res.status === 429) errMsg = 'You have used this month’s briefings (' + (res.data && res.data.used || '?') + '/' + (res.data && res.data.limit || '?') + '). The limit resets next month.';
         var errEl = document.getElementById('news-error');
         if (errEl) { errEl.textContent = 'Error: ' + errMsg; errEl.style.display = 'block'; }
         if (btn) btn.disabled = false;

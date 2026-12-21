@@ -2,6 +2,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno
 
 const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY')!;
 
+const FEATURE = 'briefing';
+const FREE_LIMIT = 31;  // ~1/day, matching the client-side free cooldown
+const PRO_LIMIT = 150;  // Pro refreshes freely; this just bounds cost
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -102,6 +106,20 @@ Deno.serve(async (req) => {
       .from('profiles').select('plan, purchases').eq('id', user.id).maybeSingle();
 
     const isPro = profile?.plan === 'pro';
+
+    // Monthly cap (feature_usage). The client's "1 per day" cooldown for free users is localStorage only,
+    // so this is the real cost control: ~1/day for free, generous refreshes for Pro.
+    const monthKey = new Date().toISOString().slice(0, 7);
+    const { data: usageRow } = await supabaseAdmin
+      .from('feature_usage').select('count')
+      .eq('user_id', user.id).eq('feature', FEATURE).eq('month_key', monthKey).maybeSingle();
+    const currentCount = (usageRow?.count as number) || 0;
+    const limit = isPro ? PRO_LIMIT : FREE_LIMIT;
+    if (currentCount >= limit) {
+      return new Response(JSON.stringify({
+        error: 'rate_limit_exceeded', limit, used: currentCount, plan: isPro ? 'pro' : 'free',
+      }), { status: 429, headers: { ...CORS, 'Content-Type': 'application/json' } });
+    }
 
     const body = await req.json();
     const { domain = 'general', role = '', certs = [] } = body as {
@@ -215,6 +233,15 @@ Tags (pick 1-3): ransomware, vulnerability, breach, cloud, IAM, APT, compliance,
       const original = deduped[originalIdx];
       return { ...a, link: original?.link || '#', pubDate: original?.pubDate || '' };
     });
+
+    await supabaseAdmin.from('feature_usage').upsert({
+      user_id: user.id,
+      feature: FEATURE,
+      month_key: monthKey,
+      count: currentCount + 1,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id,feature,month_key' });
+    briefing._usageInfo = { used: currentCount + 1, limit, remaining: Math.max(0, limit - currentCount - 1) };
 
     briefing.generated_at = new Date().toISOString();
     briefing.is_pro = isPro;
