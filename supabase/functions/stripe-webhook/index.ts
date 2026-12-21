@@ -7,6 +7,8 @@ const supabase = createClient(
 
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!;
 const SUB_PRICE_THRESHOLD = 100;
+// One-time lifetime plan (js/app.js STRIPE_PRICES.lifetime). Not a subscription, so it grants Pro here.
+const LIFETIME_PRICE_ID = 'price_1T8UAgHcMBLR0w0VjT843Qf3';
 
 // Verify Stripe webhook signature using Web Crypto (no SDK needed)
 async function verifyStripeSignature(body: string, sig: string, secret: string): Promise<boolean> {
@@ -101,7 +103,8 @@ Deno.serve(async (req) => {
         } else if (session.mode === 'payment') {
           const lineItemsData = await stripePost(`/checkout/sessions/${session.id}/line_items`, {});
           const priceId = lineItemsData.data?.[0]?.price?.id;
-          if (priceId) await _grantOtpAccess(userId, priceId);
+          if (priceId === LIFETIME_PRICE_ID) await _grantLifetime(userId);
+          else if (priceId) await _grantOtpAccess(userId, priceId);
         }
         break;
       }
@@ -110,7 +113,9 @@ Deno.serve(async (req) => {
         const sub = event.data.object;
         const customerId = sub.customer;
         const { data: profile } = await supabase
-          .from('profiles').select('id').eq('stripe_customer_id', customerId).maybeSingle();
+          .from('profiles').select('id, purchases').eq('stripe_customer_id', customerId).maybeSingle();
+        // A lifetime buyer who also had a subscription keeps Pro when that subscription ends
+        if (profile && (profile.purchases as Record<string, unknown> | null)?.lifetime) break;
         if (profile) {
           await supabase.from('profiles').update({
             plan: 'free',
@@ -131,9 +136,10 @@ Deno.serve(async (req) => {
           : null;
         console.log(`[sub.updated] customerId=${customerId} status=${sub.status} cancel_at_period_end=${sub.cancel_at_period_end} periodEnd=${periodEnd}`);
         const { data: profile, error: lookupErr } = await supabase
-          .from('profiles').select('id').eq('stripe_customer_id', customerId).maybeSingle();
+          .from('profiles').select('id, purchases').eq('stripe_customer_id', customerId).maybeSingle();
         if (lookupErr) console.error('[sub.updated] profile lookup error:', lookupErr);
         if (!profile) { console.warn('[sub.updated] no profile found for customerId:', customerId); break; }
+        if ((profile.purchases as Record<string, unknown> | null)?.lifetime) break;
         const { error: updateErr } = await supabase.from('profiles').update({
           plan: isActive ? 'pro' : 'free',
           cancel_at_period_end: sub.cancel_at_period_end ?? false,
@@ -175,8 +181,27 @@ async function _decrementSubscriberCount() {
     .upsert({ key: 'subscriber_count', value: String(next) }, { onConflict: 'key' });
 }
 
+async function _grantLifetime(userId: string) {
+  const { data: profile } = await supabase
+    .from('profiles').select('purchases').eq('id', userId).maybeSingle();
+  const purchases = (profile?.purchases as Record<string, unknown>) || {};
+  const { error } = await supabase.from('profiles').update({
+    plan: 'pro',
+    cancel_at_period_end: false,
+    subscription_period_end: null,
+    purchases: { ...purchases, lifetime: true },
+  }).eq('id', userId);
+  if (error) console.error('[checkout.completed] lifetime grant error:', error);
+  else console.log(`[checkout.completed] userId=${userId} granted lifetime pro`);
+}
+
 async function _grantOtpAccess(userId: string, priceId: string) {
   const OTP_MAP: Record<string, string> = {
+    // Current price IDs (js/app.js STRIPE_PRICES)
+    'price_1T8UB2HcMBLR0w0V6zEq40cr': 'otp_roaster',
+    'price_1T8UBKHcMBLR0w0Vf3DPKW0D': 'otp_pivot',
+    'price_1T8UBgHcMBLR0w0VrstMUJCz': 'otp_templates',
+    // Earlier price IDs, kept so older checkout links still unlock
     'price_1T82rkHcMBLR0w0VHwN27kRM': 'otp_roaster',
     'price_1T82s3HcMBLR0w0VWevxrO9S': 'otp_pivot',
     'price_1T82sOHcMBLR0w0VlPD5ySWH': 'otp_templates',

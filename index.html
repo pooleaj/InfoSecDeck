@@ -517,7 +517,7 @@
         </div>
         <div class="hp3-stat hp3-reveal">
           <div class="hp3-stat-n"><span data-count="21" data-suffix="%">21%</span></div>
-          <div class="hp3-stat-d">Projected job growth from 2025 to 2035, the fastest on the BLS list.</div>
+          <div class="hp3-stat-d">Projected job growth from 2025 to 2035, far faster than the average for all occupations.</div>
           <div class="hp3-stat-s">U.S. Bureau of Labor Statistics</div>
         </div>
         <div class="hp3-stat hp3-reveal">
@@ -562,7 +562,7 @@
       </div>
 
       <!-- Opening Drop -->
-      <p class="ed-drop-cap">The numbers still favor people who build real skills. The U.S. Bureau of Labor Statistics puts median pay for information security analysts at <span class="ed-link" onclick="showPage('salary')">$129,180 per year</span> (May 2025), with the top 10% earning more than $199,850. It projects <strong>21% growth</strong> from 2025 to 2035 &mdash; the fastest-growing occupation on its list &mdash; and about 14,100 openings a year. ISC2&rsquo;s 2026 Workforce Study shows the other side: 63% of professionals say their team is short-staffed, yet 38% report hiring freezes and 25% report layoffs, and AI/ML is now the most-cited skills gap (41%). Demand is real, and the people who stand out can show hands-on skills, certifications, and AI fluency.</p>
+      <p class="ed-drop-cap">The numbers still favor people who build real skills. The U.S. Bureau of Labor Statistics puts median pay for information security analysts at <span class="ed-link" onclick="showPage('salary')">$129,180 per year</span> (May 2025), with the top 10% earning more than $199,850. It projects <strong>21% growth</strong> from 2025 to 2035 &mdash; far faster than the average for all occupations &mdash; and about 14,100 openings a year. ISC2&rsquo;s 2026 Workforce Study shows the other side: 63% of professionals say their team is short-staffed, yet 38% report hiring freezes and 25% report layoffs, and AI/ML is now the most-cited skills gap (41%). Demand is real, and the people who stand out can show hands-on skills, certifications, and AI fluency.</p>
 
       <!-- ── SECTION 1: FIND YOUR PATH ── -->
       <div class="ed-feature-row ed-row-flip">
@@ -713,7 +713,7 @@
       <div class="ed-closing">
         <div class="ed-closing-text">
           <h3 class="ed-section-h">You're Not Doing This Alone</h3>
-          <p>Thousands of practitioners have used InfoSecDeck to make the transition from retail manager to SOC analyst, from paralegal to GRC analyst, from network engineer to cloud security architect. Their stories &mdash; real timelines, real certs, real salary jumps &mdash; live in the <strong class="ed-link" onclick="showPage('stories')">Wall of Wins</strong>. Career insights and field updates hit the <strong class="ed-link" onclick="showPage('blog')">Blog</strong> regularly. The <strong class="ed-link" onclick="showPage('interview')">Interview Prep</strong> section gives you 10 role-specific Q&amp;As for 28 job titles. And if you're still figuring out where you fit, the <strong class="ed-link" onclick="openHomeQuiz()">Career Quiz</strong> takes 4 minutes and gives you a personalized path recommendation across 15 specialty tracks.</p>
+          <p>People move into security from every direction &mdash; retail manager to SOC analyst, paralegal to GRC analyst, network engineer to cloud security architect &mdash; and InfoSecDeck maps those routes with real certs, timelines and salary ranges. The <strong class="ed-link" onclick="showPage('blog')">Blog</strong> covers career paths, certifications and job-search tactics. The <strong class="ed-link" onclick="showPage('interview')">Interview Prep</strong> section gives you 10 role-specific Q&amp;As for 28 job titles. And if you're still figuring out where you fit, the <strong class="ed-link" onclick="openHomeQuiz()">Career Quiz</strong> takes about 3 minutes and gives you a personalized path recommendation across 19 security roles.</p>
         </div>
         <div class="ed-closing-cards">
           <div class="ed-inline-card ed-card-sm" onclick="showPage('stories')">
@@ -737,8 +737,8 @@
     <div class="home-cta-inner">
       <div class="home-cta-eyebrow">Free to start &middot; No credit card</div>
       <h2 class="home-cta-h">Ready to take your career seriously?</h2>
-      <p class="home-cta-sub">Thousands of cybersecurity professionals use InfoSecDeck to land better roles, earn more, and grow faster. Join them.</p>
-      <button class="home-cta-btn" onclick="showPage('pricing');closeAllDrops()">Get Started &rarr;</button>
+      <p class="home-cta-sub">Free career maps, certification guidance and AI-powered tools to help you land your first or next security role.</p>
+      <button class="home-cta-btn" onclick="if(typeof _currentUser!=='undefined'&&_currentUser){showPage('pricing')}else if(typeof openAuthModal==='function'){openAuthModal('signup')}closeAllDrops()">Get Started &rarr;</button>
       <p class="home-cta-fine">Free plan available &middot; Pro from $12.99/mo</p>
     </div>
   </section>
@@ -3789,12 +3789,11 @@
         <div class="pauth-plan-badge pauth-plan-badge--pro">Pro <span class="pauth-plan-price-tag">$12.99/mo</span></div>
         <div class="pauth-plan-price">Everything in Free, plus</div>
         <ul class="pauth-plan-features">
-          <li>Unlimited AI Resume Analysis</li>
+          <li>30 AI resume analyses a month</li>
           <li>Cipher AI career guide: 3 conversations/month</li>
           <li>Full Career Pivot Roadmap</li>
           <li>AI Mock Interviews (voice)</li>
           <li>ATS Job Match Scanner</li>
-          <li>8 ATS-Optimized Templates</li>
           <li>Priority Support</li>
         </ul>
         <div class="pauth-plan-select-btn pauth-plan-select-btn--pro">Start Pro</div>
@@ -3889,7 +3888,7 @@
         <div class="pg-free-price">$0</div>
         <div class="pg-free-period">forever &mdash; no credit card</div>
         <p class="pg-free-desc">The best free cybersecurity career resource on the web.</p>
-        <button class="pg-btn-free" onclick="showPage('home')">Get Started Free</button>
+        <button class="pg-btn-free" onclick="if(typeof _currentUser!=='undefined'&&_currentUser){showPage('home')}else if(typeof openAuthModal==='function'){openAuthModal('signup')}">Get Started Free</button>
       </div>
       <div class="pg-free-features">
         <div class="pg-features-label">What's included</div>
@@ -3904,7 +3903,7 @@
           <li><span class="pg-chk">&#10003;</span>Glossary (130+ terms)</li>
           <li><span class="pg-chk">&#10003;</span>Career Quiz</li>
           <li><span class="pg-chk">&#10003;</span>Wall of Wins community</li>
-          <li><span class="pg-chk">&#10003;</span>3 Resume Templates</li>
+          <li><span class="pg-chk">&#10003;</span>Resume Templates &amp; tips</li>
         </ul>
       </div>
     </div>
@@ -3945,9 +3944,7 @@
           <li><span class="pg-diamond">&#9670;</span><span>Interview Prep Pro<span class="pg-pro-sub">Full Q&amp;A + AI follow-ups</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>ATS Job Match Scanner<span class="pg-pro-sub">JD vs profile % match</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>Cert ROI Calculator<span class="pg-pro-sub">Salary lift per certification</span></span></li>
-          <li><span class="pg-diamond">&#9670;</span><span>8 ATS-Optimized Templates<span class="pg-pro-sub">SOC, Pen Tester, Cloud, GRC&hellip;</span></span></li>
-          <li><span class="pg-diamond">&#9670;</span><span>Skills Gap Visualizer<span class="pg-pro-sub">Current &rarr; target role gap map</span></span></li>
-          <li><span class="pg-diamond">&#9670;</span><span>AI Mock Interview<span class="pg-pro-sub">Unlimited sessions + voice mode</span></span></li>
+          <li><span class="pg-diamond">&#9670;</span><span>AI Mock Interview<span class="pg-pro-sub">Many sessions a month + voice mode (Free: 1)</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>Salary Negotiation Scripts<span class="pg-pro-sub">Role-specific playbooks</span></span></li>
           <li><span class="pg-diamond">&#9670;</span><span>Priority Support<span class="pg-pro-sub">Direct response from the team</span></span></li>
         </ul>
@@ -3987,7 +3984,7 @@
       <div class="otp-card">
         <div class="otp-icon"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg></div>
         <div class="otp-name">Resume Roaster Pro</div>
-        <div class="otp-desc">One deep AI analysis of your resume. Includes ATS score, tone feedback, and rewrite suggestions.</div>
+        <div class="otp-desc">One deep AI analysis of your resume: an overall score and grade, six scored dimensions (including keywords and ATS), feedback quoting your own resume, and a prioritized action list.</div>
         <div class="otp-price">$7.99</div>
         <button class="otp-btn" id="otp-btn-roaster" onclick="startOtpCheckout('roaster')">Buy Now</button>
       </div>
@@ -4321,7 +4318,7 @@
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
 <script src="js/app.js?v=130"></script>
-<script src="js/auth.js?v=25"></script>
+<script src="js/auth.js?v=26"></script>
 
 <!-- AUTH MODAL -->
 <!-- Career Quiz Modal -->

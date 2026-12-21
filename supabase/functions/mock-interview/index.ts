@@ -2,6 +2,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno
 
 const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY')!;
 
+// Monthly cap on evaluate + finalize calls (feature_usage). Free users get one session, so 15 is generous;
+// Pro's 400 covers ~35 full sessions.
+const EVAL_FEATURE = 'mock_eval';
+const EVAL_FREE_LIMIT = 15;
+const EVAL_PRO_LIMIT = 400;
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -103,6 +109,36 @@ Deno.serve(async (req) => {
 
     const { action } = body;
 
+    // evaluate/finalize each cost a Claude call. Require a started session (free users) and cap monthly calls.
+    // Counted after success, like the other AI functions. A session is ~5-10 evaluates + 1 finalize.
+    const monthKey = new Date().toISOString().slice(0, 7);
+    let evalCount = 0;
+    const recordEvalCall = () => supabaseAdmin.from('feature_usage').upsert({
+      user_id: user.id,
+      feature: EVAL_FEATURE,
+      month_key: monthKey,
+      count: evalCount + 1,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id,feature,month_key' });
+    if (action === 'evaluate' || action === 'finalize') {
+      if (!isPro && ((purchases.mock_used as number) || 0) < 1) {
+        return new Response(JSON.stringify({ error: 'Start a mock interview session first.' }), {
+          status: 403, headers: { ...CORS, 'Content-Type': 'application/json' },
+        });
+      }
+      const { data: usageRow } = await supabaseAdmin
+        .from('feature_usage').select('count')
+        .eq('user_id', user.id).eq('feature', EVAL_FEATURE).eq('month_key', monthKey).maybeSingle();
+      evalCount = (usageRow?.count as number) || 0;
+      const limit = isPro ? EVAL_PRO_LIMIT : EVAL_FREE_LIMIT;
+      if (evalCount >= limit) {
+        return new Response(JSON.stringify({
+          error: 'You have reached this month\'s mock interview limit. It resets at the start of next month.',
+          code: 'rate_limit_exceeded', limit, used: evalCount, plan: isPro ? 'pro' : 'free',
+        }), { status: 429, headers: { ...CORS, 'Content-Type': 'application/json' } });
+      }
+    }
+
     // ── START ──────────────────────────────────────────────────────────────────
     if (action === 'start') {
       if (!isPro) {
@@ -157,8 +193,8 @@ Rules:
       const persona = body.persona || 'technical';
       const difficulty = body.difficulty || 'mid';
       const role = body.role || 'SOC Analyst';
-      const question = body.question || '';
-      const answer = body.answer || '';
+      const question = (body.question || '').slice(0, 600);
+      const answer = (body.answer || '').slice(0, 4000);
       const isFollowup = body.isFollowup || false;
       const fillerWordCount = body.fillerWordCount || 0;
 
@@ -191,6 +227,7 @@ Scoring:
 Be honest. A timed-out or blank answer scores 1. isFollowup=${isFollowup} — if true, set follow_up_question to null always.`;
 
       const result = await callClaude(system, `Question: ${question}\n\nAnswer: ${answer}`, 512);
+      await recordEvalCall();
       return new Response(JSON.stringify(result), {
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
@@ -202,7 +239,11 @@ Be honest. A timed-out or blank answer scores 1. isFollowup=${isFollowup} — if
       const difficulty = body.difficulty || 'mid';
       const role = body.role || 'SOC Analyst';
       const mode = body.mode || 'text';
-      const qaHistory = body.qaHistory || [];
+      const qaHistory = (body.qaHistory || []).slice(0, 12).map((qa) => ({
+        ...qa,
+        question: String(qa.question || '').slice(0, 600),
+        answer: String(qa.answer || '').slice(0, 4000),
+      }));
       const isVoice = mode === 'voice';
 
       const personaStyle = PERSONA_STYLES[persona] || PERSONA_STYLES.technical;
@@ -241,6 +282,7 @@ Based on all their answers, generate a final interview scorecard. Return ONLY va
 Hire thresholds: 8+ avg → Strong Hire; 6–7.9 → Hire; 4–5.9 → Hold; <4 → No Hire. Use overall_score, not just the average.`;
 
       const result = await callClaude(system, `Full Q&A:\n\n${historyText}`, 1024) as Record<string, unknown>;
+      await recordEvalCall();
 
       // Persist to saved_analyses
       supabaseAdmin.from('saved_analyses').insert({
