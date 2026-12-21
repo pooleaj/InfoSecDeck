@@ -1627,6 +1627,7 @@ function _renderBlogAdminPanel() {
         +'<div class="abp-meta">'+p.date_label+' · '+p.tag+' · '+(p.published?'<span style="color:var(--gn);">Published</span>':'<span style="color:var(--mt);">Draft</span>')+'</div></div>'
         +'<div class="abp-actions">'
         +liBtn
+        +'<button onclick="setBlogPublished(\''+p.id+'\','+(p.published?'false':'true')+')" class="abp-btn '+(p.published?'':'abp-btn-pub')+'">'+(p.published?'Unpublish':'Publish')+'</button>'
         +'<button onclick="openBlogEditor(\''+p.id+'\')" class="abp-btn">Edit</button>'
         +'<button onclick="deleteBlogPost(\''+p.id+'\',\''+p.title.replace(/'/g,"\\'")+'\')" class="abp-btn abp-btn-del">Delete</button>'
         +'</div></div>';
@@ -1700,6 +1701,17 @@ function saveBlogPost() {
     if (res.error) { showToast('Error: '+res.error.message); return; }
     showToast(id ? 'Post updated!' : 'Post published!');
     closeBlogEditor();
+    _renderBlogAdminPanel();
+    _sb.from('blog_posts').select('*').eq('published',true).order('created_at',{ascending:false}).then(function(r){
+      if (!r.error && r.data) { _dbPosts = r.data; _renderBlogGrid(); }
+    });
+  });
+}
+
+function setBlogPublished(id, published) {
+  _sb.from('blog_posts').update({published:published,updated_at:new Date().toISOString()}).eq('id',id).then(function(res) {
+    if (res.error) { showToast('Error: '+res.error.message); return; }
+    showToast(published ? 'Post published!' : 'Post unpublished.');
     _renderBlogAdminPanel();
     _sb.from('blog_posts').select('*').eq('published',true).order('created_at',{ascending:false}).then(function(r){
       if (!r.error && r.data) { _dbPosts = r.data; _renderBlogGrid(); }
