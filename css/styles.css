@@ -3906,7 +3906,7 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 .pricing-otp{margin-bottom:60px;text-align:left;}
 .pricing-otp-hd{font-size:1.2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:8px;}
 .pricing-otp-sub{font-size:.82rem;color:var(--mt);margin-bottom:20px;}
-.otp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.otp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
 .otp-card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px;}
 .otp-icon{font-size:1.6rem;}
 .otp-name{font-weight:800;font-size:.95rem;letter-spacing:-.02em;}

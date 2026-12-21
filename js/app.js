@@ -5292,8 +5292,7 @@ var STRIPE_PRICES = {
   yearly:             'price_1T8UAKHcMBLR0w0VBxhH5k5z',
   lifetime:           'price_1T8UAgHcMBLR0w0VjT843Qf3',
   otp_roaster:        'price_1T8UB2HcMBLR0w0V6zEq40cr',
-  otp_pivot:          'price_1T8UBKHcMBLR0w0Vf3DPKW0D',
-  otp_templates:      'price_1T8UBgHcMBLR0w0VrstMUJCz'
+  otp_pivot:          'price_1T8UBKHcMBLR0w0Vf3DPKW0D'
 };
 
 var EDGE_BASE = 'https://eaynqvgeqdnaswwuwbha.supabase.co/functions/v1';
