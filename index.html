@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=55">
+<link rel="stylesheet" href="css/styles.css?v=59">
 </head>
 <body>
 <!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
@@ -2371,7 +2371,7 @@
   <!-- Pro upsell (shown to free users after using daily briefing) -->
   <div id="news-pro-upsell" style="display:none;margin-top:32px;background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);border-radius:14px;padding:24px;text-align:center;">
     <div style="font-weight:700;margin-bottom:6px;">Want to refresh anytime?</div>
-    <div style="color:var(--ts);font-size:.88rem;margin-bottom:16px;">Free accounts get one briefing per day. Upgrade to Pro for unlimited refreshes and deeper analysis.</div>
+    <div style="color:var(--ts);font-size:.88rem;margin-bottom:16px;">Free accounts get one briefing per day. Upgrade to Pro for more refreshes and deeper analysis.</div>
     <button class="nb-gen-btn" onclick="showPage('pricing')">Upgrade to Pro →</button>
   </div>
 </div>
@@ -3532,6 +3532,7 @@
       <li><svg class="ic ic-message-square" aria-hidden="true"><use href="#i-message-square"/></svg> One question at a time, with follow-ups</li>
       <li><svg class="ic ic-map" aria-hidden="true"><use href="#i-map"/></svg> A saved plan you can come back to</li>
     </ul>
+    <div class="cx-known" id="cx-known" style="display:none"></div>
     <div class="cx-cta-row">
       <button type="button" class="hero-btn-quiz" id="cx-start" onclick="cxStart()">Start the conversation</button>
       <button type="button" class="hero-btn-explore" id="cx-resume" style="display:none" onclick="cxResume()">Continue where you left off</button>
@@ -4319,7 +4320,7 @@
 <script src="data/ladder.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=119"></script>
+<script src="js/app.js?v=129"></script>
 <script src="js/auth.js?v=25"></script>
 
 <!-- AUTH MODAL -->

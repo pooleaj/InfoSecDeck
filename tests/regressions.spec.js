@@ -328,12 +328,13 @@ function cipherMock(page, opts = {}) {
     starter_cert: { id: 'sec-plus', name: 'CompTIA Security+', reason: 'It is the common first cert.' },
     plan: [{ when: 'Weeks 1-4', focus: 'Foundations', actions: ['Study networking'] }, { when: 'Weeks 5-8', focus: 'Lab', actions: ['Build a SIEM lab'] }, { when: 'Weeks 9-12', focus: 'Apply', actions: ['Apply to roles'] }],
     reality_check: ['Six hours a week is slow but workable.'], open_questions: [],
+    profile_suggestions: { current_role: 'Help desk technician', target_role: 'SOC Analyst (Tier 1)', experience: '2', bio: 'Help desk tech moving toward SOC work.' },
   };
   let turns = 0;
   return page.route('**/functions/v1/career-advisor', async (route) => {
     const body = JSON.parse(route.request().postData() || '{}'); calls.push(body.action);
     const reply = (obj, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(obj) });
-    if (body.action === 'status') return reply({ usage: { used: 0, limit: 1, remaining: 1, plan: 'free' }, active: null, latest: opts.latest || null });
+    if (body.action === 'status') return reply({ usage: { used: 0, limit: 1, remaining: 1, plan: 'free' }, active: null, latest: opts.latest || null, profile_hint: opts.hint || null });
     if (body.action === 'start') return reply({ session: { id: 's1', part: 1, user_turns: 0, can_finish: false, messages: [{ role: 'assistant', content: 'Hi, I am Cipher.' }] }, usage: { used: 1, limit: 1, remaining: 0, plan: 'free' } });
     if (body.action === 'message') { turns++; return reply({ reply: 'Reply ' + turns, part: Math.min(4, turns), complete: turns >= 2, user_turns: turns, can_finish: turns >= 1 }); }
     if (body.action === 'finish') return reply({ result, session_id: 's1' });
@@ -388,4 +389,61 @@ test('cipher: the "not sure yet" door offers both the quiz and Cipher', async ({
   await page.evaluate(() => heroDoor('unsure'));
   await page.locator('.cx-choice--rec').click();
   await expect(page.locator('#page-cipher')).toBeVisible();
+});
+
+test('cipher: the chat fills the screen and bubbles stack up from the composer', async ({ page }) => {
+  const fatals = await load(page);
+  await cipherMock(page, { hint: { current_role: 'IAM Engineer', experience_label: '3 to 6 years', target_role: '' } });
+  await fakeSignIn(page);
+  await page.evaluate(() => showPage('cipher'));
+  await expect(page.locator('#cx-known')).toContainText('IAM Engineer');
+  await page.click('#cx-start');
+  await expect(page.locator('.cx-msg--bot')).toHaveCount(1);
+  const m = await page.evaluate(() => {
+    const log = document.getElementById('cx-log').getBoundingClientRect();
+    const msg = document.querySelector('.cx-msg').getBoundingClientRect();
+    const comp = document.querySelector('.cx-composer').getBoundingClientRect();
+    return { gapToBottom: log.bottom - msg.bottom, msgTop: msg.top - log.top, logH: log.height, compBottom: comp.bottom, vh: window.innerHeight };
+  });
+  expect(m.gapToBottom).toBeLessThan(30);        // the first message sits at the bottom of the log, not the top
+  expect(m.msgTop).toBeGreaterThan(m.logH / 3);  // with empty space above it
+  expect(m.compBottom).toBeLessThanOrEqual(m.vh); // the composer is on screen without scrolling the page
+  expect(fatals).toEqual([]);
+});
+
+test('cipher: the plan can prefill the profile, and nothing is saved until the member saves', async ({ page }) => {
+  const fatals = await load(page);
+  await cipherMock(page, { latest: null });
+  await fakeSignIn(page);
+  await page.evaluate(() => { window._syncFromDB = function () {}; window.syncProfileToDB = function () {}; window.syncCertProgressToDB = function () {}; localStorage.removeItem('isd_profile'); localStorage.removeItem('isd_cert_prog'); });
+  await page.evaluate(() => showPage('cipher'));
+  await page.click('#cx-start');
+  await page.fill('#cx-input', 'a'); await page.click('#cx-send');
+  await page.fill('#cx-input', 'b'); await page.click('#cx-send');
+  await expect(page.locator('#cx-result')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('.cx-save')).toContainText('Target role');
+  await expect(page.locator('.cx-save')).toContainText('Cert tracker');
+  await page.evaluate(() => { document.getElementById('profile-auth-content').style.display = 'block'; });
+  await page.locator('.cx-save .cx-btn--pri').click();
+  await expect(page.locator('#page-profile')).toBeVisible();
+  await expect(page.locator('#pf-target-role')).toHaveValue('SOC Analyst (Tier 1)');
+  await expect(page.locator('#pf-current-role')).toHaveValue('Help desk technician');
+  await expect(page.locator('#pf-exp')).toHaveValue('2');
+  await expect(page.locator('#cx-prefill-banner')).toBeVisible();
+  // not saved yet
+  expect(await page.evaluate(() => loadProfile().targetRole || '')).toBe('');
+  // discard restores the stored (empty) values
+  await page.locator('#cx-prefill-banner .cx-btn').click();
+  await expect(page.locator('#pf-target-role')).toHaveValue('');
+  // do it again and save
+  await page.evaluate(() => showPage('cipher'));
+  await page.evaluate(() => cxShowLast());
+  await page.locator('.cx-save .cx-btn--pri').click();
+  await expect(page.locator('#pf-target-role')).toHaveValue('SOC Analyst (Tier 1)');
+  await page.fill('#pf-username', 'cipher_tester');
+  await page.locator('.pf-save-btn').click();
+  expect(await page.evaluate(() => loadProfile().targetRole)).toBe('SOC Analyst (Tier 1)');
+  expect(await page.evaluate(() => getCertProgress()['sec-plus'])).toBe('planned');
+  await expect(page.locator('#cx-prefill-banner')).toHaveCount(0);
+  expect(fatals).toEqual([]);
 });

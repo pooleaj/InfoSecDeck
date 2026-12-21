@@ -80,6 +80,11 @@ Don't introduce emoji that aren't in the map (they'd render as text emoji). Typo
   (`feature_usage`, feature `advisor`, counted at start). Turns run on `CLAUDE_MODEL_FAST` (thinking disabled), the
   recommendation on `CLAUDE_MODEL_SMART`. It reads `data/domains.js`, `roles.js`, `certs.js` from infosecdeck.com so it
   can only recommend paths and certs that exist on the site. The assistant is always an AI career guide, never a counselor.
+  Members are met where they are: on `start` the function reads their profile (current role, experience, target role,
+  certs held or in progress), stores a snapshot in `advisor_sessions.context` (migration `20261222_advisor_context.sql`),
+  writes a personal opening, and feeds it to every turn and the synthesis (`stage`: starting | experienced). The result
+  carries `profile_suggestions`; the client (`cxPrefillProfile`) fills the profile form for review, and nothing is saved
+  until the member presses Save profile. The chat panel is bottom-anchored (`#cx-chat`, `.cx-log > :first-child { margin-top: auto }`).
 - AI/paid features are rate-limited (`feature_usage`: free 3/mo, pro 30/mo). Don't call
   Claude before checking the limit; return `_usageInfo` on success.
 

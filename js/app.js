@@ -5026,7 +5026,7 @@ function generateRoadmap() {
       var usageEl = document.getElementById('crw-usage-meter');
       if (usageEl && res.data._usageInfo) {
         var ui = res.data._usageInfo;
-        usageEl.textContent = ui.remaining + ' roadmap' + (ui.remaining !== 1 ? 's' : '') + ' remaining this month' + (res.data.is_pro ? ' (Pro)' : ' \u2014 upgrade for unlimited');
+        usageEl.textContent = ui.remaining + ' roadmap' + (ui.remaining !== 1 ? 's' : '') + ' remaining this month' + (res.data.is_pro ? ' (Pro)' : ' \u2014 Pro has a higher monthly limit');
         usageEl.style.display = 'block';
       }
       renderRoadmap(res.data);
@@ -6219,7 +6219,7 @@ function _renderOtpUsage(product, limit) {
   }
   var color = remaining <= 1 ? 'var(--rd)' : remaining <= 2 ? 'var(--am)' : 'var(--lb)';
   existing.innerHTML = '<span style="color:' + color + ';font-weight:700;">' + remaining + ' of ' + limit + ' uses remaining</span>'
-    + (remaining === 0 ? ' &mdash; <a onclick="showPage(\'pricing\')" style="color:var(--lb);cursor:pointer;">Upgrade to Pro for unlimited</a>' : '');
+    + (remaining === 0 ? ' &mdash; <a onclick="showPage(\'pricing\')" style="color:var(--lb);cursor:pointer;">Upgrade to Pro for a higher limit</a>' : '');
 }
 
 _pageInits.roaster = (function(_orig) {
@@ -7038,9 +7038,9 @@ function _updateMockFreeNote() {
   var note = document.getElementById('mock-free-note');
   if (!note) return;
   if (_isPro()) {
-    note.innerHTML = '<span class="mock-pro-note">✓ Pro — unlimited sessions</span>';
+    note.innerHTML = '<span class="mock-pro-note">✓ Pro — many sessions a month</span>';
   } else {
-    note.innerHTML = '<span class="mock-free-info">Free plan includes <strong>1 session</strong>. <a class="mock-upgrade-link" onclick="showPage(\'pricing\')">Upgrade to Pro</a> for unlimited.</span>';
+    note.innerHTML = '<span class="mock-free-info">Free plan includes <strong>1 session</strong>. <a class="mock-upgrade-link" onclick="showPage(\'pricing\')">Upgrade to Pro</a> for many more.</span>';
   }
 }
 
@@ -9466,6 +9466,7 @@ async function cxLoadStatus() {
   var usage = _cxEl('cx-usage'), start = _cxEl('cx-start'), resume = _cxEl('cx-resume'), last = _cxEl('cx-last');
   if (!usage) return;
   resume.style.display = 'none'; last.style.display = 'none'; start.disabled = false;
+  _cxShowKnown(null);
   if (!_cxSignedIn()) {
     start.textContent = 'Create a free account to start';
     usage.textContent = 'A free account is required. Free accounts get 1 conversation a month; Pro gets 3.';
@@ -9476,6 +9477,7 @@ async function cxLoadStatus() {
   var r = await _cxCall({ action: 'status' });
   if (!r.ok) { usage.textContent = 'Cipher is unavailable right now. Please try again shortly.'; return; }
   _cx.usage = r.data.usage; _cx.active = r.data.active; _cx.latest = r.data.latest;
+  _cxShowKnown(r.data.profile_hint, !!r.data.active);
   var u = r.data.usage;
   usage.textContent = '';
   var strong = _cxMk('strong', '', u.remaining + ' of ' + u.limit);
@@ -9502,6 +9504,16 @@ async function cxStart() {
     cxOpenChat(r.data.session);
   } finally { _cx.busy = false; }
 }
+function _cxShowKnown(h, resuming) {
+  var el = _cxEl('cx-known'); if (!el) return;
+  el.textContent = '';
+  var bits = h ? [h.current_role, h.experience_label ? h.experience_label + ' of experience' : '', h.target_role ? 'aiming for ' + h.target_role : ''].filter(Boolean) : [];
+  if (!bits.length || resuming) { el.style.display = 'none'; return; }
+  el.appendChild(_cxMk('strong', '', 'Cipher will start from your profile: '));
+  el.appendChild(document.createTextNode(bits.join(' \u00b7 ') + '. '));
+  var a = _cxMk('a', '', 'Out of date? Update your profile first.'); a.href = '#'; a.onclick = function (e) { e.preventDefault(); showPage('profile'); };
+  el.appendChild(a); el.style.display = '';
+}
 function cxResume() { if (_cx.active) cxOpenChat(_cx.active); }
 function cxOpenChat(session) {
   _cx.id = session.id; _cx.turns = session.user_turns || 0;
@@ -9511,6 +9523,7 @@ function cxOpenChat(session) {
   _cxError('');
   _cxEl('cx-finish-early').style.display = session.can_finish ? '' : 'none';
   cxShow('chat');
+  log.scrollTop = log.scrollHeight;
   var inp = _cxEl('cx-input'); inp.value = ''; setTimeout(function () { inp.focus(); }, 80);
 }
 function _cxAppend(who, text) {
@@ -9601,7 +9614,8 @@ function cxRenderResult(res) {
   root.appendChild(_cxMk('div', 'cx-sum', res.summary || ''));
   if (res.confidence === 'low') root.appendChild(_cxMk('p', 'cx-note', 'Cipher did not get a lot to go on, so treat this as a starting point. You can always take the quiz to compare.'));
 
-  root.appendChild(_cxMk('div', 'cx-sec', 'Your best-fit paths'));
+  var exper = res.stage === 'experienced';
+  root.appendChild(_cxMk('div', 'cx-sec', exper ? 'Your best next moves' : 'Your best-fit paths'));
   var paths = _cxMk('div', 'cx-paths');
   (res.top_paths || []).forEach(function (p, i) {
     var c = _cxMk('div', 'cx-path');
@@ -9609,10 +9623,10 @@ function cxRenderResult(res) {
     top.appendChild(_cxMk('div', 'cx-path-n', (i + 1) + '. ' + p.domain_name));
     top.appendChild(_cxMk('span', 'cx-pill cx-pill--' + p.strength, p.strength === 'strong' ? 'Strong fit' : p.strength === 'possible' ? 'Worth a look' : 'Good fit'));
     c.appendChild(top);
-    if (p.role_title) c.appendChild(_cxMk('div', 'cx-path-role', 'Starting point: ' + p.role_title));
+    if (p.role_title) c.appendChild(_cxMk('div', 'cx-path-role', (exper ? 'Next role: ' : 'Starting point: ') + p.role_title));
     if (p.why && p.why.length) c.appendChild(_cxList(p.why));
     if (p.watch_outs && p.watch_outs.length) c.appendChild(_cxList(p.watch_outs, 'cx-ul--warn'));
-    if (p.first_roles && p.first_roles.length) c.appendChild(_cxMk('div', 'cx-note', 'Common first roles: ' + p.first_roles.join(', ')));
+    if (p.first_roles && p.first_roles.length) c.appendChild(_cxMk('div', 'cx-note', (exper ? 'Roles to aim for: ' : 'Common first roles: ') + p.first_roles.join(', ')));
     var act = _cxMk('div', 'cx-path-actions');
     var explore = _cxMk('button', 'cx-btn cx-btn--pri', 'Explore this path'); explore.type = 'button'; explore.onclick = function () { showDomain(p.domain_id); };
     act.appendChild(explore);
@@ -9622,7 +9636,7 @@ function cxRenderResult(res) {
   root.appendChild(paths);
 
   if (res.starter_cert) {
-    root.appendChild(_cxMk('div', 'cx-sec', 'A good first cert'));
+    root.appendChild(_cxMk('div', 'cx-sec', exper ? 'A good next cert' : 'A good first cert'));
     var cc = _cxMk('div', 'cx-cert');
     cc.appendChild(_cxMk('div', 'cx-cert-n', res.starter_cert.name));
     cc.appendChild(_cxMk('div', 'cx-cert-r', res.starter_cert.reason || ''));
@@ -9642,6 +9656,8 @@ function cxRenderResult(res) {
   if (res.reality_check && res.reality_check.length) { root.appendChild(_cxMk('div', 'cx-sec', 'A realistic note')); root.appendChild(_cxList(res.reality_check)); }
   if (res.open_questions && res.open_questions.length) { root.appendChild(_cxMk('div', 'cx-sec', 'Worth exploring next')); root.appendChild(_cxList(res.open_questions)); }
 
+  _cxRenderSaveCard(root, res);
+
   var foot = _cxMk('div', 'cx-foot');
   var quiz = _cxMk('button', 'cx-btn', 'Compare with the quiz'); quiz.type = 'button'; quiz.onclick = function () { showPage('home'); openHomeQuiz(); };
   var home = _cxMk('button', 'cx-btn', 'Back to home'); home.type = 'button'; home.onclick = function () { showPage('home'); };
@@ -9656,6 +9672,129 @@ function cxOnAuthChange() {
   if (_cx.pendingStart && _cxSignedIn()) { _cx.pendingStart = false; setTimeout(cxStart, 400); }
 }
 _pageInits.cipher = function () { cxShow('intro'); cxLoadStatus(); };
+
+// ── Cipher plan -> profile (review-then-save; nothing is written until the member presses Save profile) ──
+function _cxPrefillFrom(res) {
+  var sug = (res && res.profile_suggestions) || {}, p = loadProfile(), fields = {}, rows = [];
+  var expLabels = { '0': 'Student / No experience', '1': 'Less than 1 year', '2': '1–3 years', '4': '3–6 years', '6': '6–10 years', '10': '10+ years' };
+  var target = sug.target_role || ((res.top_paths || [])[0] || {}).role_title || '';
+  if (target && target !== p.targetRole) { fields.targetRole = target; rows.push({ label: 'Target role', value: target, note: p.targetRole ? 'replaces “' + p.targetRole + '”' : '' }); }
+  if (sug.current_role && !p.currentRole) { fields.currentRole = sug.current_role; rows.push({ label: 'Current role', value: sug.current_role, note: '' }); }
+  if (sug.experience && expLabels[sug.experience] && !p.exp) { fields.exp = sug.experience; rows.push({ label: 'Experience', value: expLabels[sug.experience], note: '' }); }
+  if (sug.bio && !p.bio) { fields.bio = sug.bio; rows.push({ label: 'Bio', value: sug.bio, note: '' }); }
+  var cert = null;
+  if (res.starter_cert && res.starter_cert.id && !getCertProgress()[res.starter_cert.id]) {
+    cert = { id: res.starter_cert.id, name: res.starter_cert.name };
+    rows.push({ label: 'Cert tracker', value: cert.name + ' as planned', note: '' });
+  }
+  return { fields: fields, cert: cert, rows: rows };
+}
+function _cxRenderSaveCard(root, res) {
+  var pf = _cxPrefillFrom(res);
+  if (!pf.rows.length) return;
+  root.appendChild(_cxMk('div', 'cx-sec', 'Add this to your profile'));
+  var card = _cxMk('div', 'cx-save');
+  card.appendChild(_cxMk('p', 'cx-save-lead', 'Cipher can fill in your profile from what you said. You review everything first, and nothing is saved until you press Save profile.'));
+  var dl = _cxMk('dl', 'cx-save-rows');
+  pf.rows.forEach(function (r) {
+    dl.appendChild(_cxMk('dt', '', r.label));
+    var dd = _cxMk('dd', '', r.value);
+    if (r.note) dd.appendChild(_cxMk('span', 'cx-save-note', ' (' + r.note + ')'));
+    dl.appendChild(dd);
+  });
+  card.appendChild(dl);
+  var b = _cxMk('button', 'cx-btn cx-btn--pri', 'Review in my profile'); b.type = 'button'; b.onclick = function () { cxPrefillProfile(res); };
+  card.appendChild(b); root.appendChild(card);
+}
+function cxPrefillProfile(res) {
+  var pf = _cxPrefillFrom(res);
+  if (!pf.rows.length) { showToast('Your profile already matches this plan.'); showPage('profile'); return; }
+  window._cxPending = pf;
+  showPage('profile');
+}
+var _CX_FIELD_IDS = { targetRole: 'pf-target-role', currentRole: 'pf-current-role', exp: 'pf-exp', bio: 'pf-bio' };
+var _CX_FIELD_NAMES = { targetRole: 'target role', currentRole: 'current role', exp: 'experience', bio: 'bio' };
+function _cxClearPrefillMarks() {
+  Object.keys(_CX_FIELD_IDS).forEach(function (k) { var el = document.getElementById(_CX_FIELD_IDS[k]); if (el) el.classList.remove('cx-prefilled'); });
+  var b = document.getElementById('cx-prefill-banner'); if (b) b.remove();
+}
+function cxApplyPrefill() {
+  var pend = window._cxPending, host = document.getElementById('profile-auth-content');
+  if (!pend || !host) return;
+  var names = [];
+  Object.keys(pend.fields).forEach(function (k) {
+    var el = document.getElementById(_CX_FIELD_IDS[k]); if (!el) return;
+    el.value = pend.fields[k]; el.classList.add('cx-prefilled'); names.push(_CX_FIELD_NAMES[k]);
+  });
+  var banner = document.getElementById('cx-prefill-banner');
+  if (!banner) {
+    banner = _cxMk('div', 'cx-prefill'); banner.id = 'cx-prefill-banner'; banner.setAttribute('role', 'status');
+    banner.appendChild(_cxMk('div', 'cx-prefill-t', 'Filled in from your Cipher plan'));
+    var txt = _cxMk('div', 'cx-prefill-d'); txt.id = 'cx-prefill-d'; banner.appendChild(txt);
+    if (pend.cert) {
+      var lab = _cxMk('label', 'cx-prefill-cert'); var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'cx-prefill-cert'; cb.checked = true;
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' Also mark ' + pend.cert.name + ' as planned in my cert tracker')); banner.appendChild(lab);
+    }
+    var d = _cxMk('button', 'cx-btn', 'Discard suggestions'); d.type = 'button'; d.onclick = cxDiscardPrefill; banner.appendChild(d);
+    host.insertBefore(banner, host.firstChild);
+    var card = document.getElementById('cx-profile-card'); if (card) card.style.display = 'none';
+  }
+  var t = document.getElementById('cx-prefill-d');
+  if (t) t.textContent = (names.length ? 'Updated in the form below: ' + names.join(', ') + '. ' : '') + 'Review and edit them, then press Save profile. Nothing is saved yet.';
+}
+function cxDiscardPrefill() {
+  var pend = window._cxPending, stored = loadProfile();
+  // initProfile() only fills fields that have a stored value, so put every prefilled field back by hand
+  if (pend) Object.keys(pend.fields).forEach(function (k) { var el = document.getElementById(_CX_FIELD_IDS[k]); if (el) el.value = stored[k] || ''; });
+  window._cxPending = null; _cxClearPrefillMarks();
+  var card = document.getElementById('cx-profile-card'); if (card) card.style.display = '';
+  if (typeof initProfile === 'function') initProfile();
+}
+(function () {
+  var _init = initProfile;
+  initProfile = function () { var r = _init.apply(this, arguments); cxApplyPrefill(); cxEnsureProfileCard(); return r; };
+  var _save = saveProfile;
+  saveProfile = function () {
+    var pend = window._cxPending;
+    var r = _save.apply(this, arguments);
+    if (pend) {
+      var cb = document.getElementById('cx-prefill-cert');
+      if (pend.cert && cb && cb.checked) {
+        var prog = getCertProgress();
+        if (!prog[pend.cert.id]) { prog[pend.cert.id] = 'planned'; saveCertProgress(prog); if (typeof syncCertProgressToDB === 'function') syncCertProgressToDB(pend.cert.id, 'planned'); }
+      }
+      window._cxPending = null; _cxClearPrefillMarks();
+      var card = document.getElementById('cx-profile-card'); if (card) card.style.display = '';
+    }
+    return r;
+  };
+})();
+// an account-level entry point: the member's latest finished plan, read straight from their own advisor_sessions rows
+function cxEnsureProfileCard() {
+  var host = document.getElementById('profile-auth-content');
+  if (!host || typeof _sb === 'undefined' || !_sb || typeof _currentUser === 'undefined' || !_currentUser) return;
+  if (_cx.cardAt && Date.now() - _cx.cardAt < 30000) { _cxDrawProfileCard(); return; }
+  _cx.cardAt = Date.now();
+  Promise.resolve(_sb.from('advisor_sessions').select('id,result,completed_at').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1).maybeSingle())
+    .then(function (r) { if (r && r.data && r.data.result) { _cx.latest = { id: r.data.id, result: r.data.result, completed_at: r.data.completed_at }; } _cxDrawProfileCard(); })
+    .catch(function () {});
+}
+function _cxDrawProfileCard() {
+  var host = document.getElementById('profile-auth-content'), l = _cx.latest;
+  var card = document.getElementById('cx-profile-card');
+  if (!host || !l || !l.result) { if (card) card.remove(); return; }
+  if (!card) { card = _cxMk('div', 'cx-prefill cx-prefill--card'); card.id = 'cx-profile-card'; host.insertBefore(card, host.firstChild); }
+  card.textContent = '';
+  var when = l.completed_at ? new Date(l.completed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  var top = ((l.result.top_paths || [])[0] || {}).domain_name || '';
+  card.appendChild(_cxMk('div', 'cx-prefill-t', 'Your Cipher plan' + (when ? ' · ' + when : '')));
+  card.appendChild(_cxMk('div', 'cx-prefill-d', (top ? 'Top path: ' + top + '. ' : '') + 'Fill in your profile from what Cipher heard.'));
+  var pf = _cxPrefillFrom(l.result), row = _cxMk('div', 'cx-prefill-row');
+  if (pf.rows.length) { var a = _cxMk('button', 'cx-btn cx-btn--pri', 'Fill in my profile'); a.type = 'button'; a.onclick = function () { cxPrefillProfile(l.result); }; row.appendChild(a); }
+  var v = _cxMk('button', 'cx-btn', 'View my plan'); v.type = 'button'; v.onclick = function () { showPage('cipher'); cxRenderResult(l.result); }; row.appendChild(v);
+  card.appendChild(row);
+  card.style.display = window._cxPending ? 'none' : '';
+}
 (function () {
   var inp = _cxEl('cx-input');
   if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); cxSend(); } });
