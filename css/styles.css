@@ -488,10 +488,13 @@ nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:9000;backgroun
 .rvw-star:hover,.rvw-star.active{opacity:1;transform:scale(1.15);}
 .rvw-textarea{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;color:var(--tx);font-family:var(--fd);font-size:.85rem;outline:none;resize:vertical;min-height:90px;transition:border-color .15s;line-height:1.6;}
 .rvw-textarea:focus{border-color:rgba(255,255,255,.14);}
-.rvw-name-row{display:flex;gap:12px;margin-bottom:16px;margin-top:12px;}
-.rvw-input{flex:1;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:10px 13px;color:var(--tx);font-family:var(--fd);font-size:.82rem;outline:none;transition:border-color .15s;}
+.rvw-name-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;margin-top:12px;}
+.rvw-input{flex:1 1 200px;min-width:0;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:10px 13px;color:var(--tx);font-family:var(--fd);font-size:.82rem;outline:none;transition:border-color .15s;}
 .rvw-input:focus{border-color:rgba(255,255,255,.14);}
 .rvw-input::placeholder{color:var(--dm);}
+/* Phish or Fish: email viewer beside the inbox on desktop, stacked on phones */
+.phish-grid{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start;}
+@media(max-width:700px){.phish-grid{grid-template-columns:1fr;}}
 .rvw-cat-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
 .rvw-cat{font-family:var(--fm);font-size:.56rem;text-transform:uppercase;letter-spacing:.1em;padding:5px 12px;border-radius:20px;border:1px solid var(--bd);color:var(--mt);cursor:pointer;transition:all .15s;}
 .rvw-cat:hover{border-color:rgba(255,255,255,.12);color:var(--tx);}
@@ -948,6 +951,8 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 
 .dch3,.dch3 *{box-sizing:border-box;}
 .tc .dcg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px;}
+/* this rule outranks the generic .dcg mobile rules above, so repeat them: 4 columns clipped the names on phones */
+@media(max-width:800px){.tc .dcg{grid-template-columns:repeat(2,1fr);}}
 .dch3{background:var(--sf2);border:1px solid var(--accent,var(--bd));border-radius:12px;padding:14px;cursor:default;transition:all .2s;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;}
 .dch3::before{content:'';position:absolute;inset:0;background:var(--glow,transparent);pointer-events:none;opacity:0;transition:opacity .25s;}
 .dch3:hover::before{opacity:1;}
