@@ -2793,6 +2793,8 @@ var _jobFilter = 'all';
 var _jobDomainFilter = 'all';
 var _jobSearchQuery = '';
 var _jobsCache = [];
+var _jobsById = {};
+var _jobLocFilter = 'all';
 var _jdCurrentJob = null;
 var _jdPendingJobId = null;
 
@@ -2805,7 +2807,21 @@ var DOMAIN_SKILL_MAP = {
   'AppSec':  ['DevSecOps', 'OWASP'],
 };
 
-function _detectJobDomain(skills) {
+// The title is a far stronger signal than a keyword that appears somewhere in the description,
+// so it wins; detected skills are the fallback.
+var DOMAIN_TITLE_PATTERNS = [
+  ['Pentest', /pentest|penetration|red team|offensive|ethical hack|exploit/i],
+  ['AppSec',  /application security|appsec|product security|devsecops|software security|secure (software|code)/i],
+  ['Cloud',   /cloud/i],
+  ['IAM',     /\biam\b|identity|access management|\bpam\b/i],
+  ['GRC',     /\bgrc\b|compliance|governance|risk|audit|privacy|policy/i],
+  ['SOC',     /\bsoc\b|security operations|incident|threat|detection|\bdfir\b|forensic|malware|analyst/i],
+];
+
+function _detectJobDomain(skills, title) {
+  for (var p = 0; p < DOMAIN_TITLE_PATTERNS.length; p++) {
+    if (DOMAIN_TITLE_PATTERNS[p][1].test(title || '')) return DOMAIN_TITLE_PATTERNS[p][0];
+  }
   if (!skills || !skills.length) return 'General';
   for (var domain in DOMAIN_SKILL_MAP) {
     var domSkills = DOMAIN_SKILL_MAP[domain];
@@ -2860,6 +2876,8 @@ async function loadJobs() {
     // Hide listings older than 45 days so a stalled ingest never shows dead jobs as current.
     var _cutoff = Date.now() - 45 * 24 * 3600 * 1000;
     _jobsCache = (res.data || []).filter(function(j){ var t = Date.parse(j.created_at); return !t || t >= _cutoff; });
+    _jobsById = {};
+    _jobsCache.forEach(function(j){ _jobsById[j.id] = j; });
     if (_jobsCache.length === 0) {
       if (empty) { empty.textContent = 'The job feed is being refreshed. New listings will appear here soon.'; empty.style.display = 'flex'; }
     } else {
@@ -2881,9 +2899,11 @@ function _jobMatchesFilter(job) {
   if (_jobFilter === 'entry' && !/analyst i\b|junior|entry|associate|tier 1/.test(text)) return false;
   if (_jobFilter === 'mid' && !/analyst ii|mid|intermediate|engineer(?! manager)|specialist/.test(text)) return false;
   if (_jobFilter === 'senior' && !/senior|sr\.|lead|principal|staff|architect|manager|director/.test(text)) return false;
+  // Location filter
+  if (_jobLocFilter === 'remote' && !job.is_remote && job.location_type !== 'remote') return false;
   // Domain filter
   if (_jobDomainFilter !== 'all') {
-    var jobDomain = _detectJobDomain(job.skills_detected || []);
+    var jobDomain = _detectJobDomain(job.skills_detected || [], job.title);
     if (jobDomain !== _jobDomainFilter) return false;
   }
   // Search filter
@@ -2906,18 +2926,20 @@ function renderJobListings(jobs) {
   }
   if (empty) empty.style.display = 'none';
   list.innerHTML = filtered.map(function(job) {
-    var domain = _detectJobDomain(job.skills_detected || []);
+    var domain = _detectJobDomain(job.skills_detected || [], job.title);
     var levelLabel = _jobLevelLabel(job.title);
-    var sal = (job.salary_min && job.salary_max)
-      ? '$' + Math.round(job.salary_min/1000) + 'k\u2013$' + Math.round(job.salary_max/1000) + 'k'
-      : (job.salary_min ? '$' + Math.round(job.salary_min/1000) + 'k+' : '');
+    var sal = _jobSalaryLabel(job);
+    var loc = _jobLocLabel(job);
     var skillTags = (job.skills_detected || []).slice(0, 3).map(function(s){
-      return '<span class="jr-skill">' + s + '</span>';
+      return '<span class="jr-skill">' + escHtml(String(s)) + '</span>';
     }).join('');
-    return '<div class="job-row" onclick="openJobDetail(this)" data-job-id="' + job.id + '" data-job=\'' + JSON.stringify(job).replace(/'/g,'&apos;') + '\'>' +
+    // Listing text comes from a third-party API, so it is escaped. The job itself is looked up by id
+    // (_jobsById) rather than serialised into the DOM.
+    return '<div class="job-row" onclick="openJobDetail(this)" data-job-id="' + escHtml(String(job.id)) + '">' +
       '<span class="jr-domain jr-domain--' + domain.toLowerCase() + '">' + domain + '</span>' +
-      '<span class="jr-title">' + job.title + '</span>' +
-      '<span class="jr-company">' + job.company_name + '</span>' +
+      '<span class="jr-title">' + escHtml(String(job.title || '')) + '</span>' +
+      '<span class="jr-company">' + escHtml(String(job.company_name || '')) + '</span>' +
+      '<span class="jr-loc jr-loc--' + loc.cls + '">' + loc.label + '</span>' +
       (levelLabel ? '<span class="jr-level jr-level--' + levelLabel.toLowerCase() + '">' + levelLabel + '</span>' : '') +
       (sal ? '<span class="jr-salary">' + sal + '</span>' : '') +
       (skillTags ? '<span class="jr-skills">' + skillTags + '</span>' : '') +
@@ -2926,9 +2948,34 @@ function renderJobListings(jobs) {
   }).join('');
 }
 
+// Pay is sometimes hourly (e.g. 53-57); anything under 1000 is treated as $/hr instead of printing "$0k".
+function _jobSalaryLabel(job) {
+  var lo = job.salary_min, hi = job.salary_max;
+  if (!lo && !hi) return '';
+  var hourly = (lo || hi) < 1000;
+  var f = function(n){ return hourly ? '$' + Math.round(n) : '$' + Math.round(n / 1000) + 'k'; };
+  var unit = hourly ? '/hr' : '';
+  if (lo && hi) return f(lo) + '–' + f(hi) + unit;
+  return lo ? f(lo) + '+' + unit : 'Up to ' + f(hi) + unit;
+}
+
+function _jobLocLabel(job) {
+  var t = job.location_type;
+  if (job.is_remote || t === 'remote') return { label: 'Remote', cls: 'remote' };
+  if (t === 'hybrid') return { label: 'Hybrid', cls: 'hybrid' };
+  return { label: 'On-site', cls: 'onsite' };
+}
+
+function filterJobsLoc(v, btn) {
+  _jobLocFilter = v;
+  document.querySelectorAll('.jf-loc-btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderJobListings(_jobsCache);
+}
+
 function openJobDetail(el) {
-  var job;
-  try { job = JSON.parse(el.getAttribute('data-job').replace(/&apos;/g,"'")); } catch(e) { return; }
+  var job = _jobsById[el.getAttribute('data-job-id')];
+  if (!job) return;
   _jdCurrentJob = job;
 
   document.getElementById('jd-title').textContent = job.title || '';
@@ -2936,28 +2983,26 @@ function openJobDetail(el) {
 
   var logoWrap = document.getElementById('jd-company-logo-wrap');
   if (logoWrap) {
-    logoWrap.innerHTML = job.company_logo_url
-      ? '<img src="'+job.company_logo_url+'" class="jd-logo" alt="" onerror="this.style.display=\'none\'">'
-      : '<div class="jd-logo-placeholder">'+(job.company_name||'?').charAt(0)+'</div>';
+    var logoOk = /^https:\/\//.test(job.company_logo_url || '');
+    logoWrap.innerHTML = logoOk
+      ? '<img src="' + escHtml(job.company_logo_url).replace(/"/g, '&quot;') + '" class="jd-logo" alt="" onerror="this.style.display=\'none\'">'
+      : '<div class="jd-logo-placeholder">' + escHtml((job.company_name || '?').charAt(0)) + '</div>';
   }
 
-  var locLabel = {remote:'Remote', hybrid:'Hybrid', onsite:'On-site'}[job.location_type] || 'Remote';
-  var sal = job.salary_min && job.salary_max
-    ? ' &nbsp;·&nbsp; $' + Math.round(job.salary_min/1000) + 'K–$' + Math.round(job.salary_max/1000) + 'K'
-    : '';
-  document.getElementById('jd-meta').innerHTML = locLabel + sal;
+  var sal = _jobSalaryLabel(job);
+  document.getElementById('jd-meta').textContent = _jobLocLabel(job).label + (sal ? ' · ' + sal : '');
 
   var skillsEl = document.getElementById('jd-skills');
   if (skillsEl) {
     skillsEl.innerHTML = (job.skills_detected || []).map(function(s){
-      return '<span class="job-skill-tag">' + s + '</span>';
+      return '<span class="job-skill-tag">' + escHtml(String(s)) + '</span>';
     }).join('');
   }
 
   var descEl = document.getElementById('jd-description');
   if (descEl) {
     var desc = (job.description || 'No description available.').substring(0, 2000);
-    descEl.innerHTML = desc.replace(/\n/g,'<br>');
+    descEl.innerHTML = escHtml(desc).replace(/\n/g,'<br>');
     if ((job.description||'').length > 2000) descEl.innerHTML += '<p class="jd-desc-fade">…</p>';
   }
 
@@ -3096,7 +3141,7 @@ window._onRoastComplete = function() {
     cta.className = 'roast-unlock-cta';
     cta.innerHTML = '<div class="ruc-icon">&#127381;</div>' +
       '<div class="ruc-title">You\'re Unlocked!</div>' +
-      '<p class="ruc-desc">Your resume analysis is complete. Browse live remote cybersecurity jobs now.</p>' +
+      '<p class="ruc-desc">Your resume analysis is complete. Browse live cybersecurity jobs now.</p>' +
       '<button class="ruc-btn" onclick="showPage(\'jobs\'); window._roasterOnboarding=false; document.getElementById(\'roaster-onboarding-bar\').style.display=\'none\';">Browse Jobs &#8594;</button>';
     scorecard.appendChild(cta);
     scorecard.scrollIntoView({ behavior: 'smooth', block: 'end' });
