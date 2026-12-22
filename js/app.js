@@ -5289,7 +5289,7 @@ _updateQuizFloatVisibility();
 var STRIPE_PRICES = {
   monthly_early_bird: 'price_1T8U9kHcMBLR0w0VTwKkpUf7',
   monthly_standard:   'price_1T8U9kHcMBLR0w0VTwKkpUf7', // update when standard pricing tier is created
-  yearly:             'price_1T8UAKHcMBLR0w0VBxhH5k5z',
+  yearly:             'price_1UpH0hHcMBLR0w0Vj642YjTz', // billed every year (the original T8UAK price billed monthly)
   lifetime:           'price_1T8UAgHcMBLR0w0VjT843Qf3',
   otp_roaster:        'price_1T8UB2HcMBLR0w0V6zEq40cr',
   otp_pivot:          'price_1T8UBKHcMBLR0w0Vf3DPKW0D'

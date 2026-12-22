@@ -355,7 +355,7 @@ function _syncFromDB() {
         myCerts: dbCerts.length ? dbCerts : (existing.myCerts || []),
         careerLadder: (dbLadder && dbLadder.steps) ? dbLadder : (existing.careerLadder || {}),
         savedJobFilters: existing.savedJobFilters || null,
-        pitch: existing.pitch || '',
+        pitch: d.pitch || existing.pitch || '',
         plan: d.plan || 'free',
         purchases: d.purchases || {},
         cancelAtPeriodEnd: d.cancel_at_period_end || false,
@@ -429,7 +429,16 @@ function syncProfileToDB(p) {
   // Only write certs / ladder when the caller actually has them, so a partial profile can't blank the DB copy.
   if (p.myCerts) row.my_certs = JSON.stringify(p.myCerts);
   if (p.careerLadder) row.career_ladder = JSON.stringify(p.careerLadder);
+  if (typeof p.pitch === 'string') row.pitch = p.pitch;
   _sb.from('profiles').upsert(row).then(function(res) {
+    // profiles.pitch comes from migration 20261223_profiles_pitch.sql. Until it has been run,
+    // retry without the column so every other profile field still saves.
+    if (res.error && row.pitch !== undefined && /pitch/i.test(res.error.message || '')) {
+      var rest = Object.assign({}, row); delete rest.pitch;
+      return _sb.from('profiles').upsert(rest).then(function(r2) {
+        if (r2.error) console.error('[ISD] Profile sync write error:', r2.error);
+      });
+    }
     if (res.error) console.error('[ISD] Profile sync write error:', res.error);
   });
 }
