@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=64">
+<link rel="stylesheet" href="css/styles.css?v=65">
 </head>
 <body>
 <!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
@@ -622,7 +622,7 @@
         <div class="ed-feature-text">
           <h3 class="ed-section-h">The Salary Reality No One Talks About</h3>
           <p>Browse job postings and you'll find vague ranges like &ldquo;$80K&ndash;$130K.&rdquo; What those listings don't tell you: a SOC Analyst in San Francisco with an AWS Security Specialty cert is clearing $145,000. A Senior IAM Engineer with a CISSP in New York? Closer to $190,000. Location, certifications, and specialization create a multiplier effect most candidates don't understand until they're already in the room negotiating.</p>
-          <p>InfoSecDeck's <strong>Salary Guide</strong> covers 93 job titles with real private-sector compensation ranges. The <strong>Live Job Board</strong> surfaces freshly ingested remote cyber listings daily &mdash; with AI-powered <strong>Job Fit Analyzer</strong> scoring. Not sure how to ask for more? The <strong>Salary Negotiation Script Generator</strong> builds you a personalized negotiation brief.</p>
+          <p>InfoSecDeck's <strong>Salary Guide</strong> covers 93 job titles with real private-sector compensation ranges. The <strong>Live Job Board</strong> surfaces freshly ingested cybersecurity listings daily &mdash; with AI-powered <strong>Job Fit Analyzer</strong> scoring. Not sure how to ask for more? The <strong>Salary Negotiation Script Generator</strong> builds you a personalized negotiation brief.</p>
         </div>
         <div class="ed-cards-stack">
           <div class="ed-inline-card ed-card-sm" onclick="showPage('salary')">
@@ -2382,8 +2382,8 @@
 <div class="page" id="page-jobs">
 <div style="padding:52px 28px 100px;max-width:1200px;margin:0 auto;">
   <div class="ey a1">Find Work</div>
-  <div class="st a2">Remote Cybersecurity Jobs</div>
-  <p class="ss a3">Remote cybersecurity roles, updated regularly. Click any listing to analyze your fit and apply.</p>
+  <div class="st a2">Cybersecurity Jobs</div>
+  <p class="ss a3">Live cybersecurity job listings, refreshed daily. Filter by level, domain or remote, then click a listing to analyze your fit and apply.</p>
 
   <div class="job-board-topbar" id="job-filters">
     <div class="jf-row">
@@ -2392,6 +2392,11 @@
       <button class="job-filter-btn" onclick="filterJobs('entry',this)">Entry</button>
       <button class="job-filter-btn" onclick="filterJobs('mid',this)">Mid</button>
       <button class="job-filter-btn" onclick="filterJobs('senior',this)">Senior</button>
+    </div>
+    <div class="jf-row">
+      <span class="jf-label">Where:</span>
+      <button class="jf-loc-btn active" onclick="filterJobsLoc('all',this)">All</button>
+      <button class="jf-loc-btn" onclick="filterJobsLoc('remote',this)">Remote only</button>
     </div>
     <div class="jf-row">
       <span class="jf-label">Domain:</span>
@@ -2432,7 +2437,7 @@
   </div>
 
 </div>
-<div class="footer">InfoSecDeck · Remote Job Board · Jobs sourced via JSearch API · InfoSecDeck is not affiliated with employers</div>
+<div class="footer">InfoSecDeck · Job Board · Jobs sourced via JSearch API · InfoSecDeck is not affiliated with employers</div>
 </div>
 
 <!-- ═══════════════ RECRUITERS ═══════════════ -->
@@ -4311,7 +4316,7 @@
 <script src="data/ladder.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=138"></script>
+<script src="js/app.js?v=145"></script>
 <script src="js/auth.js?v=28"></script>
 
 <!-- AUTH MODAL -->

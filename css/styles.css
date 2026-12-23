@@ -6302,6 +6302,12 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 .jf-domain-btn{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--mt);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .15s;}
 .jf-domain-btn:hover{border-color:var(--cy);color:var(--cy);}
 .jf-domain-btn.active{background:rgba(0,212,200,.15);border-color:var(--cy);color:var(--cy);}
+.jf-loc-btn{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--mt);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.jf-loc-btn:hover{border-color:var(--cy);color:var(--cy);}
+.jf-loc-btn.active{background:rgba(0,212,200,.15);border-color:var(--cy);color:var(--cy);}
+.jr-loc{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:4px;flex-shrink:0;background:rgba(255,255,255,.06);color:var(--mt);}
+.jr-loc--remote{background:rgba(16,232,126,.12);color:#10e87e;}
+.jr-loc--hybrid{background:rgba(246,173,85,.15);color:#f6ad55;}
 .jf-search-row{gap:8px;}
 .jf-search{flex:1;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--tt);font-size:.82rem;}
 .jf-search:focus{outline:none;border-color:var(--cy);}
@@ -6330,6 +6336,16 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 .jr-skill{font-size:.65rem;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--mt);}
 .jr-view-btn{padding:5px 12px;border-radius:6px;border:1px solid rgba(0,212,200,.4);background:transparent;color:var(--cy);font-size:.75rem;font-weight:600;cursor:pointer;flex-shrink:0;transition:all .15s;}
 .jr-view-btn:hover{background:rgba(0,212,200,.12);}
+/* phones: the single-line row cut titles to "Cybersec..." and companies to "The LDM Gr...", so listings could not be told apart; wrap instead.
+   Selectors are prefixed with .job-row so they outrank the older max-width/display rules in the media queries below. */
+@media(max-width:700px){
+  .job-row{flex-wrap:wrap;row-gap:6px;align-items:center;}
+  .job-row .jr-domain{order:0;}
+  .job-row .jr-title{order:1;flex:1 1 calc(100% - 72px);white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .job-row .jr-company{order:2;flex:1 1 100%;max-width:none;white-space:normal;}
+  .job-row .jr-loc,.job-row .jr-level,.job-row .jr-salary{order:3;display:inline-block;}
+  .job-row .jr-view-btn{order:4;margin-left:auto;}
+}
 @media(max-width:720px){
   .jr-company{max-width:100px;}
   .jr-skills{display:none;}
