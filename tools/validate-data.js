@@ -118,6 +118,14 @@ dupes('training ids', tr.map((p) => p.id));
 Object.entries(data.calcBaseSal || {}).forEach(([k, v]) => {
   if (!(typeof v.min === 'number' && typeof v.max === 'number' && v.min > 0 && v.min <= v.max)) bad(`calcBaseSal.${k}`, `min/max must be positive numbers with min <= max, got ${JSON.stringify(v)}`);
 });
+// every role the calculator offers needs a base range: a mapped salary-table row, or an entry in calcBaseSal
+Object.entries(data.calcRoleRows || {}).forEach(([k, title]) => {
+  if (!data.roles[k]) bad(`calcRoleRows.${k}`, 'is not a role id');
+  if (!(data.salData || []).some((r) => r.title === title)) bad(`calcRoleRows.${k}`, `no salData row titled ${JSON.stringify(title)}`);
+});
+Object.keys(data.roles || {}).forEach((k) => {
+  if (!(data.calcRoleRows || {})[k] && !(data.calcBaseSal || {})[k]) bad(`roles.${k}`, 'has no calculator base: add it to calcRoleRows or calcBaseSal');
+});
 Object.entries(data.certBonuses || {}).forEach(([k, v]) => { if (typeof v !== 'number' || v < 0 || v > 0.5) bad(`certBonuses.${k}`, `bonus ${v} is not a fraction between 0 and 0.5`); });
 (data.salData || []).forEach((s, i) => {
   const w = `salData[${i}] (${s.title})`;
@@ -156,7 +164,7 @@ if (data.icons && data.icons.map) {
 } else bad('ISD_DATA', '"icons" is not defined');
 
 // every data set must be present
-['certs', 'certAliases', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'calcBaseSal', 'certBonuses', 'salData']
+['certs', 'certAliases', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'calcBaseSal', 'calcRoleRows', 'certBonuses', 'salData']
   .forEach((k) => { if (data[k] === undefined) bad('ISD_DATA', `"${k}" is not defined`); });
 
 if (problems.length) {

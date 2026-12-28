@@ -3861,56 +3861,17 @@ function renderCertComparison(){
 }
 
 // ─── F6: SALARY CALCULATOR ───────────────────────────────
+// Tables shared by the calculator (calcSalary / initSalaryCalc below). Pay figures live in data/salaries.js.
 var LOC_MULT={remote:1.0,sf:1.28,nyc:1.22,dc:1.16,boston:1.14,seattle:1.18,austin:1.09,chicago:1.05,midwest:0.90,southeast:0.87,southwest:0.92};
 var CERT_BONUSES = ISD_DATA.certBonuses;
-var EXP_MULT={entry:0.82,mid:1.0,senior:1.18,lead:1.35};
-function initSalaryCalc(){
-  var roleEl=document.getElementById('sc-role');
-  if(!roleEl||roleEl.dataset.init)return;
-  roleEl.dataset.init='1';
-  if(typeof JT!=='undefined'){
-    Object.keys(JT).sort(function(a,b){return JT[a].title.localeCompare(JT[b].title);}).forEach(function(k){
-      var o=document.createElement('option');o.value=k;o.textContent=JT[k].title;roleEl.appendChild(o);
-    });
-  }
-  var locEl=document.getElementById('sc-loc');
-  if(locEl){
-    var locs=[['remote','Remote / National Avg'],['sf','San Francisco Bay Area (+28%)'],['nyc','New York City (+22%)'],['seattle','Seattle (+18%)'],['dc','Washington D.C. (+16%)'],['boston','Boston (+14%)'],['austin','Austin (+9%)'],['chicago','Chicago (+5%)'],['southwest','Southwest (-8%)'],['midwest','Midwest (-10%)'],['southeast','Southeast (-13%)']];
-    locs.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];locEl.appendChild(o);});
-  }
-  var cbEl=document.getElementById('sc-cert-bonuses');
-  if(cbEl){
-    var pc=[['cissp','CISSP (+13%)'],['oscp','OSCP (+12%)'],['ccsp','CCSP (+10%)'],['cism','CISM (+10%)'],['aws_sec','AWS Security Specialty (+9%)'],['cisa','CISA (+9%)'],['azure_sec','Azure Security (+8%)'],['cloud_security','Cloud Security (+8%)'],['gpen','GPEN (+8%)'],['gcih','GCIH (+7%)']];
-    cbEl.innerHTML=pc.map(function(c){return '<label class="sc-cert-cb"><input type="checkbox" value="'+c[0]+'" onchange="calcSalary()"> '+c[1]+'</label>';}).join('');
-  }
-  calcSalary();
-}
-function calcSalary(){
-  var roleKey=document.getElementById('sc-role')&&document.getElementById('sc-role').value;
-  var expKey=(document.getElementById('sc-exp')&&document.getElementById('sc-exp').value)||'mid';
-  var locKey=(document.getElementById('sc-loc')&&document.getElementById('sc-loc').value)||'remote';
-  var res=document.getElementById('sc-result');
-  if(!res||!roleKey||typeof JT==='undefined')return;
-  var jt=JT[roleKey];if(!jt)return;
-  var baseMin=65,baseMax=120;
-  if(typeof SAL_DATA!=='undefined'){
-    var matches=SAL_DATA.filter(function(s){return s.title.toLowerCase().indexOf(jt.title.toLowerCase().split(' ')[0])>-1;});
-    if(matches.length){baseMin=matches[0].min||baseMin;baseMax=matches[0].max||baseMax;}
-  }
-  var expM=EXP_MULT[expKey]||1.0;
-  var locM=LOC_MULT[locKey]||1.0;
-  var certBonus=0;
-  document.querySelectorAll('#sc-cert-bonuses input:checked').forEach(function(cb){certBonus+=(CERT_BONUSES[cb.value]||0);});
-  var totalM=expM*locM*(1+certBonus);
-  var adjMin=Math.round(baseMin*totalM/5)*5;
-  var adjMax=Math.round(baseMax*totalM/5)*5;
-  var adjMid=Math.round((adjMin+adjMax)/2/5)*5;
-  res.innerHTML='<div class="sc-result-role">'+jt.icon+' '+jt.title+'</div>'
-    +'<div class="sc-range-wrap">'
-    +'<div class="sc-range-labels"><span>$'+adjMin+'K</span><span class="sc-mid-label">~$'+adjMid+'K median</span><span>$'+adjMax+'K</span></div>'
-    +'<div class="sc-range-bar"><div class="sc-range-fill"></div></div></div>'
-    +'<div class="sc-tip">'+jt.domain+' · '+(certBonus>0?'Cert bonuses: +'+Math.round(certBonus*100)+'%. ':'')+
-    (locKey!=='remote'?'Adjusted for local market.':'National remote average.')+'</div>';
+var EXP_MULT={entry:0.78,mid:1.0,senior:1.22,lead:1.45};
+// Certs don't add up: each extra cert counts for half as much as the one before it, and the combined bump is capped.
+var CERT_STACK_DECAY=0.5, CERT_STACK_CAP=0.25;
+function _stackCertBonus(list){
+  var sorted=list.filter(function(b){return b>0;}).sort(function(a,b){return b-a;});
+  var total=0;
+  sorted.forEach(function(b,i){total+=b*Math.pow(CERT_STACK_DECAY,i);});
+  return {total:Math.min(total,CERT_STACK_CAP),capped:total>CERT_STACK_CAP,count:sorted.length};
 }
 
 // ─── F7: CAREER ROADMAP ──────────────────────────────────
@@ -4339,12 +4300,20 @@ function initProfile(){
   }
 }
 
-// ─── SALARY CALC FIX (commas, accurate market data) ──────
+// ─── SALARY CALC (commas, accurate market data) ──────────
 var CALC_BASE_SAL = ISD_DATA.calcBaseSal;
 function fmtSal(n){
   return '$'+Math.round(n).toLocaleString('en-US');
 }
-// Override calcSalary with corrected version
+// Base range for a role: the salary-table row it is mapped to (data/salaries.js calcRoleRows), so the
+// calculator and the salary table can't drift apart; roles with no table row fall back to calcBaseSal.
+function _calcBase(roleKey){
+  var title=(ISD_DATA.calcRoleRows||{})[roleKey];
+  var row=title&&SAL_DATA.filter(function(r){return r.title===title;})[0];
+  if(row)return {min:row.min,mid:row.mid,max:row.max};
+  var b=CALC_BASE_SAL[roleKey]||{min:80000,max:120000};
+  return {min:b.min,mid:Math.round((b.min+b.max)/2),max:b.max};
+}
 function calcSalary(){
   var roleKey=document.getElementById('sc-role')&&document.getElementById('sc-role').value;
   var expKey=(document.getElementById('sc-exp')&&document.getElementById('sc-exp').value)||'mid';
@@ -4352,44 +4321,28 @@ function calcSalary(){
   var res=document.getElementById('sc-result');
   if(!res||!roleKey||typeof JT==='undefined')return;
   var jt=JT[roleKey];if(!jt)return;
-  var base=CALC_BASE_SAL[roleKey]||{min:80000,max:120000};
-  var baseMin=base.min,baseMax=base.max;
+  var base=_calcBase(roleKey);
   var expM=EXP_MULT[expKey]||1.0;
   var locM=LOC_MULT[locKey]||1.0;
-  var certBonus=0;
+  var bonuses=[];
   document.querySelectorAll('#sc-cert-bonuses input:checked,#sc-cert-added input:checked').forEach(function(cb){
-    certBonus+=parseFloat(cb.dataset.bonus||'0');
+    bonuses.push(parseFloat(cb.dataset.bonus||'0'));
   });
+  var stack=_stackCertBonus(bonuses);
+  var certBonus=stack.total;
   var totalM=expM*locM*(1+certBonus);
-  var adjMin=Math.round(baseMin*totalM/1000)*1000;
-  var adjMax=Math.round(baseMax*totalM/1000)*1000;
-  var adjMid=Math.round((adjMin+adjMax)/2/1000)*1000;
+  var adjMin=Math.round(base.min*totalM/1000)*1000;
+  var adjMax=Math.round(base.max*totalM/1000)*1000;
+  var adjMid=Math.round(base.mid*totalM/1000)*1000;
+  var certNote=certBonus>0?'Cert bonus: +'+Math.round(certBonus*100)+'%'+(stack.count>1?' combined (each extra cert counts for less'+(stack.capped?', capped at +'+Math.round(CERT_STACK_CAP*100)+'%':'')+')':'')+'. ':'';
   res.innerHTML='<div class="sc-result-role">'+jt.icon+' '+jt.title+'</div>'
     +'<div class="sc-range-wrap">'
     +'<div class="sc-range-labels"><span>'+fmtSal(adjMin)+'</span><span class="sc-mid-label">~'+fmtSal(adjMid)+' median</span><span>'+fmtSal(adjMax)+'</span></div>'
     +'<div class="sc-range-bar"><div class="sc-range-fill"></div></div></div>'
-    +'<div class="sc-tip">'+jt.domain+' · '+(certBonus>0?'Cert bonuses: +'+Math.round(certBonus*100)+'%. ':'')+
-    (locKey!=='remote'?'Adjusted for local market. ':'National remote average. ')+'Private sector rates.</div>';
+    +'<div class="sc-tip">'+jt.domain+' · '+certNote+
+    (locKey!=='remote'?'Adjusted for local market. ':'National remote average. ')+'Base salary estimate for the private sector, not an offer or a survey result.</div>';
 }
 
-// Update cert bonuses with top-paying certs + Master's degree
-CERT_BONUSES={
-  cissp:0.15,
-  cism:0.12,
-  aws_sec:0.15,
-  ccsp:0.12,
-  oscp:0.14,
-  cisa:0.10,
-  crisc:0.11,
-  azure_sec:0.10,
-  gcp_sec:0.10,
-  gpen:0.09,
-  gcih:0.08,
-  gcfa:0.09,
-  gcfe:0.08,
-  masters:0.12,
-  phd:0.08
-};
 // Rebuild the cert bonus checkboxes with new list
 function initSalaryCalc(){
   var roleEl=document.getElementById('sc-role');
@@ -4409,9 +4362,6 @@ function initSalaryCalc(){
   _buildCertList('');
   calcSalary();
 }
-// Also update exp multipliers for correct labels
-EXP_MULT={entry:0.78,mid:1.0,senior:1.22,lead:1.45};
-
 // ─── CERT COMPARISON FIX ─────────────────────────────────
 function renderCertComparison(){
   var sa=document.getElementById('ccm-a'),sb=document.getElementById('ccm-b');

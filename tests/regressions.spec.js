@@ -569,3 +569,35 @@ test('home lab guide: commands avoid known-stale or conflicting setups', async (
   await expect(page.locator('.hld-step').first()).toContainText('Free plan');
   expect(fatals).toEqual([]);
 });
+
+test('salary calculator: base comes from the salary table, cert bonuses are capped', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => { showPage('salary'); toggleSalTool('calc'); });
+  const out = await page.evaluate(() => {
+    const rows = ISD_DATA.calcRoleRows;
+    const bad = [];
+    Object.keys(JT).forEach((k) => {
+      const b = _calcBase(k);
+      if (!(b.min > 0 && b.min <= b.mid && b.mid <= b.max)) bad.push(k);
+      const t = rows[k];
+      if (t) { const r = SAL_DATA.find((x) => x.title === t); if (r.min !== b.min || r.max !== b.max) bad.push(k + ' drifted from table'); }
+    });
+    return { bad, soc: _calcBase('soc'), stackOne: _stackCertBonus([0.15]), stackMany: _stackCertBonus([0.15, 0.15, 0.14, 0.12, 0.12, 0.1, 0.1]) };
+  });
+  expect(out.bad).toEqual([]);
+  expect(out.soc).toMatchObject({ min: 80000, max: 120000 }); // SOC Analyst II row
+  expect(out.stackOne.total).toBeCloseTo(0.15);
+  expect(out.stackMany.total).toBeLessThanOrEqual(0.25 + 1e-9);
+  expect(out.stackMany.capped).toBe(true);
+  // ticking every cert in the UI still stays within the cap (and each extra cert counts for less)
+  await page.selectOption('#sc-role', 'soc');
+  const base = await page.evaluate(() => { calcSalary(); return document.querySelector('#sc-result .sc-range-labels').innerText; });
+  await page.evaluate(() => document.querySelectorAll('#sc-cert-bonuses input').forEach((cb) => { cb.checked = true; }));
+  await page.evaluate(() => calcSalary());
+  const text = await page.locator('#sc-result .sc-tip').innerText();
+  const pct = Number((text.match(/Cert bonus: \+(\d+)%/) || [])[1]);
+  expect(pct).toBeGreaterThan(0);
+  expect(pct).toBeLessThanOrEqual(25);
+  expect(base).toMatch(/\$/);
+  expect(fatals).toEqual([]);
+});
