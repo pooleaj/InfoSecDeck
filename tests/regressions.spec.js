@@ -760,22 +760,38 @@ test('urls: navigation pushes paths, Back and Forward restore pages, old #hash l
   expect(fatals).toEqual([]);
 });
 
-test('sign-up shows the terms and privacy notice, and AI pages do not overstate what is kept', async ({ page }) => {
+test('sign-up needs the terms box ticked, and AI pages do not overstate what is kept', async ({ page }) => {
   const fatals = await load(page);
-  // sign-up page
+  // sign-up page: unticked box blocks Google and magic link with an error, and links open the legal pages
   await page.evaluate(() => showPage('auth'));
-  const notice = page.locator('#page-auth .auth-legal');
-  await expect(notice).toContainText('Terms of Service');
-  await expect(notice).toContainText('Privacy Policy');
-  await notice.locator('a', { hasText: 'Terms of Service' }).click();
+  const consent = page.locator('#page-auth .auth-consent');
+  await expect(consent).toContainText('Terms of Service');
+  await expect(consent).toContainText('Privacy Policy');
+  await expect(page.locator('#pauth-terms')).not.toBeChecked();
+  await page.locator('#page-auth .pauth-google-btn').click();
+  await expect(page.locator('#pauth-error')).toContainText(/agree to the Terms/i);
+  await expect(consent).toHaveClass(/auth-consent--err/);
+  await page.locator('#pauth-magic-email').fill('someone@example.com');
+  await page.locator('#pauth-submit-magic').click();
+  await expect(page.locator('#pauth-error')).toContainText(/agree to the Terms/i);
+  await page.locator('#pauth-terms').check();
+  await expect(consent).not.toHaveClass(/auth-consent--err/);
+  expect(await page.evaluate(() => _requireTerms('pauth-terms', 'pauth-error'))).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('isd_terms'))).toBe(await page.evaluate(() => TERMS_VERSION));
+  await consent.locator('a', { hasText: 'Terms of Service' }).click();
   await expect(page.locator('#page-tos')).toBeVisible();
-  // sign-up modal
-  await page.evaluate(() => { showPage('home'); openAuthModal('signup'); });
-  const modalNotice = page.locator('#auth-modal .auth-legal');
-  await expect(modalNotice).toBeVisible();
-  await modalNotice.locator('a', { hasText: 'Privacy Policy' }).click();
+  // sign-up modal: same rule, and a stored agreement pre-ticks the box on the next visit
+  await page.evaluate(() => { localStorage.removeItem('isd_terms'); showPage('home'); openAuthModal('signup'); });
+  await expect(page.locator('#auth-terms')).not.toBeChecked();
+  await page.locator('#auth-modal .auth-google-btn').click();
+  await expect(page.locator('#auth-error-magic')).toContainText(/agree to the Terms/i);
+  await page.locator('#auth-modal .auth-consent a', { hasText: 'Privacy Policy' }).click();
   await expect(page.locator('#page-privacy')).toBeVisible();
   await expect(page.locator('#auth-modal')).not.toHaveClass(/open/);
+  await page.evaluate(() => localStorage.setItem('isd_terms', TERMS_VERSION));
+  await page.reload();
+  await page.waitForFunction(() => typeof window.showPage === 'function');
+  expect(await page.evaluate(() => document.getElementById('auth-terms').checked)).toBe(true);
   // the resume tools save the analysis, so they must not claim nothing is stored
   const text = await page.evaluate(() => ['page-roaster', 'page-pivot'].map((id) => document.getElementById(id).textContent).join(' '));
   expect(text).not.toMatch(/never stored|not stored|beyond this session/i);
@@ -783,3 +799,60 @@ test('sign-up shows the terms and privacy notice, and AI pages do not overstate 
   expect(fatals).toEqual([]);
 });
 
+
+test('privacy: nothing is requested from Google before consent, and fonts are self-hosted', async ({ page }) => {
+  const google = [];
+  page.on('request', (r) => { if (/googleapis|gstatic|googletagmanager|google-analytics/.test(r.url())) google.push(r.url()); });
+  await page.route('**/googletagmanager.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  const fatals = await load(page);
+  await expect(page.locator('#cookie-banner')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check('16px "Space Grotesk"'))).toBe(true);
+  expect(google).toEqual([]);
+  // declining keeps it that way
+  await page.click('.cookie-btn-decline');
+  await page.waitForTimeout(300);
+  expect(google).toEqual([]);
+  // accepting loads the analytics tag, and cookie settings can reopen the banner
+  await page.evaluate(() => openCookieSettings());
+  await expect(page.locator('#cookie-banner')).toBeVisible();
+  await page.click('.cookie-btn-accept');
+  await expect.poll(() => google.some((u) => u.includes('googletagmanager.com'))).toBe(true);
+  expect(fatals).toEqual([]);
+});
+
+test('legal pages and pricing say what the product does', async ({ page }) => {
+  const fatals = await load(page);
+  const text = async (id) => page.evaluate((i) => document.getElementById(i).textContent.replace(/\s+/g, ' '), id);
+  const privacy = await text('page-privacy');
+  for (const s of ['PO Box 102, Berrien Springs, MI 49103', 'Anthropic', 'Resend', 'Supabase', 'December 28, 2026', 'Delete my account'.replace('Delete my account', 'Deleting your account')]) {
+    expect(privacy).toContain(s);
+  }
+  expect(privacy).not.toMatch(/anonymized data|authentication cookies/i);
+  const terms = await text('page-tos');
+  for (const s of ['Lifetime plan', '30 days', 'AI Features', 'State of Michigan', '5 r\u00e9sum\u00e9 analyses', '3 career-pivot analyses']) expect(terms).toContain(s);
+  expect(terms).not.toMatch(/7-day money-back|permanent access to the purchased feature/i);
+  const pricing = await text('page-pricing');
+  expect(pricing).toContain('Five deep AI analyses');
+  expect(pricing).toContain('Full refund within 30 days');
+  expect(pricing).not.toMatch(/no questions asked|One deep AI analysis/i);
+  expect(fatals).toEqual([]);
+});
+
+test('profile: Your Data controls ask before deleting', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => { showPage('profile'); document.getElementById('profile-auth-content').style.display = 'block'; });
+  const section = page.locator('#your-data-section');
+  await expect(section).toContainText('Download my data');
+  await expect(section).toContainText('Delete my account');
+  await expect(page.locator('#yd-confirm')).toBeHidden();
+  await page.evaluate(() => ydAsk('account'));
+  await expect(page.locator('#yd-confirm')).toBeVisible();
+  await expect(page.locator('#yd-confirm-input')).toBeVisible();
+  await expect(page.locator('#yd-confirm-text')).toContainText('cancels any active subscription');
+  await page.evaluate(() => ydCancel());
+  await expect(page.locator('#yd-confirm')).toBeHidden();
+  await page.evaluate(() => ydAsk('chats'));
+  await expect(page.locator('#yd-confirm-input')).toBeHidden();
+  expect(fatals).toEqual([]);
+});
