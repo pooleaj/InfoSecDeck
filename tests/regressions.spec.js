@@ -518,4 +518,27 @@ test('tools: every card links out, links open with noopener', async ({ page }) =
   expect(await page.locator('#tools-grid .tool-card').count()).toBe(res.total);
   expect(await page.locator('#tools-grid .tool-card[onclick*="noopener"]').count()).toBe(res.total);
   expect(fatals).toEqual([]);
+  expect(fatals).toEqual([]);
+});
+
+test('calendar: multi-day events stay listed through their last day and show a range', async ({ page }) => {
+  // Mid-conference: after RSAC's start date (Apr 5 2027) but before its end (Apr 8).
+  await page.clock.setFixedTime(new Date('2027-04-06T20:00:00'));
+  const fatals = await load(page);
+  await page.evaluate(() => showPage('calendar'));
+  const rsac = page.locator('.cal-event', { hasText: 'RSA Conference 2027' });
+  await expect(rsac).toHaveCount(1);
+  await expect(rsac.locator('.ce-date')).toHaveText('Apr 5–8');
+  await expect(rsac.locator('.ce-live-tag')).toBeVisible();
+  // The day after it ends it's gone.
+  await page.clock.setFixedTime(new Date('2027-04-09T09:00:00'));
+  await page.evaluate(() => renderCalendar('all', false));
+  await expect(page.locator('.cal-event', { hasText: 'RSA Conference 2027' })).toHaveCount(0);
+  expect(fatals).toEqual([]);
+});
+
+test('calendar: event date fields are well formed', async ({ page }) => {
+  await load(page);
+  const bad = await page.evaluate(() => EVENTS.filter((e) => e.date && (!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || (e.end && e.end < e.date))).map((e) => e.name));
+  expect(bad).toEqual([]);
 });

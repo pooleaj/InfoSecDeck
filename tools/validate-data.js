@@ -101,6 +101,7 @@ const EVENT_TYPES = new Set(['conference', 'ctf', 'webinar', 'training']);
   if (!isUrl(e.url)) bad(w, `bad url ${JSON.stringify(e.url)}`);
   if (!e.ongoing && !e.tba && !isDate(e.date)) bad(w, 'needs a date (YYYY-MM-DD), or ongoing:true, or tba:true');
   if (e.date && e.tba) bad(w, 'has both a date and tba:true');
+  if ('end' in e && (!isDate(e.end) || !e.date || e.end < e.date)) bad(w, '"end" must be a YYYY-MM-DD date on or after "date"');
   provenance(w, e);
 });
 

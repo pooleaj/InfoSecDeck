@@ -2374,7 +2374,9 @@ nav{background:rgba(11,17,32,.92);backdrop-filter:blur(28px);border-bottom:1px s
 .cal-month-label{font-family:var(--fm);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mt);padding-bottom:10px;border-bottom:1px solid var(--bd2);margin-bottom:12px;}
 .cal-event{display:flex;align-items:flex-start;gap:14px;background:var(--sf);border:1px solid var(--bd2);border-radius:12px;padding:14px 16px;margin-bottom:8px;transition:border-color .18s;}
 .cal-event:hover{border-color:rgba(77,158,255,.3);}
-.ce-date{font-family:var(--fm);font-size:.68rem;color:var(--mt);white-space:nowrap;min-width:52px;padding-top:2px;}
+.ce-date{font-family:var(--fm);font-size:.68rem;color:var(--mt);white-space:nowrap;min-width:84px;padding-top:2px;}
+.ce-live-tag{font-family:var(--fm);font-size:.56rem;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.3);color:var(--am,#f5c842);padding:2px 8px;border-radius:5px;}
+@media(max-width:520px){.ce-date{min-width:70px;white-space:normal;}}
 .ce-body{flex:1;min-width:0;}
 .ce-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
 .ce-title{font-size:.86rem;font-weight:700;color:var(--tx);}
