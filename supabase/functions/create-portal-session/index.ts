@@ -22,11 +22,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { userId } = await req.json();
+    // Act for the signed-in caller only: take the user id from the verified JWT, not the request body.
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: auth } = await supabase.auth.getUser(token);
+    const userId = auth?.user?.id;
 
     if (!userId) {
-      return new Response(JSON.stringify({ error: 'Missing userId' }), {
-        status: 400,
+      return new Response(JSON.stringify({ error: 'Please sign in again.' }), {
+        status: 401,
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
     }

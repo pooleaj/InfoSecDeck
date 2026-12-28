@@ -22,7 +22,13 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { priceId, userId, email } = await req.json();
+    const { priceId } = await req.json();
+
+    // Act for the signed-in caller only: take the user id and email from the verified JWT, not the request body.
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: auth } = await supabase.auth.getUser(token);
+    const userId = auth?.user?.id;
+    const email = auth?.user?.email;
 
     if (!priceId || !userId || !email) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
@@ -64,6 +70,7 @@ Deno.serve(async (req) => {
       cancel_url: 'https://infosecdeck.com/?checkout=canceled#pricing',
       metadata: { supabase_user_id: userId },
       allow_promotion_codes: true,
+      custom_text: { submit: { message: 'By purchasing you agree to the Terms of Service at infosecdeck.com/terms. Full refund within 30 days of your first purchase.' } },
     });
 
     return new Response(JSON.stringify({ url: session.url }), {

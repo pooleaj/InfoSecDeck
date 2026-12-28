@@ -21,6 +21,7 @@ _sb.auth.onAuthStateChange(function(event, session) {
   _updateAuthUI();
   if (event === 'SIGNED_IN') {
     _syncFromDB();
+    _recordTerms(session && session.user);
     showToast('Signed in! \u2705');
     // Handle velvet rope: re-open pending job or redirect to roaster
     setTimeout(function() {
@@ -116,8 +117,9 @@ function doSignUp() {
   if (!email || !pass) { if (errEl) errEl.textContent = 'Please fill in all fields.'; return; }
   if (pass !== confirm) { if (errEl) errEl.textContent = 'Passwords do not match.'; return; }
   if (pass.length < 6) { if (errEl) errEl.textContent = 'Password must be at least 6 characters.'; return; }
+  if (!_requireTerms('auth-terms', 'auth-error-up')) return;
   _setAuthLoading(true, 'up');
-  _sb.auth.signUp({ email: email, password: pass }).then(function(res) {
+  _sb.auth.signUp({ email: email, password: pass, options: { data: _termsMeta() } }).then(function(res) {
     _setAuthLoading(false, 'up');
     if (res.error) { if (errEl) errEl.textContent = res.error.message; return; }
     closeAuthModal();
@@ -519,9 +521,62 @@ _roleAnims.aisec     = _makeLottie('https://assets-v2.lottiefiles.com/a/e2ecd824
 // ══════════════════════ v16 AUTH UPDATES ══════════════════════
 // Google OAuth + Magic Link (passwordless) sign-in
 
-function doGoogleSignIn() {
-  var errEl = document.getElementById('auth-error-magic');
+// ─── TERMS ASSENT ─────────────────────────────────────────────
+// Google, magic-link and password sign-up all need the agreement box ticked (password sign-in does not).
+// TERMS_VERSION matches the "Last updated" date on the Terms and Privacy pages; bump it when they change.
+var TERMS_VERSION = '2026-12-28';
+
+function _termsStored() {
+  try { return localStorage.getItem('isd_terms') === TERMS_VERSION; } catch (e) { return false; }
+}
+
+function _initTermsBoxes() {
+  ['auth-terms', 'pauth-terms'].forEach(function(id) {
+    var cb = document.getElementById(id);
+    if (!cb) return;
+    if (_termsStored()) cb.checked = true;
+    cb.addEventListener('change', function() {
+      var box = cb.closest('.auth-consent');
+      if (box) box.classList.remove('auth-consent--err');
+    });
+  });
+}
+
+function _requireTerms(boxId, errId) {
+  var cb = document.getElementById(boxId);
+  if (!cb) return true;
+  if (cb.checked) {
+    try { localStorage.setItem('isd_terms', TERMS_VERSION); } catch (e) {}
+    return true;
+  }
+  var err = document.getElementById(errId);
+  if (err) { err.style.color = ''; err.textContent = 'Please tick the box to agree to the Terms of Service and Privacy Policy.'; }
+  var box = cb.closest('.auth-consent');
+  if (box) box.classList.add('auth-consent--err');
+  cb.focus();
+  return false;
+}
+
+function _termsMeta() {
+  return { terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() };
+}
+
+// Google and magic-link sign-ups cannot carry metadata, so record the agreement once the session exists.
+function _recordTerms(user) {
+  if (!user || !_termsStored()) return;
+  var m = user.user_metadata || {};
+  if (m.terms_version === TERMS_VERSION) return;
+  try { _sb.auth.updateUser({ data: _termsMeta() }).then(function() {}, function() {}); } catch (e) {}
+}
+
+// the sign-up modal is in the page after this script, so wait for the DOM
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initTermsBoxes); else _initTermsBoxes();
+
+function doGoogleSignIn(surface) {
+  var onPage = surface === 'page';
+  var errEl = document.getElementById(onPage ? 'pauth-error' : 'auth-error-magic');
   if (errEl) errEl.textContent = '';
+  if (!_requireTerms(onPage ? 'pauth-terms' : 'auth-terms', onPage ? 'pauth-error' : 'auth-error-magic')) return;
   var btn = document.querySelector('.auth-google-btn');
   if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
   _sb.auth.signInWithOAuth({
@@ -545,6 +600,7 @@ function doMagicLink() {
     if (errEl) errEl.textContent = 'Please enter your email address.';
     return;
   }
+  if (!_requireTerms('auth-terms', 'auth-error-magic')) return;
   var btn = document.getElementById('auth-submit-magic');
   if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
   _sb.auth.signInWithOtp({

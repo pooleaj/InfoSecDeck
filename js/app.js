@@ -5299,6 +5299,7 @@ function _doPageMagicLink() {
   var email = ((document.getElementById('pauth-magic-email') || {}).value || '').trim();
   var errEl = document.getElementById('pauth-error');
   if (!email) { if (errEl) { errEl.style.color = ''; errEl.textContent = 'Please enter your email address.'; } return; }
+  if (!_requireTerms('pauth-terms', 'pauth-error')) return;
   var btn = document.getElementById('pauth-submit-magic');
   if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
   _sb.auth.signInWithOtp({
@@ -5330,7 +5331,8 @@ function _doPageSignUp() {
   if (!email || !pass) { if (errEl) errEl.textContent = 'Please fill in all fields.'; return; }
   if (pass !== confirm) { if (errEl) errEl.textContent = 'Passwords do not match.'; return; }
   if (pass.length < 6) { if (errEl) errEl.textContent = 'Password must be at least 6 characters.'; return; }
-  _sb.auth.signUp({ email: email, password: pass }).then(function(res) {
+  if (!_requireTerms('pauth-terms', 'pauth-error-up')) return;
+  _sb.auth.signUp({ email: email, password: pass, options: { data: _termsMeta() } }).then(function(res) {
     if (res.error) { if (errEl) errEl.textContent = res.error.message; return; }
     showPage(_authPagePlan === 'pro' ? 'pricing' : 'home');
     if (typeof showToast === 'function') showToast('Account created! Check your email to confirm. \u2705');
@@ -6073,7 +6075,9 @@ function _saRender(filter) {
     return '<div class="sa-item" onclick="openSavedAnalysis(\'' + item.id + '\')" title="Click to view full analysis">'
       + '<span class="sa-type-icon">' + info.icon + '</span>'
       + '<div class="sa-body"><div class="sa-title">' + (item.title || info.label) + '</div><div class="sa-meta">' + info.label + ' &middot; ' + dateStr + '</div></div>'
-      + scoreHtml + '</div>';
+      + scoreHtml
+      + '<button class="sa-del" title="Delete this analysis" aria-label="Delete this analysis" onclick="event.stopPropagation();deleteSavedAnalysis(\'' + item.id + '\')">\u2715</button>'
+      + '</div>';
   }).join('');
 
   bodyEl.innerHTML = filterHtml + '<div class="sa-scroll-wrap"><div class="sa-list">' + listHtml + '</div></div>';
@@ -6146,6 +6150,133 @@ _pageInits.profile = (function(_orig) {
     loadSavedAnalyses();
   };
 })(_pageInits.profile);
+
+// ─── YOUR DATA: download, delete saved items, delete account ─────────────────
+var _ydKind = null;
+
+function _ydStatus(text, isErr) {
+  var el = document.getElementById('yd-status');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('yd-status--err', !!isErr);
+}
+
+function deleteSavedAnalysis(id) {
+  if (!_currentUser || typeof _sb === 'undefined') return;
+  _sb.from('saved_analyses').delete().eq('id', id).eq('user_id', _currentUser.id).then(function(res) {
+    if (res.error) { showToast('Could not delete that analysis. Please try again.'); return; }
+    delete _saCache[id];
+    if (Object.keys(_saCache).length === 0) loadSavedAnalyses(); else _saRender(_saFilter);
+    showToast('Analysis deleted.');
+  });
+}
+
+function downloadMyData() {
+  if (!_currentUser || typeof _sb === 'undefined') return;
+  var uid = _currentUser.id;
+  var btn = document.getElementById('yd-export');
+  if (btn) { btn.disabled = true; btn.textContent = 'Preparing\u2026'; }
+  _ydStatus('');
+  var q = function(table, col) {
+    return _sb.from(table).select('*').eq(col, uid).then(function(r) { return r.error ? { error: r.error.message } : r.data; });
+  };
+  Promise.all([
+    q('profiles', 'id'), q('saved_analyses', 'user_id'), q('advisor_sessions', 'user_id'), q('cert_progress', 'user_id'),
+    q('challenge_streaks', 'id'), q('feature_usage', 'user_id'), q('feedback_items', 'user_id'),
+    q('feedback_comments', 'user_id'), q('feedback_votes', 'user_id')
+  ]).then(function(r) {
+    var local = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('isd_') === 0) local[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    var out = {
+      exported_at: new Date().toISOString(),
+      account: { id: uid, email: _currentUser.email, created_at: _currentUser.created_at },
+      profile: r[0], saved_analyses: r[1], cipher_conversations: r[2], certification_progress: r[3],
+      challenge_streak: r[4], monthly_usage: r[5], feedback_posts: r[6], feedback_comments: r[7], feedback_votes: r[8],
+      browser_storage: local
+    };
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'infosecdeck-my-data-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+    _ydStatus('Your data was downloaded.');
+  }).catch(function() {
+    _ydStatus('Could not prepare your data. Please try again or email hello@infosecdeck.com.', true);
+  }).then(function() {
+    if (btn) { btn.disabled = false; btn.textContent = 'Download'; }
+  });
+}
+
+function ydAsk(kind) {
+  _ydKind = kind;
+  var texts = {
+    analyses: 'Delete every saved analysis? This cannot be undone.',
+    chats: 'Delete every Cipher conversation? This cannot be undone.',
+    account: 'This permanently deletes your account, profile, saved results, conversations, progress and feedback posts, and cancels any active subscription. A Lifetime plan or one-time purchase ends and is not refunded automatically. Type DELETE to confirm.'
+  };
+  var box = document.getElementById('yd-confirm');
+  var input = document.getElementById('yd-confirm-input');
+  document.getElementById('yd-confirm-text').textContent = texts[kind] || '';
+  input.value = '';
+  input.style.display = kind === 'account' ? '' : 'none';
+  box.style.display = '';
+  _ydStatus('');
+  (kind === 'account' ? input : document.getElementById('yd-confirm-go')).focus();
+}
+
+function ydCancel() {
+  _ydKind = null;
+  var box = document.getElementById('yd-confirm');
+  if (box) box.style.display = 'none';
+}
+
+function ydRun() {
+  var kind = _ydKind;
+  if (!kind || !_currentUser || typeof _sb === 'undefined') return;
+  var uid = _currentUser.id;
+  if (kind === 'account') {
+    if (document.getElementById('yd-confirm-input').value.trim() !== 'DELETE') { _ydStatus('Type DELETE to confirm.', true); return; }
+    _ydStatus('Deleting your account\u2026');
+    _sb.auth.getSession().then(function(res) {
+      var token = (res.data && res.data.session) ? res.data.session.access_token : '';
+      return fetch(EDGE_BASE + '/delete-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ confirm: 'DELETE' })
+      }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok && d.ok, error: d.error }; }); });
+    }).then(function(out) {
+      if (!out.ok) { _ydStatus(out.error || 'Could not delete the account. Please email hello@infosecdeck.com.', true); return; }
+      try {
+        Object.keys(localStorage).forEach(function(k) { if (k.indexOf('isd_') === 0 && k !== 'isd_cookie_consent') localStorage.removeItem(k); });
+      } catch (e) {}
+      Promise.resolve(_sb.auth.signOut({ scope: 'local' })).catch(function() {}).then(function() {
+        ydCancel();
+        showPage('home');
+        showToast('Your account has been deleted.');
+      });
+    }).catch(function() {
+      _ydStatus('Network error. Please try again.', true);
+    });
+    return;
+  }
+  var table = kind === 'analyses' ? 'saved_analyses' : 'advisor_sessions';
+  _ydStatus('Deleting\u2026');
+  _sb.from(table).delete().eq('user_id', uid).then(function(res) {
+    if (res.error) { _ydStatus('Could not delete. Please try again.', true); return; }
+    ydCancel();
+    _ydStatus(kind === 'analyses' ? 'Saved analyses deleted.' : 'Cipher conversations deleted.');
+    if (kind === 'analyses') loadSavedAnalyses();
+  });
+}
 
 // ─── OTP USAGE COUNTER ────────────────────────────────────────
 function _renderOtpUsage(product, limit) {

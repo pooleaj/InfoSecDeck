@@ -17,6 +17,7 @@ the sibling projects (PathfinderEDU, LEAP Solutions).
   `source` (URL). Edit content here, not in `app.js`, then run `node tools/validate-data.js`.
 - `js/auth.js` — Supabase auth
 - `css/styles.css` — all styling
+- `fonts/` — self-hosted Space Grotesk and JetBrains Mono (woff2, `@font-face` at the top of `styles.css`). Don't add a Google Fonts link.
 - `supabase/` — Postgres migrations + Deno/TS edge functions
 - `vercel.json` — security headers + immutable asset caching
 
@@ -72,7 +73,8 @@ Don't introduce emoji that aren't in the map (they'd render as text emoji). Typo
 ## localStorage keys
 
 `isd_dc` (daily challenge), `isd_streak`, `isd_cert_prog`, `isd_profile`,
-`isd_radar`, `isd_mock_history`, `isd_briefing`. Prefix new keys with `isd_`.
+`isd_radar`, `isd_mock_history`, `isd_briefing`, `isd_cookie_consent` (accepted | declined), `isd_terms` (the Terms version the member
+agreed to). Prefix new keys with `isd_`.
 
 ## Backend (Supabase)
 
@@ -95,6 +97,14 @@ Don't introduce emoji that aren't in the map (they'd render as text emoji). Typo
   writes a personal opening, and feeds it to every turn and the synthesis (`stage`: starting | experienced). The result
   carries `profile_suggestions`; the client (`cxPrefillProfile`) fills the profile form for review, and nothing is saved
   until the member presses Save profile. The chat panel is bottom-anchored (`#cx-chat`, `.cx-log > :first-child { margin-top: auto }`).
+- **Privacy and consent.** The Google Analytics tag loads only after the visitor accepts the cookie banner
+  (`loadAnalytics` / `stopAnalytics` in `index.html`; `openCookieSettings()` reopens the banner). Sign-up (Google, magic
+  link, password) needs the Terms box ticked (`_requireTerms` in `js/auth.js`); the version is `TERMS_VERSION` — bump it,
+  and the "Last updated" dates on the Privacy and Terms pages, together when the legal text changes. Profile > Your Data
+  downloads a member's data, deletes saved analyses / Cipher conversations, and deletes the account through the
+  `delete-account` function (cancels Stripe subscriptions, then deletes the auth user; FKs cascade).
+- Edge functions that act for a member (`create-checkout-session`, `create-portal-session`, `delete-account`) take the user
+  from the verified JWT, never from the request body.
 - AI/paid features are rate-limited (`feature_usage`: free 3/mo, pro 30/mo). Don't call
   Claude before checking the limit; return `_usageInfo` on success.
 

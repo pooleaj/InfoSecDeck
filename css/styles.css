@@ -1,3 +1,8 @@
+/* Self-hosted fonts (SIL Open Font License): Space Grotesk and JetBrains Mono, latin and latin-ext subsets. */
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/space-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/space-grotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 /* InfoSecDeck — Main Stylesheet */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
 :root{--bg:#0b1120;--sf:#121929;--sf2:#192338;--sf3:#1e2d47;--bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.13);--tx:#dde6f0;--mt:#8aa0b8;--dm:#8197ae;--gn:#10e87e;--lb:#0dd4c8;--bl:#4d9eff;--db:#82b8ff;--pu:#c084fc;--or:#ff8c42;--rd:#f05d78;--am:#f5c842;--tl:#0dd4c8;--em:#10e87e;--fd:'Bricolage Grotesque',sans-serif;--fm:'DM Mono',monospace;--nav:60px;--max:1300px;--glow-tl:rgba(13,212,200,.15);--glow-em:rgba(16,232,126,.12);--glow-bl:rgba(77,158,255,.12);--cy:#0dd4c8;}
@@ -6746,6 +6751,30 @@ body{padding-bottom:var(--cookie-h,0px);}
 @media(max-width:640px){.hp3-cipher{flex-direction:column;align-items:flex-start;gap:6px;}.hp3-cipher .hp3-door-go{display:none;}}
 
 /* sign-up: terms and privacy notice */
-.auth-legal{margin:10px 0 0;font-size:.72rem;line-height:1.5;color:var(--mt);text-align:center;}
-.auth-legal a{color:var(--bl);text-decoration:underline;cursor:pointer;}
+.auth-consent{display:flex;align-items:flex-start;gap:9px;margin:0 0 12px;font-size:.8rem;line-height:1.45;color:var(--mt);cursor:pointer;text-align:left;border-radius:8px;padding:6px 8px;border:1px solid transparent;}
+.auth-consent input{margin:2px 0 0;flex:0 0 auto;width:16px;height:16px;accent-color:#00d4c8;cursor:pointer;}
+.auth-consent a{color:var(--bl);text-decoration:underline;cursor:pointer;}
+.auth-consent--err{border-color:#ff6b6b;background:rgba(255,107,107,.08);}
 
+
+.pricing-fine{max-width:760px;margin:-22px auto 28px;padding:0 16px;font-size:.78rem;line-height:1.55;color:var(--mt);text-align:center;}
+.pricing-fine a{color:var(--bl);text-decoration:underline;cursor:pointer;}
+
+.yd-note{font-size:.8rem;line-height:1.6;color:var(--mt);margin:0 0 14px;}
+.yd-note a{color:var(--bl);text-decoration:underline;cursor:pointer;}
+.yd-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--bd);}
+.yd-text{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.yd-text strong{font-size:.86rem;color:var(--tx);}
+.yd-text span{font-size:.76rem;line-height:1.5;color:var(--mt);}
+.yd-btn{flex:0 0 auto;font-size:.78rem;padding:7px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--c2);color:var(--tx);cursor:pointer;}
+.yd-btn:hover{border-color:var(--bl);}
+.yd-btn--warn{border-color:rgba(255,107,107,.5);color:#ff8a8a;}
+.yd-btn--warn:hover{border-color:#ff6b6b;background:rgba(255,107,107,.1);}
+.yd-confirm{margin-top:6px;padding:14px;border:1px solid rgba(255,107,107,.45);border-radius:10px;background:rgba(255,107,107,.06);}
+.yd-confirm p{margin:0 0 10px;font-size:.82rem;line-height:1.55;color:var(--tx);}
+.yd-confirm-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.yd-status{margin-top:10px;font-size:.8rem;color:#00d4c8;min-height:1em;}
+.yd-status--err{color:#ff8a8a;}
+.sa-del{flex:0 0 auto;margin-left:6px;width:28px;height:28px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--mt);cursor:pointer;font-size:.9rem;line-height:1;}
+.sa-del:hover{border-color:rgba(255,107,107,.5);color:#ff8a8a;}
+@media(max-width:560px){.yd-row{flex-direction:column;align-items:flex-start;}}
