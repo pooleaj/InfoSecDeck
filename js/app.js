@@ -6453,7 +6453,10 @@ function initCertROI() {
   var sel = document.getElementById('crt-select');
   if(!sel || sel.options.length > 1) return;
   // Sort alphabetically by cert name (company name comes first in cert names, e.g. "CompTIA Security+")
-  var keys = Object.keys(CERTS).sort(function(a,b){
+  // CERTS also holds alias ids that point at the same record; list each cert once.
+  var keys = Object.keys(CERTS).filter(function(k, i, all){
+    return all.findIndex(function(o){ return CERTS[o] === CERTS[k]; }) === i;
+  }).sort(function(a,b){
     return CERTS[a].name.localeCompare(CERTS[b].name);
   });
   keys.forEach(function(k){
@@ -8457,12 +8460,20 @@ _pageInits.news = function() {
 })();
 
 // ─── CERT RANKINGS (v43) ──────────────────────────────────────────────────
-var _crTab = 'demand', _crDomain = 'all', _crTier = 'all';
+var _crTab = 'demand', _crDomain = 'all', _crTier = 'all', _crShown = 25;
+var CR_PAGE = 25;          // rows per "Show more" step
+var CR_HOURLY_VALUE = 20;  // $/hr put on study time in the Best Value ranking
 
 function _rankCerts(tab, domain, tier) {
   var BASE_SAL = 105000;
+  var seen = [];
   var keys = Object.keys(CERTS).filter(function(k) {
     var c = CERTS[k];
+    // CERTS holds alias ids (securityx, cysa-plus, …) pointing at the same record: list each cert once,
+    // and skip certs the vendor has retired or renamed.
+    if (seen.indexOf(c) >= 0) return false;
+    seen.push(c);
+    if (/legacy name|\(legacy\)/i.test(c.name)) return false;
     if (domain !== 'all') {
       var d = c.domains || [];
       if (d.indexOf(domain) < 0 && d.indexOf('All Domains') < 0) return false;
@@ -8485,8 +8496,6 @@ function _rankCerts(tab, domain, tier) {
     var costMatch = c.issuer ? c.issuer.match(/\$[\d,]+/) : null;
     var examCost = costMatch ? parseInt(costMatch[0].replace(/[$,]/g,'')) : 0;
     var annualLift = Math.round(BASE_SAL * bonusPct / 100) * 100;
-    var monthlyLift = annualLift / 12;
-    var monthsROI = (examCost > 0 && monthlyLift > 0) ? Math.ceil(examCost / monthlyLift) : 999;
     var sh = (typeof CERT_STUDY_HOURS !== 'undefined' && CERT_STUDY_HOURS[c.tierClass]) || {min:80,max:140};
     var tags = c.tags || [];
     var hasDod = tags.some(function(t){return t.indexOf('DoD')>=0;});
@@ -8502,20 +8511,23 @@ function _rankCerts(tab, domain, tier) {
       score += domainBreadth * 5;
       score += Math.round(bonusPct * 100);
       var demandLabel = (hasDod && hasHR) ? 'Very High' : (hasDod || hasHR || bonusPct >= 0.12) ? 'High' : (bonusPct >= 0.09 || domainBreadth >= 3) ? 'Medium' : 'Moderate';
-      metrics = { primary:'Demand: '+demandLabel, secondary:'+'+Math.round(bonusPct*100)+'% salary lift', tertiary:domainBreadth>=4?'All Domains':(c.domains||['–']).join(', ') };
+      metrics = { primary:'Demand: '+demandLabel, secondary:'+'+Math.round(bonusPct*100)+'% est. salary lift', tertiary:domainBreadth>=4?'All Domains':(c.domains||['–']).join(', ') };
 
     } else if (tab === 'salary') {
       score = Math.round(bonusPct * 10000);
-      metrics = { primary:'+'+Math.round(bonusPct*100)+'% salary lift', secondary:'+$'+annualLift.toLocaleString()+'/yr', tertiary:examCost?'$'+examCost.toLocaleString()+' exam':'Cost varies' };
+      metrics = { primary:'+'+Math.round(bonusPct*100)+'% est. salary lift', secondary:'+$'+annualLift.toLocaleString()+'/yr', tertiary:examCost?'$'+examCost.toLocaleString()+' exam':'Cost varies' };
 
-    } else if (tab === 'roi') {
-      score = examCost > 0 ? Math.round(10000 / (monthsROI + 1)) : -1;
-      metrics = { primary:examCost>0?'ROI in ~'+monthsROI+' months':'Cost unknown', secondary:'+'+Math.round(bonusPct*100)+'% salary lift', tertiary:examCost?'$'+examCost.toLocaleString()+' exam':'—' };
+    } else if (tab === 'value') {
+      // Estimated first-year pay lift per dollar invested (exam fee + study time). Certs with no published fee aren't ranked.
+      var invest = examCost + ((sh.min + sh.max) / 2) * CR_HOURLY_VALUE;
+      var multiple = annualLift / invest;
+      score = examCost > 0 ? Math.round(multiple * 1000) : -1;
+      metrics = { primary:'~'+multiple.toFixed(1)+'× first-year return (est.)', secondary:'+$'+annualLift.toLocaleString()+'/yr est. lift', tertiary:'$'+examCost.toLocaleString()+' exam + '+sh.min+'–'+sh.max+' study hrs' };
 
     } else if (tab === 'beginner') {
       if (c.tierClass !== 'tier-entry' && c.tierClass !== 'tier-mid') { score = -1; }
       else {
-        score += examCost > 0 && examCost <= 200 ? 30 : examCost <= 400 ? 20 : examCost <= 600 ? 10 : 0;
+        score += examCost <= 0 ? 10 : examCost <= 200 ? 30 : examCost <= 400 ? 20 : examCost <= 600 ? 10 : 0;
         score += hasFree ? 20 : 0;
         score += tags.indexOf('Vendor-neutral') >= 0 ? 15 : 0;
         score += hasDod ? 15 : 0;
@@ -8536,10 +8548,14 @@ function renderCertRankings() {
   var tierLabels = {'tier-entry':'Entry','tier-mid':'Mid','tier-senior':'Senior','tier-principal':'Principal','tier-exec':'Exec'};
   var tierColors = {'tier-entry':'var(--gn)','tier-mid':'var(--lb)','tier-senior':'var(--bl)','tier-principal':'var(--pu)','tier-exec':'var(--am)'};
 
+  var noteEl = document.getElementById('cr-note');
+  if (noteEl) noteEl.textContent = _CR_NOTES[_crTab] || '';
   if (ranked.length === 0) {
     listEl.innerHTML = '<p style="color:var(--mt);font-size:.85rem;text-align:center;padding:40px 0;">No certs match this filter combination.</p>';
     return;
   }
+  var total = ranked.length;
+  ranked = ranked.slice(0, _crShown);
   listEl.innerHTML = ranked.map(function(r, i) {
     var c = r.cert;
     var rank = i + 1;
@@ -8561,43 +8577,44 @@ function renderCertRankings() {
       +'</div>'
       +'<div class="cr-arrow">›</div>'
       +'</div>';
-  }).join('');
+  }).join('') + (total > ranked.length
+    ? '<button class="cr-more" onclick="crShowMore()">Show '+Math.min(CR_PAGE, total - ranked.length)+' more <span>('+(total - ranked.length)+' remaining)</span></button>'
+    : '<div class="cr-end">'+total+' cert'+(total===1?'':'s')+' ranked</div>');
 }
 
+var _CR_NOTES = {
+  demand:'Score blends DoD 8140 approval, HR-filter status, vendor-neutrality, breadth across domains and estimated pay lift.',
+  salary:'Estimated pay lift: individually researched where we have a figure, otherwise a tier-level estimate. Directional only, not survey data.',
+  value:'Estimated first-year pay lift divided by what the cert costs you: exam fee plus study time valued at $'+CR_HOURLY_VALUE+'/hr. Certs without a published exam fee are not ranked here.',
+  beginner:'Entry and mid-tier certs scored on exam cost, free study resources, vendor-neutrality, DoD/HR recognition and study time.'
+};
+function crShowMore() { _crShown += CR_PAGE; renderCertRankings(); }
+
 function crSetTab(tab, el) {
-  _crTab = tab;
+  _crTab = tab; _crShown = CR_PAGE;
   document.querySelectorAll('.cr-tab').forEach(function(b){b.classList.remove('active');});
   if (el) el.classList.add('active');
   renderCertRankings();
 }
 function crSetDomain(domain, el) {
-  _crDomain = domain;
+  _crDomain = domain; _crShown = CR_PAGE;
   document.querySelectorAll('#cr-domain-chips .cr-chip').forEach(function(b){b.classList.remove('active');});
   if (el) el.classList.add('active');
   renderCertRankings();
 }
 function crSetTier(tier, el) {
-  _crTier = tier;
+  _crTier = tier; _crShown = CR_PAGE;
   document.querySelectorAll('#cr-tier-chips .cr-chip').forEach(function(b){b.classList.remove('active');});
   if (el) el.classList.add('active');
   renderCertRankings();
 }
 
 _pageInits['certranks'] = function() {
-  var gate = document.getElementById('cr-login-gate');
-  var content = document.getElementById('cr-content');
-  if (!_currentUser) {
-    if (gate) gate.style.display = 'block';
-    if (content) content.style.display = 'none';
-  } else {
-    if (gate) gate.style.display = 'none';
-    if (content) content.style.display = 'block';
-    _crTab = 'demand'; _crDomain = 'all'; _crTier = 'all';
-    document.querySelectorAll('.cr-tab').forEach(function(b,i){b.classList.toggle('active',i===0);});
-    document.querySelectorAll('#cr-domain-chips .cr-chip').forEach(function(b,i){b.classList.toggle('active',i===0);});
-    document.querySelectorAll('#cr-tier-chips .cr-chip').forEach(function(b,i){b.classList.toggle('active',i===0);});
-    renderCertRankings();
-  }
+  _crTab = 'demand'; _crDomain = 'all'; _crTier = 'all'; _crShown = CR_PAGE;
+  document.querySelectorAll('.cr-tab').forEach(function(b,i){b.classList.toggle('active',i===0);});
+  document.querySelectorAll('#cr-domain-chips .cr-chip').forEach(function(b,i){b.classList.toggle('active',i===0);});
+  document.querySelectorAll('#cr-tier-chips .cr-chip').forEach(function(b,i){b.classList.toggle('active',i===0);});
+  renderCertRankings();
 };
 
 // ─── v44: Salary Dynamic % by Job Title ──────────────────────────────────────

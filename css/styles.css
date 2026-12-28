@@ -6019,7 +6019,17 @@ body{padding-bottom:var(--cookie-h,0px);}
 .cr-metric-secondary{font-size:.72rem;color:var(--tx);}
 .cr-metric-tertiary{font-size:.68rem;color:var(--mt);}
 .cr-arrow{color:var(--mt);font-size:1.3rem;flex-shrink:0;padding-left:4px;}
-@media(max-width:640px){.cr-metrics{display:none;}.cr-rank{min-width:28px;font-size:1.1rem;}.cr-tabs{gap:6px;}.cr-tab{font-size:.72rem;padding:6px 12px;}}
+.cr-note{font-size:.74rem;color:var(--mt);line-height:1.5;margin:14px 0 0;}
+.cr-more{display:block;width:100%;padding:12px;border-radius:12px;border:1px dashed var(--bd2);background:transparent;color:var(--lb);font-size:.82rem;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s;}
+.cr-more span{color:var(--mt);font-weight:400;}
+.cr-more:hover{border-color:var(--lb);background:rgba(13,212,200,.06);}
+.cr-end{text-align:center;font-size:.72rem;color:var(--mt);padding:8px 0;}
+@media(max-width:640px){
+  .cr-card{flex-wrap:wrap;}
+  .cr-body{flex-basis:calc(100% - 90px);}
+  .cr-name,.cr-issuer{white-space:normal;}
+  .cr-metrics{display:flex;order:5;flex-basis:100%;min-width:0;align-items:flex-start;text-align:left;padding-top:8px;border-top:1px solid var(--bd);}
+  .cr-rank{min-width:28px;font-size:1.1rem;}.cr-tabs{gap:6px;}.cr-tab{font-size:.72rem;padding:6px 12px;}}
 
 /* ── v45: Salary Calculator — cert search & add ── */
 .sc-cert-pct{color:var(--gn);font-size:.72rem;margin-left:2px;}

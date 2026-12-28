@@ -470,3 +470,24 @@ test('cipher: the plan can prefill the profile, and nothing is saved until the m
   await expect(page.locator('#cx-prefill-banner')).toHaveCount(0);
   expect(fatals).toEqual([]);
 });
+
+test('cert rankings: public, one row per cert, paginated, all four tabs rank', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => showPage('certranks'));
+  // no sign-in needed
+  await expect(page.locator('#cr-content')).toBeVisible();
+  await expect(page.locator('.cr-card')).toHaveCount(25);
+  await page.locator('.cr-more').click();
+  await expect(page.locator('.cr-card')).toHaveCount(50);
+  for (const tab of ['demand', 'salary', 'value', 'beginner']) {
+    const names = await page.evaluate((t) => _rankCerts(t, 'all', 'all').map((r) => r.cert.name), tab);
+    expect(names.length, `${tab} ranks some certs`).toBeGreaterThan(20);
+    expect(new Set(names).size, `${tab} lists each cert once (aliases skipped)`).toBe(names.length);
+    expect(names.some((n) => /legacy name/i.test(n)), `${tab} skips retired certs`).toBe(false);
+  }
+  // metrics must be visible on a phone-width card
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('.cr-tab', { hasText: 'Best Value' }).click();
+  await expect(page.locator('.cr-card').first().locator('.cr-metric-primary')).toBeVisible();
+  expect(fatals).toEqual([]);
+});

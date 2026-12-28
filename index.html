@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=68">
+<link rel="stylesheet" href="css/styles.css?v=69">
 </head>
 <body>
 <!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
@@ -1278,24 +1278,16 @@
   <div class="cert-header a1">
     <div class="ey">Certifications</div>
     <div class="st">Cert Rankings</div>
-    <p style="color:var(--mt);font-size:.9rem;margin-top:6px;">Ranked by our own estimates of ROI, salary lift, demand, and beginner-friendliness — directional, not survey data. Click any cert to view full details.</p>
-  </div>
-
-  <!-- Login gate -->
-  <div id="cr-login-gate" style="display:none;text-align:center;padding:48px 20px;">
-    <div style="font-size:2rem;margin-bottom:10px;"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></div>
-    <div style="font-weight:700;color:var(--tx);font-size:1rem;margin-bottom:6px;">Sign in to view cert rankings</div>
-    <p style="color:var(--mt);font-size:.85rem;margin-bottom:20px;">Free for all registered users.</p>
-    <button class="btn-primary" onclick="_showSignInModal()">Sign In / Create Account</button>
+    <p style="color:var(--mt);font-size:.9rem;margin-top:6px;">Ranked by our own estimates of demand, pay potential, value, and beginner-friendliness. Directional, not survey data, and no cert is a guarantee of a job or raise. Click any cert for full details.</p>
   </div>
 
   <!-- Rankings content -->
-  <div id="cr-content" style="display:none;">
+  <div id="cr-content">
     <!-- Ranking tabs -->
     <div class="cr-tabs" id="cr-tabs">
       <button class="cr-tab active" onclick="crSetTab('demand',this)"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg> Most In-Demand</button>
-      <button class="cr-tab" onclick="crSetTab('salary',this)"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg> Highest Salary Boost</button>
-      <button class="cr-tab" onclick="crSetTab('roi',this)"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg> Best ROI</button>
+      <button class="cr-tab" onclick="crSetTab('salary',this)"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg> Highest Pay Potential</button>
+      <button class="cr-tab" onclick="crSetTab('value',this)"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg> Best Value</button>
       <button class="cr-tab" onclick="crSetTab('beginner',this)"><svg class="ic ic-rocket" aria-hidden="true"><use href="#i-rocket"/></svg> Best for Beginners</button>
     </div>
     <!-- Domain filter -->
@@ -1326,6 +1318,7 @@
         <button class="cr-chip" onclick="crSetTier('tier-principal',this)">Principal+</button>
       </div>
     </div>
+    <p class="cr-note" id="cr-note"></p>
     <!-- Ranked list -->
     <div id="cr-list" class="cr-list"></div>
   </div>
@@ -4316,7 +4309,7 @@
 <script src="data/ladder.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
-<script src="js/app.js?v=145"></script>
+<script src="js/app.js?v=149"></script>
 <script src="js/auth.js?v=28"></script>
 
 <!-- AUTH MODAL -->
