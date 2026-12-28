@@ -6745,3 +6745,7 @@ body{padding-bottom:var(--cookie-h,0px);}
 .hp3-cipher .hp3-door-go{margin-left:auto;color:var(--lb);}
 @media(max-width:640px){.hp3-cipher{flex-direction:column;align-items:flex-start;gap:6px;}.hp3-cipher .hp3-door-go{display:none;}}
 
+/* sign-up: terms and privacy notice */
+.auth-legal{margin:10px 0 0;font-size:.72rem;line-height:1.5;color:var(--mt);text-align:center;}
+.auth-legal a{color:var(--bl);text-decoration:underline;cursor:pointer;}
+
