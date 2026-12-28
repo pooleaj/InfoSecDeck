@@ -24,8 +24,41 @@ function showPage(p){
   // Re-init hero animations when returning to home
   if (p === 'home' && typeof heroRestartTyped === 'function') { heroRestartTyped(); }
   _syncHash(p);
+  _applyPageMeta(p);
+  _focusPage(pg);
   // Page-specific init hooks
   if(typeof _pageInits!=='undefined'&&_pageInits[p]){_pageInits[p]();}
+}
+
+// Tab title and meta description per page (data/pages.js). Detail views pass their own {t, d}.
+var _isdPage = 'home';
+function _applyPageMeta(p, over){
+  _isdPage = p;
+  var m = over || ((window.ISD_DATA && ISD_DATA.pageMeta) || {})[p];
+  if(!m) return;
+  var title = p === 'home' && !over ? 'InfoSecDeck — ' + m.t : m.t + ' — InfoSecDeck';
+  document.title = title;
+  var d = document.querySelector('meta[name="description"]'); if(d) d.setAttribute('content', m.d);
+  var ot = document.querySelector('meta[property="og:title"]'); if(ot) ot.setAttribute('content', title);
+  var od = document.querySelector('meta[property="og:description"]'); if(od) od.setAttribute('content', m.d);
+}
+
+// Move focus to the new page so keyboard and screen reader users start at its top, not in the nav they just used.
+// Skipped on first load and whenever the user is typing in a field.
+var _isdFocused = false;
+function _focusPage(pg){
+  if(!pg) return;
+  var first = !_isdFocused; _isdFocused = true;
+  if(first) return;
+  var a = document.activeElement;
+  if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || (a && a.isContentEditable)) return;
+  try{ pg.focus({preventScroll:true}); }catch(e){}
+}
+function skipToMain(e){
+  if(e) e.preventDefault();
+  var pg = document.querySelector('.page.active');
+  if(pg){ pg.focus(); }
+  return false;
 }
 
 // ══════════════════════ HASH ROUTING ══════════════════════
@@ -510,6 +543,7 @@ function showDomain(id){
   document.getElementById('domain-content').innerHTML=html;
   // Use showPage to properly hide all pages (clears inline display styles)
   showPage('domain');
+  _applyPageMeta('domain', { t: d.name + ' \u2014 Security Domain', d: d.name + ': ' + String(d.tag || '').replace(/[.\s]+$/, '') + '. Skills, tools, certifications and how to break in.' });
   // Override nav highlight to show Domains as active
   document.querySelectorAll('.nl').forEach(function(x){x.classList.remove('active');});
   var navDomains=document.getElementById('nav-domains');
@@ -1528,6 +1562,7 @@ function _setPostMeta(slug, post) {
 }
 
 function _resetSiteMeta() {
+  if (typeof _applyPageMeta === 'function' && _isdPage && _isdPage !== 'home') { _applyPageMeta(_isdPage); return; }
   document.title = _SITE_TITLE;
   var d = document.querySelector('meta[name="description"]');   if(d) d.setAttribute('content', _SITE_DESC);
   var ot = document.querySelector('meta[property="og:title"]'); if(ot) ot.setAttribute('content', _SITE_OG_TITLE);
@@ -1738,6 +1773,7 @@ function toggleDrop(name) {
   closeAllDrops();
   if (!isOpen) {
     cat.classList.add('open');
+    var cb = cat.querySelector('.ncbtn'); if (cb) cb.setAttribute('aria-expanded', 'true');
     positionDrop(name);
   }
 }
@@ -1769,6 +1805,7 @@ function closeAllDrops() {
   document.querySelectorAll('.ncat.open').forEach(function(el) {
     el.classList.remove('open');
   });
+  document.querySelectorAll('.ncbtn[aria-expanded]').forEach(function(b) { b.setAttribute('aria-expanded', 'false'); });
 }
 
 document.addEventListener('click', function(e) {
@@ -1804,12 +1841,13 @@ function toggleMobileNav(){
   if(!hb||!nl) return;
   var open = nl.classList.toggle('open');
   hb.classList.toggle('open', open);
+  hb.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function closeMobileNav(){
   var hb = document.getElementById('hamburger');
   var nl = document.getElementById('nlinks');
-  if(hb) hb.classList.remove('open');
+  if(hb){ hb.classList.remove('open'); hb.setAttribute('aria-expanded','false'); }
   if(nl) nl.classList.remove('open');
 }
 
@@ -2068,6 +2106,8 @@ function showHomelabDetail(id) {
   var pg = document.getElementById('page-homelab-detail');
   if (pg) { pg.classList.add('active'); pg.style.display = 'block'; }
   setActiveNav('homelab-detail');
+  _applyPageMeta('homelab-detail', { t: lab.title + ' \u2014 Home Lab Guide', d: String(lab.sub || '').replace(/<[^>]+>/g, '') || 'A step-by-step cybersecurity home lab.' });
+  _focusPage(pg);
 
   var desired = '#homelab-' + id;
   if (window.location.hash !== desired) {
@@ -6336,7 +6376,7 @@ function _showRateLimitMsg(errData, featureName) {
   notice.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
     + '<div><div style="font-weight:700;color:#ff5c5c;font-size:.9rem;">Monthly limit reached</div>'
     + '<div style="font-size:.8rem;color:#94a3b8;margin-top:4px;">You\'ve used all ' + limit + ' free ' + featureName + ' runs this month. Pro members get 30 runs/month.</div></div>'
-    + '<button onclick="document.getElementById(\'rate-limit-notice\').remove()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 4px;flex-shrink:0;">&times;</button>'
+    + '<button onclick="document.getElementById(\'rate-limit-notice\').remove()" style="background:none;border:none;color:#8197ae;cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 4px;flex-shrink:0;">&times;</button>'
     + '</div>'
     + '<div style="display:flex;gap:10px;">'
     + '<button onclick="showPage(\'pricing\');document.getElementById(\'rate-limit-notice\').remove();" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:700;font-size:.8rem;cursor:pointer;">Upgrade to Pro &rarr;</button>'
