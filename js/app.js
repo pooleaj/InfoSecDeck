@@ -4452,19 +4452,33 @@ function renderCertComparison(){
 // 2027 dates for RSAC, Gartner SRM, Black Hat, DEF CON and Billington come from Cybersecurity Dive's
 // 2027 conference list (checked 2026-12-19). Re-verify on each organizer's site before relying on them.
 var EVENTS = ISD_DATA.events;
+// "Apr 5–8" within a month, "Jul 31 – Aug 5" across months, "Mar 3" for one-day events.
+function _calDateLabel(e){
+  var opt={month:'short',day:'numeric'};
+  var s=new Date(e.date+'T12:00:00');
+  var out=s.toLocaleDateString('en-US',opt);
+  if(!e.end||e.end===e.date)return out;
+  var f=new Date(e.end+'T12:00:00');
+  if(s.getMonth()===f.getMonth()&&s.getFullYear()===f.getFullYear())return out+'–'+f.getDate();
+  return out+' – '+f.toLocaleDateString('en-US',opt);
+}
 // Ongoing and TBA events always show; dated events show until they pass, up to 18 months out.
 function renderCalendar(typeFilter,freeOnly){
   var list=document.getElementById('cal-list');
   if(!list)return;
+  // Compare plain YYYY-MM-DD strings in the viewer's local time, so a multi-day event stays listed through its
+  // last day (`end`, or `date` for one-day events) instead of vanishing once it starts.
+  var pad=function(n){return String(n).padStart(2,'0');};
+  var ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
   var now=new Date();
-  var horizon=new Date(now.getTime()+548*24*3600*1000);
+  var today=ymd(now);
+  var horizon=ymd(new Date(now.getTime()+548*24*3600*1000));
   var filtered=EVENTS.filter(function(e){
     var matchType=(typeFilter==='all'||e.type===typeFilter);
     var matchFree=!freeOnly||(e.cost==='free');
     if(!matchType||!matchFree)return false;
     if(e.ongoing||e.tba)return true;
-    var d=new Date(e.date+'T12:00:00');
-    return d>=now&&d<=horizon;
+    return (e.end||e.date)>=today&&e.date<=horizon;
   }).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   if(!filtered.length){list.innerHTML='<div class="cal-empty">No upcoming events match your filters.</div>';return;}
   var groups={};
@@ -4486,12 +4500,14 @@ function renderCalendar(typeFilter,freeOnly){
     var g=groups[k];
     html+='<div class="cal-month-group"><div class="cal-month-label">'+g.label+'</div>';
     g.events.forEach(function(e){
-      var day=e.ongoing?'Ongoing':e.tba?'TBA':new Date(e.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      var day=e.ongoing?'Ongoing':e.tba?'TBA':_calDateLabel(e);
+      var live=!e.ongoing&&!e.tba&&e.date<=today;
       html+='<div class="cal-event">'
         +'<div class="ce-date">'+day+'</div>'
         +'<div class="ce-body">'
         +'<div class="ce-title-row"><span class="ce-title">'+e.name+'</span>'
         +'<span class="ce-type-badge" style="background:'+typeColors[e.type]+'22;color:'+typeColors[e.type]+'">'+e.type+'</span>'
+        +(live?'<span class="ce-live-tag">HAPPENING NOW</span>':'')
         +(e.cost==='free'?'<span class="ce-free-tag">FREE</span>':'')
         +(e.virtual?'<span class="ce-virtual-tag">VIRTUAL</span>':'')
         +'</div>'
