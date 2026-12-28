@@ -857,6 +857,66 @@ test('profile: Your Data controls ask before deleting', async ({ page }) => {
   expect(fatals).toEqual([]);
 });
 
+test('AI output is shown as text, never as markup', async ({ page }) => {
+  const fatals = await load(page);
+  const evil = '<img src=x onerror="window.__pwn=1">';
+  const attr = 'x" onmouseover="window.__pwn=1" y="';
+  // roaster
+  await page.evaluate(({ evil, attr }) => {
+    showPage('roaster');
+    rRenderResults({ score: 50, grade: 'C', verdict: 'v', summary: 's',
+      dimensions: [{ name: evil, score: evil, note: evil }],
+      feedback: [{ type: attr, title: evil, body: evil, quote: evil }],
+      actions: [{ priority: attr, text: evil }] }, 'SOC (x)', 'T1 \u2014 y');
+  }, { evil, attr });
+  expect(await page.locator('#page-roaster img').count()).toBe(0);
+  await expect(page.locator('#r-fb-list')).toContainText('<img src=x');
+  expect(await page.locator('#r-fb-list [onmouseover], #r-action-list [onmouseover]').count()).toBe(0);
+  // pivot
+  await page.evaluate((evil) => {
+    showPage('pivot');
+    renderPivotResults({ readiness: 50, readiness_label: evil, summary: evil, timeline: evil,
+      transferable: [{ skill: evil, note: evil, strength: evil }], gaps: [{ area: evil, note: evil, priority: evil }],
+      certifications: [{ order: evil, name: evil, why: evil, timeline: evil }],
+      phases: [{ name: evil, duration: evil, focus: evil }], steps: [{ action: evil, detail: evil, timeframe: evil }] }, 'a', 'b', false);
+  }, evil);
+  expect(await page.locator('#page-pivot img').count()).toBe(0);
+  await expect(page.locator('#pv-steps')).toContainText('<img src=x');
+  // ATS scanner
+  await page.evaluate((evil) => {
+    showPage('ats');
+    atsRenderResults({ match_score: 50, match_label: evil, verdict: evil, apply_recommendation: evil,
+      matched_keywords: [evil], missing_keywords: [evil], strengths: [{ area: evil, note: evil }],
+      skill_gaps: [{ importance: evil, skill: evil, note: evil }], recommendations: [{ priority: evil, action: evil, detail: evil }] });
+  }, evil);
+  expect(await page.locator('#page-ats img').count()).toBe(0);
+  await expect(page.locator('#ats-matched-kw')).toContainText('<img src=x');
+  // mock interview scorecard
+  await page.evaluate((evil) => {
+    showPage('mock');
+    _mock.qaHistory = [{ question: evil, feedback: evil, score: evil, fillerWords: 2 }];
+    _mockRenderScorecard({ hire_recommendation: evil, overall_score: 5, summary: evil, top_strength: evil, top_improvement: evil,
+      next_session_focus: evil, dimension_scores: { technical_accuracy: evil } });
+  }, evil);
+  expect(await page.locator('#page-mock img').count()).toBe(0);
+  await expect(page.locator('#msc-breakdown')).toContainText('<img src=x');
+  // roadmap, briefing, negotiation script, job fit
+  await page.evaluate((evil) => {
+    showPage('career-ladder');
+    renderRoadmap({ summary: evil, estimated_timeline: evil, phases: [{ label: evil, theme: evil, milestones: [{ type: evil, title: evil, desc: evil, priority: evil }] }] });
+    showPage('news');
+    renderBriefing({ briefing_intro: evil, is_pro: true, generated_at: new Date().toISOString(),
+      articles: [{ source: evil, urgency: evil, link: 'javascript:window.__pwn=1', title: evil, summary: evil, why_it_matters: evil, tags: [evil] }] });
+    showPage('salary');
+    _renderNegotiationScript({ opening: evil, success_likelihood: evil, tips: [evil] }, 100, 120);
+    _renderJobFit({ fit_label: evil, fit_score: evil, honest_take: evil, dimension_scores: { experience: evil }, gaps: [{ gap: evil, how_to_close: evil }], recommendation: evil });
+  }, evil);
+  for (const sel of ['#crw-result', '#news-feed', '#sng-output', '#jfa-output']) expect(await page.locator(sel + ' img').count()).toBe(0);
+  expect(await page.locator('#news-feed a.nb-title').getAttribute('href')).toBe('#');
+  expect(await page.evaluate(() => window.__pwn)).toBeUndefined();
+  expect(fatals).toEqual([]);
+});
+
 test('radar: shows no profile until rated, counts tracked certs, labels targets and keeps labels in view', async ({ page }) => {
   const fatals = await load(page);
   // a completed Security+ in the tracker counts toward the SOC role

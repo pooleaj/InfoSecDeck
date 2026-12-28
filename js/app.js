@@ -615,6 +615,10 @@ function showDomain(id){
 // Nav handled by unified showPage below
 
 function escHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// Escapes any value for HTML text or a quoted attribute. AI output and member-supplied text must pass through this before innerHTML.
+// Only http(s) links from AI or feed content; anything else (javascript:, data:) becomes '#'.
+function _safeUrl(u){ return /^https?:\/\//i.test(String(u||'')) ? String(u) : '#'; }
+function _e(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 
 // ══════════ CTF GAME ══════════
@@ -1406,7 +1410,7 @@ function rRenderResults(r,domain,tier){
   var vEl=document.getElementById('r-verdict');if(vEl)vEl.textContent=r.verdict||'';
   var sEl=document.getElementById('r-summary');if(sEl)sEl.textContent=r.summary||'';
   var metaEl=document.getElementById('r-meta-pills');
-  if(metaEl)metaEl.innerHTML=['🎯 '+domain.split('(')[0].trim(),'📊 '+(tier.split('—')[1]||tier).split('(')[0].trim()].map(function(t){return '<span class="r-meta-pill">'+t+'</span>';}).join('');
+  if(metaEl)metaEl.innerHTML=['🎯 '+domain.split('(')[0].trim(),'📊 '+(tier.split('—')[1]||tier).split('(')[0].trim()].map(function(t){return '<span class="r-meta-pill">'+_e(t)+'</span>';}).join('');
   // Remove any previous lock block
   var prevLock=document.getElementById('r-pro-locked-block');
   if(prevLock) prevLock.remove();
@@ -1420,14 +1424,14 @@ function rRenderResults(r,domain,tier){
   if(actWrap){actWrap.style.display='';actWrap.classList.toggle('r-pro-blurred',!isPro);}
   var dc=function(s){return s>=80?'var(--gn)':s>=65?'var(--lb)':s>=50?'var(--am)':s>=35?'var(--or)':'var(--rd)';};
   var dg=document.getElementById('r-dims-grid');
-  if(dg)dg.innerHTML=(r.dimensions||[]).map(function(d){var s=d.score||0;var c=dc(s);return '<div class="r-dim"><div class="r-dim-hdr"><div class="r-dim-name">'+d.name+'</div><div class="r-dim-score" style="color:'+c+'">'+s+'/100</div></div><div class="r-dim-bar"><div class="r-dim-fill" data-t="'+s+'%" style="width:0;background:'+c+';"></div></div><div class="r-dim-note">'+d.note+'</div></div>';}).join('');
+  if(dg)dg.innerHTML=(r.dimensions||[]).map(function(d){var s=Number(d.score)||0;var c=dc(s);return '<div class="r-dim"><div class="r-dim-hdr"><div class="r-dim-name">'+_e(d.name)+'</div><div class="r-dim-score" style="color:'+c+'">'+s+'/100</div></div><div class="r-dim-bar"><div class="r-dim-fill" data-t="'+s+'%" style="width:0;background:'+c+';"></div></div><div class="r-dim-note">'+_e(d.note)+'</div></div>';}).join('');
   setTimeout(function(){document.querySelectorAll('.r-dim-fill').forEach(function(el){el.style.width=el.getAttribute('data-t');});},200);
   var tm={'critical':'⚠️ Critical','warning':'🔶 Warning','tip':'💡 Tip','strength':'✅ Strength'};
   var fl=document.getElementById('r-fb-list');
-  if(fl)fl.innerHTML=(r.feedback||[]).map(function(f){var t=f.type||'tip';var q=f.quote?'<div class="r-fb-quote">"'+f.quote+'"</div>':'';return '<div class="r-fb-item '+t+'"><div class="r-fb-hdr"><span class="r-fb-badge">'+tm[t]+'</span><div class="r-fb-title">'+f.title+'</div></div><div class="r-fb-body">'+f.body+'</div>'+q+'</div>';}).join('');
+  if(fl)fl.innerHTML=(r.feedback||[]).map(function(f){var t=tm[f.type]?f.type:'tip';var q=f.quote?'<div class="r-fb-quote">"'+_e(f.quote)+'"</div>':'';return '<div class="r-fb-item '+t+'"><div class="r-fb-hdr"><span class="r-fb-badge">'+tm[t]+'</span><div class="r-fb-title">'+_e(f.title)+'</div></div><div class="r-fb-body">'+_e(f.body)+'</div>'+q+'</div>';}).join('');
   var pl={'high':'🔴 High','med':'🟡 Med','low':'🔵 Low'};
   var al=document.getElementById('r-action-list');
-  if(al)al.innerHTML=(r.actions||[]).map(function(a,i){var p=a.priority||'med';return '<div class="r-action"><div class="r-action-n">'+(i+1)+'</div><div class="r-action-txt">'+a.text+'</div><div class="r-action-pri '+p+'">'+pl[p]+'</div></div>';}).join('');
+  if(al)al.innerHTML=(r.actions||[]).map(function(a,i){var p=pl[a.priority]?a.priority:'med';return '<div class="r-action"><div class="r-action-n">'+(i+1)+'</div><div class="r-action-txt">'+_e(a.text)+'</div><div class="r-action-pri '+p+'">'+pl[p]+'</div></div>';}).join('');
   if(!isPro){
     localStorage.setItem('isd_pending_roaster', JSON.stringify({r:r,domain:domain,tier:tier}));
     var lockDiv=document.createElement('div');
@@ -1578,7 +1582,7 @@ function _renderBlogAdminPanel() {
   if (!el || !window._sb) return;
   el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">Loading…</p>';
   _sb.from('blog_posts').select('*').order('created_at',{ascending:false}).then(function(res) {
-    if (res.error) { el.innerHTML = '<p style="color:var(--rd);font-size:.78rem;">Error: '+res.error.message+'</p>'; return; }
+    if (res.error) { el.innerHTML = '<p style="color:var(--rd);font-size:.78rem;">Error: '+_e(res.error.message)+'</p>'; return; }
     var posts = res.data || [];
     if (!posts.length) { el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">No posts yet. Click "+ New Post" to create one.</p>'; return; }
     _blogLiCache = {};
@@ -2274,7 +2278,7 @@ function renderPivotResults(r, fromTitle, toTitle, hasResume) {
   var rlEl = document.getElementById('pv-readiness-label'); if (rlEl) { rlEl.textContent = r.readiness_label || ''; rlEl.style.color = col; }
   var sumEl = document.getElementById('pv-summary'); if (sumEl) sumEl.textContent = r.summary || '';
   var metaEl = document.getElementById('pv-meta-pills');
-  if (metaEl) metaEl.innerHTML = (hasResume ? '<span class="pv-meta-pill pv-pill-resume">Personalized</span>' : '<span class="pv-meta-pill">General Plan</span>') + '<span class="pv-meta-pill">' + (r.timeline || '') + '</span>';
+  if (metaEl) metaEl.innerHTML = (hasResume ? '<span class="pv-meta-pill pv-pill-resume">Personalized</span>' : '<span class="pv-meta-pill">General Plan</span>') + '<span class="pv-meta-pill">' + _e(r.timeline) + '</span>';
 
   // Remove any previous lock block
   var prevPivotLock = document.getElementById('pv-pro-locked-block');
@@ -2296,7 +2300,7 @@ function renderPivotResults(r, fromTitle, toTitle, hasResume) {
     pvLock.innerHTML = '<div class="rpl-icon">🔒</div>'
       + '<div class="rpl-heading">Unlock Your Full Pivot Plan</div>'
       + '<div class="rpl-desc">Pro reveals your <strong>skill gaps</strong>, a <strong>personalized cert path</strong>, '
-      + 'a <strong>'+(r.timeline||'')+' transition timeline</strong>, and your <strong>first '+(r.steps||[]).length+' action steps</strong>.</div>'
+      + 'a <strong>'+_e(r.timeline)+' transition timeline</strong>, and your <strong>first '+(r.steps||[]).length+' action steps</strong>.</div>'
       + '<div class="rpl-cta-row"><button class="rpl-btn" onclick="showPage(\'pricing\')">Upgrade to Pro &rarr;</button>'
       + '<span class="upsell-divider">or</span>'
       + '<button class="rpl-otp" onclick="startOtpCheckout(\'pivot\')">One-time plan &mdash; $9.99</button></div>';
@@ -2311,7 +2315,7 @@ function renderPivotResults(r, fromTitle, toTitle, hasResume) {
   var trEl = document.getElementById('pv-transferable');
   if (trEl) trEl.innerHTML = (r.transferable || []).map(function(t) {
     var c = strMap[t.strength] || 'var(--mt)';
-    return '<div class="pv-skill-item"><div class="pv-skill-dot" style="background:'+c+'"></div><div><div class="pv-skill-name">'+t.skill+'</div><div class="pv-skill-note">'+t.note+'</div></div><div class="pv-skill-badge" style="color:'+c+'">'+t.strength+'</div></div>';
+    return '<div class="pv-skill-item"><div class="pv-skill-dot" style="background:'+c+'"></div><div><div class="pv-skill-name">'+_e(t.skill)+'</div><div class="pv-skill-note">'+_e(t.note)+'</div></div><div class="pv-skill-badge" style="color:'+c+'">'+_e(t.strength)+'</div></div>';
   }).join('');
 
   // Always render Pro sections (blurred for free via classes above)
@@ -2319,24 +2323,24 @@ function renderPivotResults(r, fromTitle, toTitle, hasResume) {
   var gapEl = document.getElementById('pv-gaps');
   if (gapEl) gapEl.innerHTML = (r.gaps || []).map(function(g) {
     var c = priMap[g.priority] || 'var(--mt)';
-    return '<div class="pv-gap-item"><div class="pv-skill-dot" style="background:'+c+'"></div><div><div class="pv-skill-name">'+g.area+'</div><div class="pv-skill-note">'+g.note+'</div></div><div class="pv-skill-badge" style="color:'+c+'">'+g.priority+'</div></div>';
+    return '<div class="pv-gap-item"><div class="pv-skill-dot" style="background:'+c+'"></div><div><div class="pv-skill-name">'+_e(g.area)+'</div><div class="pv-skill-note">'+_e(g.note)+'</div></div><div class="pv-skill-badge" style="color:'+c+'">'+_e(g.priority)+'</div></div>';
   }).join('');
 
   var certEl = document.getElementById('pv-certs');
   if (certEl) certEl.innerHTML = (r.certifications || []).map(function(c) {
-    return '<div class="pv-cert-item"><div class="pv-cert-order">'+c.order+'</div><div class="pv-cert-body"><div class="pv-cert-name">'+c.name+'</div><div class="pv-cert-why">'+c.why+'</div></div><div class="pv-cert-timeline">'+c.timeline+'</div></div>';
+    return '<div class="pv-cert-item"><div class="pv-cert-order">'+_e(c.order)+'</div><div class="pv-cert-body"><div class="pv-cert-name">'+_e(c.name)+'</div><div class="pv-cert-why">'+_e(c.why)+'</div></div><div class="pv-cert-timeline">'+_e(c.timeline)+'</div></div>';
   }).join('');
 
   var tlEl = document.getElementById('pv-timeline-total'); if (tlEl) tlEl.textContent = r.timeline || '';
   var phEl = document.getElementById('pv-phases');
   if (phEl) phEl.innerHTML = (r.phases || []).map(function(p, i) {
-    return '<div class="pv-phase"><div class="pv-phase-dot"></div><div class="pv-phase-body"><div class="pv-phase-name">'+p.name+'</div><div class="pv-phase-dur">'+p.duration+'</div><div class="pv-phase-focus">'+p.focus+'</div></div></div>';
+    return '<div class="pv-phase"><div class="pv-phase-dot"></div><div class="pv-phase-body"><div class="pv-phase-name">'+_e(p.name)+'</div><div class="pv-phase-dur">'+_e(p.duration)+'</div><div class="pv-phase-focus">'+_e(p.focus)+'</div></div></div>';
   }).join('');
 
   var stpEl = document.getElementById('pv-steps');
   if (stpEl) stpEl.innerHTML = (r.steps || []).map(function(s, i) {
     var tw = s.timeframe === 'this week' ? 'var(--gn)' : 'var(--lb)';
-    return '<div class="pv-step"><div class="pv-step-n">'+(i+1)+'</div><div class="pv-step-body"><div class="pv-step-action">'+s.action+'</div><div class="pv-step-detail">'+s.detail+'</div></div><div class="pv-step-when" style="color:'+tw+'">'+s.timeframe+'</div></div>';
+    return '<div class="pv-step"><div class="pv-step-n">'+(i+1)+'</div><div class="pv-step-body"><div class="pv-step-action">'+_e(s.action)+'</div><div class="pv-step-detail">'+_e(s.detail)+'</div></div><div class="pv-step-when" style="color:'+tw+'">'+_e(s.timeframe)+'</div></div>';
   }).join('');
 }
 
@@ -3296,14 +3300,14 @@ async function askIprepFollowUp(btn) {
     var r = await resp.json();
     area.innerHTML = '<div class="iprep-fu-card">'
       + '<div class="iprep-fu-label">&#9670; Interviewer Follow-up</div>'
-      + '<div class="iprep-fu-q">' + (r.followUp || '') + '</div>'
-      + '<div class="iprep-fu-hint"><span class="iprep-fu-hint-lbl">Strong answer covers:</span> ' + (r.hint || '') + '</div>'
-      + '<div class="iprep-fu-redflag"><span class="iprep-fu-rf-lbl">&#9888; Avoid:</span> ' + (r.redFlag || '') + '</div>'
+      + '<div class="iprep-fu-q">'+_e(r.followUp)+'</div>'
+      + '<div class="iprep-fu-hint"><span class="iprep-fu-hint-lbl">Strong answer covers:</span> '+_e(r.hint)+'</div>'
+      + '<div class="iprep-fu-redflag"><span class="iprep-fu-rf-lbl">&#9888; Avoid:</span> '+_e(r.redFlag)+'</div>'
       + '</div>';
     btn.textContent = '◆ Hide Follow-up';
     btn.disabled = false;
   } catch(err) {
-    area.innerHTML = '<div class="iprep-fu-error">Failed: ' + (err.message || 'Please try again.') + '</div>';
+    area.innerHTML = '<div class="iprep-fu-error">Failed: ' + _e(err.message || 'Please try again.') + '</div>';
     btn.textContent = '◆ AI Follow-up';
     btn.disabled = false;
   }
@@ -3693,7 +3697,7 @@ function runSearch(q){
   var matches=_searchIndex.filter(function(it){
     return (it.label.toLowerCase().indexOf(q)>-1)||(it.sub&&it.sub.toLowerCase().indexOf(q)>-1);
   }).slice(0,24);
-  if(!matches.length){res.innerHTML='<div class="sr-no-results">No results for "'+q+'"</div>';return;}
+  if(!matches.length){res.innerHTML='<div class="sr-no-results">No results for "'+_e(q)+'"</div>';return;}
   var groups={page:[],role:[],domain:[],cert:[],salary:[],tool:[]};
   matches.forEach(function(m){if(groups[m.type])groups[m.type].push(m);});
   var typeLabels={page:'Pages',role:'Roles',domain:'Domains',cert:'Certifications',salary:'Salary Data',tool:'Tools'};
@@ -4997,8 +5001,8 @@ function renderRoadmap(data) {
   if (!resultEl) return;
   var summaryEl = document.getElementById('crw-summary');
   if (summaryEl) {
-    summaryEl.innerHTML = (data.summary ? '<div class="crw-summary-text">' + data.summary + '</div>' : '')
-      + (data.estimated_timeline ? '<div class="crw-timeline-est">\u23f1 ' + data.estimated_timeline + '</div>' : '');
+    summaryEl.innerHTML = (data.summary ? '<div class="crw-summary-text">'+_e(data.summary)+'</div>' : '')
+      + (data.estimated_timeline ? '<div class="crw-timeline-est">\u23f1 '+_e(data.estimated_timeline)+'</div>' : '');
   }
   var typeIcons = { cert: '\ud83d\udcdc', role: '\ud83d\udcbc', training: '\ud83c\udf93', project: '\u26a1' };
   var priorityColors = { must: '#10e87e', should: '#4d9eff', nice: '#a78bfa' };
@@ -5009,19 +5013,19 @@ function renderRoadmap(data) {
       var milestones = (phase.milestones || []).map(function(ms) {
         var icon = typeIcons[ms.type] || '\ud83d\udd35';
         var pColor = priorityColors[ms.priority] || '#4d9eff';
-        var pLabel = priorityLabels[ms.priority] || ms.priority;
-        return '<div class="crw-milestone crw-ms-' + (ms.type||'role') + '">'
+        var pLabel = priorityLabels[ms.priority] || _e(ms.priority);
+        return '<div class="crw-milestone crw-ms-' + (typeIcons[ms.type] ? ms.type : 'role') + '">'
           + '<div class="crw-ms-icon">' + icon + '</div>'
-          + '<div class="crw-ms-content"><div class="crw-ms-title">' + ms.title + '</div>'
-          + (ms.desc ? '<div class="crw-ms-desc">' + ms.desc + '</div>' : '')
+          + '<div class="crw-ms-content"><div class="crw-ms-title">'+_e(ms.title)+'</div>'
+          + (ms.desc ? '<div class="crw-ms-desc">'+_e(ms.desc)+'</div>' : '')
           + '</div>'
           + '<span class="crw-ms-priority" style="color:' + pColor + ';">' + pLabel + '</span>'
           + '</div>';
       }).join('');
       return '<div class="crw-phase a' + Math.min(i+1,4) + '">'
         + '<div class="crw-phase-hd">'
-        + '<div class="crw-phase-label">' + phase.label + '</div>'
-        + (phase.theme ? '<div class="crw-phase-theme">' + phase.theme + '</div>' : '')
+        + '<div class="crw-phase-label">'+_e(phase.label)+'</div>'
+        + (phase.theme ? '<div class="crw-phase-theme">'+_e(phase.theme)+'</div>' : '')
         + '</div>'
         + '<div class="crw-phase-milestones">' + milestones + '</div>'
         + '</div>';
@@ -5971,26 +5975,26 @@ function atsRenderResults(r) {
   if (arEl) { arEl.textContent = r.apply_recommendation || ''; arEl.className = 'ats-apply-rec ' + (arClass[r.apply_recommendation] || 'ats-apply-teal'); }
 
   var mkEl = document.getElementById('ats-matched-kw');
-  if (mkEl) mkEl.innerHTML = (r.matched_keywords || []).map(function(kw) { return '<span class="ats-kw-tag ats-kw-tag-match">' + kw + '</span>'; }).join('');
+  if (mkEl) mkEl.innerHTML = (r.matched_keywords || []).map(function(kw) { return '<span class="ats-kw-tag ats-kw-tag-match">'+_e(kw)+'</span>'; }).join('');
 
   var misEl = document.getElementById('ats-missing-kw');
-  if (misEl) misEl.innerHTML = (r.missing_keywords || []).map(function(kw) { return '<span class="ats-kw-tag ats-kw-tag-miss">' + kw + '</span>'; }).join('');
+  if (misEl) misEl.innerHTML = (r.missing_keywords || []).map(function(kw) { return '<span class="ats-kw-tag ats-kw-tag-miss">'+_e(kw)+'</span>'; }).join('');
 
   var strEl = document.getElementById('ats-strengths');
   if (strEl) strEl.innerHTML = (r.strengths || []).map(function(s) {
-    return '<div class="ats-strength-item"><span class="ats-str-dot">&#9670;</span><div><div class="ats-str-area">' + s.area + '</div><div class="ats-str-note">' + s.note + '</div></div></div>';
+    return '<div class="ats-strength-item"><span class="ats-str-dot">&#9670;</span><div><div class="ats-str-area">'+_e(s.area)+'</div><div class="ats-str-note">'+_e(s.note)+'</div></div></div>';
   }).join('');
 
   var gapEl = document.getElementById('ats-skill-gaps');
   if (gapEl) gapEl.innerHTML = (r.skill_gaps || []).map(function(g) {
     var pClass = { critical:'ats-gap-critical', important:'ats-gap-important', 'nice-to-have':'ats-gap-nice' }[g.importance] || '';
-    return '<div class="ats-gap-item"><span class="ats-gap-badge ' + pClass + '">' + (g.importance || '') + '</span><div><div class="ats-gap-skill">' + g.skill + '</div><div class="ats-gap-note">' + g.note + '</div></div></div>';
+    return '<div class="ats-gap-item"><span class="ats-gap-badge ' + pClass + '">'+_e(g.importance)+'</span><div><div class="ats-gap-skill">'+_e(g.skill)+'</div><div class="ats-gap-note">'+_e(g.note)+'</div></div></div>';
   }).join('');
 
   var recEl = document.getElementById('ats-recommendations');
   if (recEl) recEl.innerHTML = (r.recommendations || []).map(function(rec) {
     var pClass = { high:'ats-rec-high', med:'ats-rec-med', low:'ats-rec-low' }[rec.priority] || '';
-    return '<div class="ats-rec-item"><span class="ats-rec-dot ' + pClass + '"></span><div><div class="ats-rec-action">' + rec.action + '</div><div class="ats-rec-detail">' + (rec.detail || '') + '</div></div></div>';
+    return '<div class="ats-rec-item"><span class="ats-rec-dot ' + pClass + '"></span><div><div class="ats-rec-action">'+_e(rec.action)+'</div><div class="ats-rec-detail">'+_e(rec.detail)+'</div></div></div>';
   }).join('');
 }
 
@@ -6074,7 +6078,7 @@ function _saRender(filter) {
     var dateStr = new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     return '<div class="sa-item" onclick="openSavedAnalysis(\'' + item.id + '\')" title="Click to view full analysis">'
       + '<span class="sa-type-icon">' + info.icon + '</span>'
-      + '<div class="sa-body"><div class="sa-title">' + (item.title || info.label) + '</div><div class="sa-meta">' + info.label + ' &middot; ' + dateStr + '</div></div>'
+      + '<div class="sa-body"><div class="sa-title">' + _e(item.title || info.label) + '</div><div class="sa-meta">' + info.label + ' &middot; ' + dateStr + '</div></div>'
       + scoreHtml
       + '<button class="sa-del" title="Delete this analysis" aria-label="Delete this analysis" onclick="event.stopPropagation();deleteSavedAnalysis(\'' + item.id + '\')">\u2715</button>'
       + '</div>';
@@ -6398,7 +6402,7 @@ function _renderAdminUsage() {
       headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(r) { return r.json(); }).then(function(data) {
     var errMsg = data.error || data.msg || data.message;
-    if (errMsg) { el.innerHTML = '<p style="color:var(--rd);font-size:.78rem;">Error: ' + errMsg + '</p>'; return; }
+    if (errMsg) { el.innerHTML = '<p style="color:var(--rd);font-size:.78rem;">Error: ' + _e(errMsg) + '</p>'; return; }
 
     var users = data.users || [];
     var totals = data.totals || {};
@@ -7623,7 +7627,7 @@ function _mockRenderScorecard(sc) {
   var color = hireColors[sc.hire_recommendation] || '#7a90a8';
 
   var hireEl = document.getElementById('msc-hire');
-  if (hireEl) hireEl.innerHTML = '<span class="msc-hire-badge" style="background:' + color + '22;color:' + color + ';border-color:' + color + '55">' + (sc.hire_recommendation || 'Reviewed') + '</span>';
+  if (hireEl) hireEl.innerHTML = '<span class="msc-hire-badge" style="background:' + color + '22;color:' + color + ';border-color:' + color + '55">' + _e(sc.hire_recommendation || 'Reviewed') + '</span>';
 
   var verdictEl = document.getElementById('msc-verdict');
   if (verdictEl) verdictEl.textContent = 'Overall Score: ' + (sc.overall_score || 0) + '/10';
@@ -7643,11 +7647,11 @@ function _mockRenderScorecard(sc) {
   var scoresEl = document.getElementById('msc-scores');
   if (scoresEl) {
     scoresEl.innerHTML = Object.keys(dims).map(function(k) {
-      var score = dims[k] || 0;
+      var score = Number(dims[k]) || 0;
       var pct = (score / 10) * 100;
       var bc = score >= 7 ? '#10e87e' : score >= 5 ? '#0dd4c8' : '#f5c842';
       return '<div class="msc-dim">' +
-        '<div class="msc-dim-header"><span class="msc-dim-label">' + (dimLabels[k] || k) + '</span><span class="msc-dim-score">' + score + '/10</span></div>' +
+        '<div class="msc-dim-header"><span class="msc-dim-label">' + _e(dimLabels[k] || k) + '</span><span class="msc-dim-score">' + score + '/10</span></div>' +
         '<div class="msc-dim-bar"><div class="msc-dim-fill" style="width:' + pct + '%;background:' + bc + '"></div></div>' +
         '</div>';
     }).join('');
@@ -7657,18 +7661,18 @@ function _mockRenderScorecard(sc) {
   var breakdownEl = document.getElementById('msc-breakdown');
   if (breakdownEl) {
     var insightHtml = '';
-    if (sc.top_strength)    insightHtml += '<div class="msc-insight msc-insight-good"><span class="msci-icon">💪</span><div><div class="msci-label">Key Strength</div><div class="msci-text">' + sc.top_strength + '</div></div></div>';
-    if (sc.top_improvement) insightHtml += '<div class="msc-insight msc-insight-improve"><span class="msci-icon">📈</span><div><div class="msci-label">Area to Improve</div><div class="msci-text">' + sc.top_improvement + '</div></div></div>';
-    if (sc.next_session_focus) insightHtml += '<div class="msc-insight msc-insight-focus"><span class="msci-icon">🎯</span><div><div class="msci-label">Study Before Next Session</div><div class="msci-text">' + sc.next_session_focus + '</div></div></div>';
+    if (sc.top_strength)    insightHtml += '<div class="msc-insight msc-insight-good"><span class="msci-icon">💪</span><div><div class="msci-label">Key Strength</div><div class="msci-text">'+_e(sc.top_strength)+'</div></div></div>';
+    if (sc.top_improvement) insightHtml += '<div class="msc-insight msc-insight-improve"><span class="msci-icon">📈</span><div><div class="msci-label">Area to Improve</div><div class="msci-text">'+_e(sc.top_improvement)+'</div></div></div>';
+    if (sc.next_session_focus) insightHtml += '<div class="msc-insight msc-insight-focus"><span class="msci-icon">🎯</span><div><div class="msci-label">Study Before Next Session</div><div class="msci-text">'+_e(sc.next_session_focus)+'</div></div></div>';
 
     var qaHtml = '<div class="msc-qa-breakdown"><div class="msc-qa-header">Per-Question Breakdown</div>' +
       _mock.qaHistory.map(function(qa) {
-        var sc2 = qa.score || 0;
+        var sc2 = Number(qa.score) || 0;
         var sc2c = sc2 >= 7 ? '#10e87e' : sc2 >= 5 ? '#f5c842' : '#ff5c5c';
         return '<div class="msc-qa-item">' +
-          '<div class="msc-qa-row"><span class="msc-qa-badge" style="color:' + sc2c + '">' + sc2 + '/10</span><span class="msc-qa-q">' + (qa.isFollowup ? '↩ ' : '') + qa.question + '</span></div>' +
-          '<div class="msc-qa-feedback">' + (qa.feedback || '') + '</div>' +
-          (qa.fillerWords > 0 ? '<div class="msc-qa-fillers">🗣️ ' + qa.fillerWords + ' filler word' + (qa.fillerWords !== 1 ? 's' : '') + ' detected</div>' : '') +
+          '<div class="msc-qa-row"><span class="msc-qa-badge" style="color:' + sc2c + '">' + sc2 + '/10</span><span class="msc-qa-q">' + (qa.isFollowup ? '↩ ' : '') + _e(qa.question) + '</span></div>' +
+          '<div class="msc-qa-feedback">'+_e(qa.feedback)+'</div>' +
+          (qa.fillerWords > 0 ? '<div class="msc-qa-fillers">🗣️ '+_e(qa.fillerWords)+' filler word' + (qa.fillerWords !== 1 ? 's' : '') + ' detected</div>' : '') +
           '</div>';
       }).join('') + '</div>';
 
@@ -7839,7 +7843,7 @@ function _renderNegotiationScript(data, offer, target) {
   ];
 
   var gap = (target || 0) - (offer || 0);
-  var likelihood = data.success_likelihood || '';
+  var likelihood = _e(data.success_likelihood);
 
   var html = '<div class="sng-result">' +
     '<div class="sng-result-header">' +
@@ -7853,8 +7857,8 @@ function _renderNegotiationScript(data, offer, target) {
   sections.forEach(function(s) {
     if (!data[s.key]) return;
     html += '<div class="sng-section">' +
-      '<div class="sng-section-label">' + s.label + '</div>' +
-      '<div class="sng-section-text">' + data[s.key].replace(/\n/g, '<br>') + '</div>' +
+      '<div class="sng-section-label">'+_e(s.label)+'</div>' +
+      '<div class="sng-section-text">' + _e(data[s.key]).replace(/\n/g, '<br>') + '</div>' +
       '</div>';
   });
 
@@ -7862,7 +7866,7 @@ function _renderNegotiationScript(data, offer, target) {
     html += '<div class="sng-tips">' +
       '<div class="sng-tips-label">⚡ Negotiation Tips</div>' +
       '<ul class="sng-tips-list">' +
-      data.tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') +
+      data.tips.map(function(t){ return '<li>' + _e(t) + '</li>'; }).join('') +
       '</ul></div>';
   }
 
@@ -7875,7 +7879,7 @@ function _renderNegotiationScript(data, offer, target) {
   // Store plain text for clipboard
   window._sngScriptText = sections
     .filter(function(s){ return !!data[s.key]; })
-    .map(function(s){ return '=== ' + s.label + ' ===\n' + data[s.key]; })
+    .map(function(s){ return '=== '+_e(s.label)+' ===\n' + data[s.key]; })
     .join('\n\n');
 }
 
@@ -7942,14 +7946,14 @@ function _renderJobFit(data) {
     'Not Ready Yet':         '#ff5c5c'
   };
   var color = fitColors[data.fit_label] || '#7a90a8';
-  var score = data.fit_score || 0;
+  var score = Number(data.fit_score) || 0;
 
   var html = '<div class="jfa-result">' +
     '<div class="jfa-result-header">' +
-      '<div class="jfa-result-badge" style="background:' + color + '18;color:' + color + ';border-color:' + color + '44">' + (data.fit_label || 'Analyzed') + '</div>' +
+      '<div class="jfa-result-badge" style="background:' + color + '18;color:' + color + ';border-color:' + color + '44">' + _e(data.fit_label || 'Analyzed') + '</div>' +
       '<div class="jfa-result-score" style="color:' + color + '">' + score + '%</div>' +
     '</div>' +
-    '<div class="jfa-honest-take">' + (data.honest_take || '') + '</div>';
+    '<div class="jfa-honest-take">'+_e(data.honest_take)+'</div>';
 
   // Dimension bars
   var dims = data.dimension_scores || {};
@@ -7957,10 +7961,10 @@ function _renderJobFit(data) {
   if (Object.keys(dims).length) {
     html += '<div class="jfa-dims">';
     Object.keys(dims).forEach(function(k) {
-      var pct = Math.max(0, Math.min(100, dims[k] || 0));
+      var pct = Math.max(0, Math.min(100, Number(dims[k]) || 0));
       var bc = pct >= 70 ? '#10e87e' : pct >= 50 ? '#0dd4c8' : pct >= 30 ? '#f5c842' : '#ff5c5c';
       html += '<div class="jfa-dim">' +
-        '<div class="jfa-dim-header"><span class="jfa-dim-label">' + (dimLabels[k] || k) + '</span><span class="jfa-dim-score">' + pct + '%</span></div>' +
+        '<div class="jfa-dim-header"><span class="jfa-dim-label">' + _e(dimLabels[k] || k) + '</span><span class="jfa-dim-score">' + pct + '%</span></div>' +
         '<div class="jfa-dim-bar"><div class="jfa-dim-fill" style="width:' + pct + '%;background:' + bc + '"></div></div>' +
         '</div>';
     });
@@ -7972,8 +7976,8 @@ function _renderJobFit(data) {
     html += '<div class="jfa-gaps"><div class="jfa-gaps-label">📌 Gaps to Close</div>';
     data.gaps.forEach(function(g) {
       html += '<div class="jfa-gap-item">' +
-        '<div class="jfa-gap-name">' + g.gap + '</div>' +
-        '<div class="jfa-gap-how">' + g.how_to_close + '</div>' +
+        '<div class="jfa-gap-name">'+_e(g.gap)+'</div>' +
+        '<div class="jfa-gap-how">'+_e(g.how_to_close)+'</div>' +
         '</div>';
     });
     html += '</div>';
@@ -7986,7 +7990,7 @@ function _renderJobFit(data) {
       : data.recommendation.includes('gaps first') ? '#f5c842' : '#ff5c5c';
     html += '<div class="jfa-rec" style="border-color:' + recColor + '33;background:' + recColor + '0a">' +
       '<span class="jfa-rec-arrow" style="color:' + recColor + '">→</span>' +
-      '<span style="color:' + recColor + ';font-weight:600;">' + data.recommendation + '</span>' +
+      '<span style="color:' + recColor + ';font-weight:600;">'+_e(data.recommendation)+'</span>' +
       '</div>';
   }
 
@@ -8103,16 +8107,16 @@ async function _jdRunJFA() {
     var color = fitColors[data.fit_label] || '#7a90a8';
     var html = '<div class="jd-jfa-result-inner">' +
       '<div class="jd-jfa-result-badge" style="background:' + color + '18;color:' + color + ';border-color:' + color + '44">' +
-        (data.fit_label || 'Analyzed') + ' — ' + (data.fit_score || 0) + '%' +
+        _e(data.fit_label || 'Analyzed') + ' — ' + (Number(data.fit_score) || 0) + '%' +
       '</div>' +
-      '<div class="jd-jfa-honest-take">' + (data.honest_take || '') + '</div>';
+      '<div class="jd-jfa-honest-take">'+_e(data.honest_take)+'</div>';
     if (data.recommendation) {
-      html += '<div class="jd-jfa-rec" style="color:' + color + ';">' + data.recommendation + '</div>';
+      html += '<div class="jd-jfa-rec" style="color:' + color + ';">'+_e(data.recommendation)+'</div>';
     }
     html += '</div>';
     if (resultEl) resultEl.innerHTML = html;
   } catch(e) {
-    if (resultEl) resultEl.innerHTML = '<div style="color:#ff5c5c;font-size:.83rem;padding:8px 0;">Analysis failed: ' + e.message + '</div>';
+    if (resultEl) resultEl.innerHTML = '<div style="color:#ff5c5c;font-size:.83rem;padding:8px 0;">Analysis failed: '+_e(e.message)+'</div>';
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Re-check Fit →'; }
   }
@@ -8230,16 +8234,16 @@ function renderBriefing(data) {
   if (!feed) return;
   feed.innerHTML = data.articles.map(function(a) {
     var tags = (a.tags || []).map(function(t) {
-      return '<span class="nb-tag">' + t + '</span>';
+      return '<span class="nb-tag">'+_e(t)+'</span>';
     }).join('');
     return '<div class="nb-card">'
       + '<div class="nb-card-top">'
-      +   '<span class="nb-source">' + (a.source || '') + '</span>'
-      +   '<span class="nb-urgency ' + _nbUrgencyClass(a.urgency) + '">' + (a.urgency || 'low') + '</span>'
+      +   '<span class="nb-source">'+_e(a.source)+'</span>'
+      +   '<span class="nb-urgency ' + _nbUrgencyClass(a.urgency) + '">' + _e(a.urgency || 'low') + '</span>'
       + '</div>'
-      + '<a class="nb-title" href="' + (a.link || '#') + '" target="_blank" rel="noopener">' + a.title + '</a>'
-      + '<p class="nb-summary">' + a.summary + '</p>'
-      + (a.why_it_matters ? '<div class="nb-why"><span class="nb-why-label">Why it matters</span> ' + a.why_it_matters + '</div>' : '')
+      + '<a class="nb-title" href="' + _e(_safeUrl(a.link)) + '" target="_blank" rel="noopener">'+_e(a.title)+'</a>'
+      + '<p class="nb-summary">'+_e(a.summary)+'</p>'
+      + (a.why_it_matters ? '<div class="nb-why"><span class="nb-why-label">Why it matters</span> '+_e(a.why_it_matters)+'</div>' : '')
       + (tags ? '<div class="nb-tags">' + tags + '</div>' : '')
       + '</div>';
   }).join('');
@@ -9198,7 +9202,7 @@ function _renderAdminFeedback() {
   if (!el) return;
   el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">Loading\u2026</p>';
   _sb.from('feedback_items').select('id,type,title,status,user_name,created_at').order('created_at', {ascending:false}).then(function(r) {
-    if (r.error) { el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">Error: ' + r.error.message + '</p>'; return; }
+    if (r.error) { el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">Error: ' + _e(r.error.message) + '</p>'; return; }
     var items = r.data || [];
     if (!items.length) { el.innerHTML = '<p style="font-size:.78rem;color:var(--mt);">No submissions yet.</p>'; return; }
     el.innerHTML = items.map(function(item) {
