@@ -6719,3 +6719,7 @@ body{padding-bottom:var(--cookie-h,0px);}
 .gl-az:empty{display:none;}
 .gl-az-btn{min-width:30px;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--mt);font-family:var(--fm);font-size:.7rem;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s;}
 .gl-az-btn:hover{border-color:var(--lb);color:var(--lb);}
+
+/* home lab guide: safety note */
+.lab-note{margin:0 0 24px;padding:14px 18px;border:1px solid var(--bd2);border-left:3px solid var(--am,#f5c842);border-radius:10px;background:var(--sf);font-size:.8rem;line-height:1.65;color:var(--mt);}
+.lab-note strong{color:var(--tx);}
