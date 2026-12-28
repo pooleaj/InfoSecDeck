@@ -3,27 +3,31 @@
  * double quotes, no trailing commas, no comments. `verified` (YYYY-MM-DD) and `source` (URL) on a record
  * say when and where a fact was last checked. Run `node tools/validate-data.js` before committing. */
 window.ISD_DATA = window.ISD_DATA || {};
+// Calculator base ranges. Roles with a row in the salary table below (calcRoleRows) take their min/mid/max from it,
+// so the calculator and the table can't disagree; only roles with no matching row keep a range here.
 window.ISD_DATA.calcBaseSal = {
-  "soc": {"min": 70000, "max": 95000},
-  "de": {"min": 110000, "max": 150000},
-  "ir": {"min": 100000, "max": 140000},
-  "ti": {"min": 95000, "max": 130000},
-  "ma": {"min": 100000, "max": 142000},
-  "pt": {"min": 115000, "max": 160000},
-  "rt": {"min": 130000, "max": 185000},
-  "as": {"min": 120000, "max": 165000},
-  "iam": {"min": 110000, "max": 155000},
-  "vm": {"min": 90000, "max": 125000},
-  "grc": {"min": 80000, "max": 115000},
-  "se": {"min": 120000, "max": 170000},
-  "sa": {"min": 150000, "max": 210000},
-  "cs": {"min": 125000, "max": 175000},
   "ciso": {"min": 200000, "max": 380000},
-  "risk": {"min": 110000, "max": 150000},
   "aise": {"min": 130000, "max": 175000},
   "mlrt": {"min": 140000, "max": 185000},
   "aits": {"min": 125000, "max": 170000},
   "mlsec": {"min": 120000, "max": 165000}
+};
+// Role id -> title of the salData row that supplies its mid-level (3-5 yrs) base range.
+window.ISD_DATA.calcRoleRows = {
+  "soc": "SOC Analyst II",
+  "de": "Detection Engineer",
+  "ir": "Incident Responder",
+  "ti": "Threat Intelligence Analyst",
+  "ma": "Malware Analyst",
+  "pt": "Penetration Tester",
+  "rt": "Red Team Lead",
+  "as": "AppSec Engineer",
+  "iam": "IAM Engineer",
+  "vm": "Vulnerability Management Engineer",
+  "grc": "GRC Analyst II",
+  "se": "Security Engineer",
+  "sa": "Security Architect",
+  "cs": "Cloud Security Engineer"
 };
 window.ISD_DATA.certBonuses = {
   "cissp": 0.15,
