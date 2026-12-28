@@ -66,15 +66,33 @@ issuer states:
 | **Events and glossary** | Newly announced dates for TBA events, 12-month horizon, remove anything past; new glossary terms from OWASP, NIST, MITRE, CISA releases |
 | **Market, education, frameworks** | BLS, ISC2, ISACA, SANS workforce/salary releases (annual — only act when a new edition exists); new degree/bootcamp programs; NIST/EU AI Act/CMMC/ISO changes |
 
+### Coverage floor (a sweep is not "done" after checking only what looks stale)
+
+`check-data-links` reporting no stale facts means the records were re-verified recently, not that the sources are
+unchanged. Every sweep must still spot-check each slice against a primary page it loads in that run:
+
+- **Certifications:** every "Coming" record, plus at least 8 other cert records, oldest `verified` date first (exam
+  code, price, retirement date, renewal terms).
+- **Tools and vendors:** every tool with no `verified` date, plus at least 8 others, oldest first (still sold under
+  that name? acquired? open-source repo archived or renamed?).
+- **Events and glossary:** every event inside the next 90 days or still "TBA", and at least 5 glossary terms that
+  cite a framework or standard (OWASP, NIST, MITRE, CISA).
+- **Market, education, frameworks:** confirm whether a new edition exists of each annual source named in the table;
+  act only when it does.
+
+Finding nothing to change is a valid outcome, but the PR (or the final report when no PR is opened) must still say
+per slice what was checked and what the source showed, under "Checked, no change". If a slice was not covered, say
+so and why. Never report "no changes" without that list.
+
 ## Standing items for the next sweep (remove each once resolved)
 
 - **CompTIA Security+ price.** `certs.sec-plus` says ~$404. A research pass reported $439 on CompTIA's voucher
-  page, but CompTIA renders prices in the browser, so it was not confirmed. Find the current US exam price from
-  CompTIA's own pages (the voucher page, or a cart/checkout page), update the record, and say what you found.
-- **GIAC records.** Other `data/certs.js` GIAC records still say `~$979 · Requires SANS course`. GIAC's pricing page
-  lists $999 per certification attempt and training is separate. Confirm per cert and correct them (GSEC is done).
-- **Training course titles.** `data/training.js` has a Security+ course titled SY0-701; SY0-701 retires June 11, 2027.
-  Check whether the provider has an SY0-801 course and update or flag it.
+  page, but CompTIA renders prices in the browser. Their V8 page and certification page show no price (checked
+  2026-12-28), so this still needs a human to read the voucher or cart page. Update the record only from a price a
+  CompTIA page actually showed, and say what you found.
+- **picoCTF link.** `picoctf.org` (and its `www`, `play` and `.com` variants) did not resolve from the cloud agent or
+  a local machine on 2026-12-28. Re-check; if it is still unreachable, flag the `events.picoCTF` record under
+  "Needs owner decision" rather than deleting it.
 - **TryHackMe price** is unconfirmed; leave prices out of site copy unless a primary page shows one.
 
 ## Procedure
@@ -144,8 +162,8 @@ One post a week, drafted for the owner to review and publish. The agent never pu
 
 ## Where it runs
 
-Not decided yet — needs the owner's approval because it spends model tokens. The planned shape is one monthly
-sweep and one weekly blog draft. Options: Claude Code scheduled routines (`/schedule`), or GitHub Actions calling
-the Claude API with a repo secret. A GitHub cron workflow is auto-disabled after about 60 days of repo inactivity,
-so a routine is the safer choice. Until then run `/isd-weekly-review` manually. The deterministic `content-health`
-workflow (no model, no cost) already runs every Monday.
+Two Claude Code scheduled routines (owner-approved 2026-12-20): the monthly sweep on the 2nd of each month and the
+weekly blog draft on Thursdays, both on the Default cloud environment. That environment must have **Full network
+access**: with a restricted allowlist the agents cannot resolve the primary-source sites and stop without writing
+anything (this happened on 2026-12-24 and 2026-12-28 until the setting was changed). Manual runs: `/isd-weekly-review`
+or the routine's "Run now". The deterministic `content-health` workflow (no model, no cost) runs every Monday.
