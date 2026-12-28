@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=74">
+<link rel="stylesheet" href="css/styles.css?v=75">
 </head>
 <body>
 <a class="skip-link" href="#" onclick="return skipToMain(event)">Skip to main content</a>
@@ -373,7 +373,12 @@
 
         <!-- Guests: choose where you are starting -->
         <div class="hp3-doors" id="hp3-doors">
-          <div class="hp3-doors-label">Where are you starting?</div>
+          <button type="button" class="hp3-cipher" onclick="showPage('cipher')">
+            <span class="hp3-cipher-k">Talk to Cipher <span class="ndi-pro-badge">AI</span></span>
+            <span class="hp3-cipher-t">An 8-minute conversation that recommends your path, a first cert and your first 90 days</span>
+            <span class="hp3-door-go" aria-hidden="true">&rarr;</span>
+          </button>
+          <div class="hp3-doors-label">Or pick where you&rsquo;re starting</div>
           <div class="hp3-doors-grid">
             <button type="button" class="hp3-door hp3-door--teal" onclick="heroDoor('changer')">
               <span class="hp3-door-k">I&rsquo;m changing careers</span>
@@ -4166,7 +4171,7 @@
 <script src="data/icons.js"></script>
 <script src="data/salaries.js"></script>
 <script src="data/pages.js"></script>
-<script src="js/app.js?v=156"></script>
+<script src="js/app.js?v=157"></script>
 <script src="js/auth.js?v=28"></script>
 
 <!-- AUTH MODAL -->

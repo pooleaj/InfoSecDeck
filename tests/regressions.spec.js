@@ -376,6 +376,11 @@ test('cipher: conversation runs to a plan', async ({ page }) => {
   await page.locator('.cx-btn', { hasText: 'Set as my target role' }).first().click();
   expect(await page.evaluate(() => loadProfile().targetRole)).toBe('SOC Analyst (Tier 1)');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('isd_cipher')).top[0].id)).toBe('soc');
+  // the other career tools pick up from the result
+  const next = page.locator('#cx-result .cx-btn', { hasText: /^(Check my readiness|Plan a switch|Build my career roadmap)/ });
+  await expect(next).toHaveCount(3);
+  await next.first().click();
+  await expect(page.locator('#page-radar')).toBeVisible();
   expect(fatals).toEqual([]);
 });
 
@@ -682,6 +687,14 @@ test('hubs: related pages share a tab strip and one nav entry', async ({ page })
     cipherFirst: document.querySelector('#ndrop-career .ndi').getAttribute('onclick').includes("'cipher'"),
   }));
   expect(nav).toEqual({ resume: 1, interview: 1, certs: 1, radarInCareer: true, cipherFirst: true });
+  expect(fatals).toEqual([]);
+});
+
+test('home: Cipher is the primary door', async ({ page }) => {
+  const fatals = await load(page);
+  await expect(page.locator('#hp3-doors .hp3-cipher')).toBeVisible();
+  await page.locator('#hp3-doors .hp3-cipher').click();
+  await expect(page.locator('#page-cipher')).toBeVisible();
   expect(fatals).toEqual([]);
 });
 

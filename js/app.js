@@ -9597,6 +9597,14 @@ function cxRenderResult(res) {
   if (res.reality_check && res.reality_check.length) { root.appendChild(_cxMk('div', 'cx-sec', 'A realistic note')); root.appendChild(_cxList(res.reality_check)); }
   if (res.open_questions && res.open_questions.length) { root.appendChild(_cxMk('div', 'cx-sec', 'Worth exploring next')); root.appendChild(_cxList(res.open_questions)); }
 
+  // Cipher is the front door: the other career tools pick up from its result.
+  root.appendChild(_cxMk('div', 'cx-sec', 'Take it further'));
+  var nxt = _cxMk('div', 'cx-path-actions');
+  [['Check my readiness', 'radar'], ['Plan a switch from my current role', 'pivot'], ['Build my career roadmap', 'career-ladder']].forEach(function (x) {
+    var b = _cxMk('button', 'cx-btn', x[0]); b.type = 'button'; b.onclick = function () { showPage(x[1]); }; nxt.appendChild(b);
+  });
+  root.appendChild(nxt);
+
   _cxRenderSaveCard(root, res);
 
   var foot = _cxMk('div', 'cx-foot');
