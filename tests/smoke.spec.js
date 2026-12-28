@@ -10,9 +10,9 @@ const { test, expect } = require('@playwright/test');
 // showDomain() separately since it needs an id.
 const PAGES = [
   'home', 'ladder', 'domains', 'certs', 'certranks', 'training', 'games',
-  'roaster', 'reviews', 'blog', 'salary', 'interview', 'homelab', 'glossary',
-  'threats', 'news', 'jobs', 'about', 'pivot', 'quiz', 'tools', 'calendar',
-  'resume', 'stories', 'profile', 'radar', 'mock', 'ats', 'pricing',
+  'roaster', 'blog', 'salary', 'interview', 'homelab', 'glossary',
+  'threats', 'news', 'jobs', 'about', 'pivot', 'tools', 'calendar',
+  'resume', 'profile', 'radar', 'mock', 'ats', 'pricing',
   'feedback', 'recruiters', 'auth', 'privacy', 'tos',
 ];
 

@@ -616,8 +616,7 @@ test('a11y and seo: every page has a heading, a main landmark and its own tab ti
       else showPage(id);
       const pg = document.getElementById('page-' + id);
       if (pg.getAttribute('role') !== 'main') out.noMain.push(id);
-      // the quiz page is a redirect stub (the quiz itself is a modal), so it has no heading of its own
-      if (id !== 'quiz' && !pg.querySelector('h1, [role="heading"][aria-level="1"]')) out.noH1.push(id);
+      if (!pg.querySelector('h1, [role="heading"][aria-level="1"]')) out.noH1.push(id);
       (out.titles[document.title] = out.titles[document.title] || []).push(id);
     });
     return out;
@@ -637,3 +636,19 @@ test('a11y and seo: every page has a heading, a main landmark and its own tab ti
   expect(fatals).toEqual([]);
 });
 
+test('retired pages: old ids and links land on a live page', async ({ page }) => {
+  const fatals = await load(page);
+  for (const [old, dest] of [['reviews', 'feedback'], ['stories', 'blog']]) {
+    await page.evaluate((id) => showPage(id), old);
+    await expect(page.locator('#page-' + dest)).toBeVisible();
+    expect(await page.locator('#page-' + old).count()).toBe(0);
+  }
+  await page.evaluate(() => showPage('quiz'));
+  await expect(page.locator('#page-home')).toBeVisible();
+  // an old shared link still resolves
+  await page.evaluate(() => { history.replaceState({}, '', '#reviews'); _routeFromHash(); });
+  await expect(page.locator('#page-feedback')).toBeVisible();
+  // the top nav no longer carries the retired pages or the recruiters link
+  expect(await page.locator("nav [onclick*=\"'reviews'\"], nav [onclick*=\"'stories'\"], nav .nav-recruiters-link").count()).toBe(0);
+  expect(fatals).toEqual([]);
+});

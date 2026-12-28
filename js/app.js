@@ -1,6 +1,9 @@
 /* InfoSecDeck — Application Logic */
 // ══════════════════════ NAVIGATION ══════════════════════
+// Retired page ids -> where their links go now (old #hash links and bookmarks keep working).
+var _PAGE_ALIASES = { reviews: 'feedback', stories: 'blog', quiz: 'home' };
 function showPage(p){
+  if(_PAGE_ALIASES[p]){ var _was = p; p = _PAGE_ALIASES[p]; if(_was === 'quiz' && typeof openHomeQuiz === 'function') setTimeout(openHomeQuiz, 0); }
   document.querySelectorAll('.page').forEach(function(x){
     x.classList.remove('active');
     x.style.display='';
@@ -84,7 +87,7 @@ function _routeFromHash(){
   try {
     if((m = h.match(/^domain-(.+)$/)) && D[m[1]]) showDomain(m[1]);
     else if((m = h.match(/^homelab-(.+)$/)) && typeof HOMELAB_LABS !== 'undefined' && HOMELAB_LABS[m[1]]) showHomelabDetail(m[1]);
-    else if(h && h !== 'domain' && h !== 'homelab-detail' && document.getElementById('page-' + h)) showPage(h);
+    else if(h && h !== 'domain' && h !== 'homelab-detail' && (_PAGE_ALIASES[h] || document.getElementById('page-' + h))) showPage(h);
     else showPage('home');
   } finally { _isdRestoring = false; }
 }
@@ -557,136 +560,8 @@ function showDomain(id){
 
 // Nav handled by unified showPage below
 
-// ══════════ REVIEWS SYSTEM ══════════
-var reviews = [];
-var currentRating = 0;
-var selectedCats = [];
-
-function loadReviews(){
-  try{
-    var stored = localStorage.getItem('infosecdeck_reviews');
-    if(stored) reviews = JSON.parse(stored);
-  }catch(e){ reviews=[]; }
-  // Remove any seeded fake reviews (identifiable by known fake IDs 1-5 with no real user data)
-  var fakeIds = [1,2,3,4,5];
-  var fakeNames = ['Marcus T.','Priya K.','Jordan R.','Dev S.'];
-  reviews = reviews.filter(function(r) {
-    return !(fakeIds.indexOf(r.id) !== -1 && fakeNames.indexOf(r.name) !== -1);
-  });
-  saveReviews();
-  renderReviews();
-}
-
-function saveReviews(){
-  try{ localStorage.setItem('infosecdeck_reviews', JSON.stringify(reviews)); }catch(e){}
-}
-
-function renderReviews(){
-  // Summary stats
-  var total = reviews.length;
-  var avg = total>0 ? (reviews.reduce(function(s,r){return s+r.rating;},0)/total).toFixed(1) : '0.0';
-  document.getElementById('rvw-avg-score').textContent = avg;
-  var stars = '';
-  var avgN = parseFloat(avg);
-  for(var i=1;i<=5;i++) stars += i<=Math.round(avgN)?'★':'☆';
-  document.getElementById('rvw-avg-stars').textContent = stars;
-  document.getElementById('rvw-avg-count').textContent = total + ' review'+(total!==1?'s':'');
-  // Bar breakdown
-  var counts = [0,0,0,0,0];
-  reviews.forEach(function(r){ if(r.rating>=1&&r.rating<=5) counts[r.rating-1]++; });
-  var barHtml = '';
-  for(var s=5;s>=1;s--){
-    var pct = total>0?Math.round((counts[s-1]/total)*100):0;
-    barHtml += '<div class="rvw-bar-row"><div class="rvw-bar-label">'+s+'</div><div class="rvw-bar-bg"><div class="rvw-bar-fill" style="width:'+pct+'%"></div></div><div class="rvw-bar-count">'+counts[s-1]+'</div></div>';
-  }
-  document.getElementById('rvw-bar-breakdown').innerHTML = barHtml;
-  // List
-  var sorted = reviews.slice().sort(function(a,b){ return (b.votes.up-b.votes.down)-(a.votes.up-a.votes.down); });
-  var listHtml = sorted.map(function(r){
-    var starStr = '';
-    for(var i=1;i<=5;i++) starStr += i<=r.rating?'★':'☆';
-    var cats = (r.cats||[]).map(function(c){return '<span class="rvw-card-cat">'+c+'</span>';}).join('');
-    var voteScore = (r.votes.up||0)-(r.votes.down||0);
-    var uvUp = r.userVote==='up'?' voted-up':'';
-    var uvDn = r.userVote==='down'?' voted-down':'';
-    return '<div class="rvw-card" id="rvw-card-'+r.id+'">'
-      +'<div class="rvw-card-top">'
-      +'<div class="rvw-card-meta"><div class="rvw-card-name">'+(r.name||'Anonymous')+'</div>'
-      +(r.role?'<span style="font-family:var(--fm);font-size:.56rem;color:var(--mt);">'+r.role+'</span>':'')+cats
-      +'</div><div style="text-align:right;flex-shrink:0;"><div class="rvw-card-stars" style="color:var(--am);">'+starStr+'</div><div class="rvw-card-time">'+r.time+'</div></div>'
-      +'</div>'
-      +'<div class="rvw-card-body">'+escHtml(r.text)+'</div>'
-      +'<div class="rvw-card-actions">'
-      +'<div class="rvw-vote'+uvUp+'" onclick="voteReview('+r.id+',\'up\')">👍 '+((r.votes.up)||0)+'</div>'
-      +'<div class="rvw-vote'+uvDn+'" onclick="voteReview('+r.id+',\'down\')">👎 '+((r.votes.down)||0)+'</div>'
-      +(voteScore>5?'<span class="rvw-admin-note">🔥 Top Feedback</span>':'')
-      +'</div>'
-      +'</div>';
-  }).join('');
-  document.getElementById('rvw-list').innerHTML = listHtml || '<div style="color:var(--mt);font-size:.82rem;text-align:center;padding:24px;">No reviews yet — be the first!</div>';
-}
-
 function escHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-function setRating(v){
-  currentRating = v;
-  document.querySelectorAll('.rvw-star').forEach(function(s){
-    s.classList.toggle('active', parseInt(s.getAttribute('data-v'))<=v);
-  });
-}
-
-function toggleCat(el){
-  var cat = el.getAttribute('data-cat');
-  el.classList.toggle('active');
-  if(el.classList.contains('active')){ if(!selectedCats.includes(cat)) selectedCats.push(cat); }
-  else { selectedCats = selectedCats.filter(function(c){return c!==cat;}); }
-}
-
-function submitReview(){
-  var text = document.getElementById('rvw-text').value.trim();
-  if(!currentRating){ alert('Please select a star rating.'); return; }
-  if(text.length<10){ alert('Please write at least a few words.'); return; }
-  var name = document.getElementById('rvw-name').value.trim();
-  var role = document.getElementById('rvw-role').value.trim();
-  var now = new Date();
-  var timeStr = 'just now';
-  var newReview = {
-    id: Date.now(),
-    name: name||'Anonymous',
-    role: role||'',
-    rating: currentRating,
-    cats: selectedCats.slice(),
-    text: text,
-    votes:{up:0,down:0},
-    time: timeStr,
-    userVote: null
-  };
-  reviews.unshift(newReview);
-  saveReviews();
-  // Reset form
-  currentRating=0; selectedCats=[];
-  document.getElementById('rvw-text').value='';
-  document.getElementById('rvw-name').value='';
-  document.getElementById('rvw-role').value='';
-  document.querySelectorAll('.rvw-star').forEach(function(s){s.classList.remove('active');});
-  document.querySelectorAll('.rvw-cat').forEach(function(c){c.classList.remove('active');});
-  renderReviews();
-}
-
-function voteReview(id, dir){
-  var r = reviews.find(function(rv){return rv.id===id;});
-  if(!r) return;
-  if(r.userVote===dir){ r.votes[dir]--; r.userVote=null; }
-  else{
-    if(r.userVote){ r.votes[r.userVote]--; }
-    r.votes[dir]++;
-    r.userVote=dir;
-  }
-  saveReviews();
-  renderReviews();
-}
-
-loadReviews();
 
 // ══════════ CTF GAME ══════════
 var ctfChallenges = [
@@ -1629,7 +1504,7 @@ function _renderBlogGrid() {
   +'<div class="blog-card" style="border-style:dashed;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;">'
   +'<div style="font-size:1.6rem;">✍️</div><div style="font-weight:700;font-size:.88rem;">More posts coming soon</div>'
   +'<div style="font-size:.74rem;color:var(--mt);">Career guides, cert breakdowns and job-search tactics.</div>'
-  +'<span class="gll-link" onclick="showPage(\'reviews\')" style="margin-top:4px;">💬 Suggest a Topic</span></div>';
+  +'<span class="gll-link" onclick="showPage(\'feedback\')" style="margin-top:4px;">💬 Suggest a Topic</span></div>';
 }
 
 var _blogLiCache = {};
@@ -1819,7 +1694,7 @@ function setActiveNav(pageId) {
     certs:'learn', certranks:'learn', domains:'learn', domain:'learn', games:'learn', glossary:'learn', homelab:'learn', 'homelab-detail':'learn', training:'learn',
     ats:'tools', interview:'tools', jobs:'tools', mock:'tools', radar:'tools', resume:'tools', roaster:'tools',
     calendar:'intel', news:'intel', threats:'intel', tools:'intel',
-    about:'community', blog:'community', feedback:'community', pricing:'community', recruiters:'community', reviews:'community', stories:'community',
+    about:'community', blog:'community', feedback:'community', pricing:'community', recruiters:'community',
     profile:'home'
   };
   var cat = pageToNav[pageId] || 'home';
@@ -3584,11 +3459,10 @@ document.addEventListener('DOMContentLoaded', function() {
 // ══════════════════════ FEATURES v10 ══════════════════════
 // ─── F1: WHAT'S NEW ───────────────────────────────────────
 var WHATS_NEW=[
-  {date:'Mar 2026',icon:'🗺️',text:'Career Roadmap — visual path explorer',page:'roadmap'},
-  {date:'Mar 2026',icon:'🛠️',text:'Tool Encyclopedia — 80+ security tools catalogued',page:'tools'},
+  {date:'Mar 2026',icon:'🗺️',text:'Career Roadmap — visual path explorer',page:'career-ladder'},
+  {date:'Mar 2026',icon:'🛠️',text:'Tool Encyclopedia — 130+ security tools catalogued',page:'tools'},
   {date:'Mar 2026',icon:'📅',text:'CTF & Conference Calendar — upcoming events',page:'calendar'},
   {date:'Mar 2026',icon:'📄',text:'Resume Templates — role-specific templates & tips',page:'resume'},
-  {date:'Mar 2026',icon:'🏆',text:'Wall of Wins — community success stories',page:'stories'},
   {date:'Feb 2026',icon:'🧪',text:'Cert Comparison Tool — compare any two certs side by side',page:'certs'},
   {date:'Feb 2026',icon:'💰',text:'Salary Calculator — personalized salary estimates',page:'salary'},
 ];
@@ -3724,20 +3598,19 @@ function buildSearchIndex(){
   _searchIndex=[];
   var pages=[
     {label:'Home',sub:'Main page',page:'home'},{label:'Career Ladder',sub:'Six tiers from Help Desk to CISO',page:'ladder'},
-    {label:'8 Domains',sub:'SOC, IAM, Cloud, GRC & more',page:'domains'},{label:'Salary Guide',sub:'Compensation data by role & tier',page:'salary'},
+    {label:'Security Domains',sub:'SOC, IAM, Cloud, GRC & more',page:'domains'},{label:'Salary Guide',sub:'Compensation data by role & tier',page:'salary'},
     {label:'Interview Prep',sub:'Domain-specific Q&A guides',page:'interview'},{label:'Career Pivot Advisor',sub:'AI-powered domain switching guide',page:'pivot'},
     {label:'Certifications',sub:'Roadmap grid by domain & tier',page:'certs'},{label:'Training',sub:'Certificates, degrees & bootcamps',page:'training'},
     {label:'Home Lab Guide',sub:'Build your own practice environment',page:'homelab'},{label:'Glossary',sub:'Cybersecurity terms & acronyms',page:'glossary'},
     {label:'Resume Roaster',sub:'AI-powered resume analysis',page:'roaster'},{label:'Security Challenges',sub:'CTF, packet detective & more',page:'games'},
     {label:'Threat Landscape',sub:'Curated news & advisories',page:'threats'},{label:'Job Board',sub:'Curated listings by domain',page:'jobs'},
-    {label:'Blog',sub:'Career insights & site updates',page:'blog'},{label:'Reviews',sub:'Community feedback & ratings',page:'reviews'},
+    {label:'Blog',sub:'Career insights & site updates',page:'blog'},{label:'Feature Requests',sub:'Vote & report issues',page:'feedback'},
     {label:'About',sub:'Who built this & why',page:'about'},{label:'Career Quiz',sub:'Find your cybersecurity role',page:'home'},{label:'Cipher, AI career guide',sub:'An 8-minute conversation that recommends your path',page:'cipher'},
     {label:'Cert Rankings',sub:'Demand, pay potential, value & beginner picks',page:'certranks'},{label:'Tool Encyclopedia',sub:'130+ security tools catalogued',page:'tools'},
     {label:'CTF & Conference Calendar',sub:'Upcoming security events',page:'calendar'},{label:'Resume Templates',sub:'Role-specific resume guides',page:'resume'},
-    {label:'Wall of Wins',sub:'Community success stories',page:'stories'},
   ];
   pages.forEach(function(p){_searchIndex.push({type:'page',label:p.label,sub:p.sub,_page:p.page});});
-  if(typeof JT!=='undefined'){Object.keys(JT).forEach(function(k){var j=JT[k];_searchIndex.push({type:'role',label:j.title,sub:j.domain+' · '+j.salary,_page:'quiz'});});}
+  if(typeof JT!=='undefined'){Object.keys(JT).forEach(function(k){var j=JT[k];_searchIndex.push({type:'role',label:j.title,sub:j.domain+' · '+j.salary,_page:'ladder'});});}
   if(typeof D!=='undefined'){Object.keys(D).forEach(function(k){var d=D[k];_searchIndex.push({type:'domain',label:d.name,sub:'Domain: '+d.tag,_page:'domains'});});}
   if(typeof CERTS!=='undefined'){var seen={};Object.keys(CERTS).forEach(function(k){var c=CERTS[k];if(!c||seen[c.name])return;seen[c.name]=1;_searchIndex.push({type:'cert',label:c.name,sub:(c.vendor||'')+(c.tier?' · '+c.tier:''),_page:'certs'});});}
   if(typeof SAL_DATA!=='undefined'){var seenS={};SAL_DATA.forEach(function(s){if(seenS[s.title])return;seenS[s.title]=1;_searchIndex.push({type:'salary',label:s.title,sub:'$'+s.min+'K–$'+s.max+'K · '+s.domain,_page:'salary'});});}
@@ -4151,44 +4024,6 @@ function openResumeTemplate(id){
   document.getElementById('resume-grid').style.display='none';
 }
 
-// ─── F11: WALL OF WINS ────────────────────────────────────
-var FEATURED_STORIES=[];
-function getStories(){
-  try{var s=localStorage.getItem('isd_stories');var sub=s?JSON.parse(s):[];return sub.concat(FEATURED_STORIES);}catch(e){return FEATURED_STORIES;}
-}
-function renderStories(){
-  var grid=document.getElementById('stories-grid');
-  if(!grid)return;
-  var stories=getStories();
-  grid.innerHTML=stories.map(function(s){
-    var initials=s.name.split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase().slice(0,2);
-    return '<div class="story-card">'
-      +'<div class="sc-av" style="background:'+s.color+'22;color:'+s.color+'">'+initials+'</div>'
-      +'<div class="sc-body">'
-      +'<div class="sc-name">'+s.name+'</div>'
-      +'<div class="sc-role"><span class="sc-role-icon">'+s.icon+'</span>'+s.role+'</div>'
-      +'<div class="sc-prev">&larr; '+s.prev+'</div>'
-      +'<div class="sc-quote">"'+s.quote+'"</div>'
-      +'<div class="sc-tip"><strong>Tip:</strong> '+s.tip+'</div>'
-      +'<div class="sc-meta">'+s.duration+(s.date?' &middot; '+s.date:'')+'</div>'
-      +'</div></div>';
-  }).join('');
-}
-function submitStory(){
-  var name=document.getElementById('ssf-name')&&document.getElementById('ssf-name').value.trim()||'';
-  var role=document.getElementById('ssf-role')&&document.getElementById('ssf-role').value.trim()||'';
-  var prev=document.getElementById('ssf-prev')&&document.getElementById('ssf-prev').value.trim()||'';
-  var dur=document.getElementById('ssf-dur')&&document.getElementById('ssf-dur').value.trim()||'';
-  var quote=document.getElementById('ssf-quote')&&document.getElementById('ssf-quote').value.trim()||'';
-  var tip=document.getElementById('ssf-tip')&&document.getElementById('ssf-tip').value.trim()||'';
-  if(!name||!role||!quote){showToast('Please fill in Name, New Role, and Your Story.');return;}
-  var story={name:name,role:role,prev:prev||'Previous Career',domain:'soc',duration:dur,quote:quote,tip:tip,date:new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'}),icon:'⭐',color:'#f5c842'};
-  try{var existing=localStorage.getItem('isd_stories');var arr=existing?JSON.parse(existing):[];arr.unshift(story);localStorage.setItem('isd_stories',JSON.stringify(arr));}catch(e){}
-  ['ssf-name','ssf-role','ssf-prev','ssf-dur','ssf-quote','ssf-tip'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
-  renderStories();
-  showToast('Your story has been added! Thank you for inspiring others. 🏆');
-  var g=document.getElementById('stories-grid');if(g)g.scrollIntoView({behavior:'smooth'});
-}
 function showToast(msg){
   var t=document.getElementById('isd-toast');
   if(!t){t=document.createElement('div');t.id='isd-toast';t.className='isd-toast';document.body.appendChild(t);}
@@ -4203,7 +4038,6 @@ var _pageInits={
   tools:function(){initTools();},
   calendar:function(){initCalendar();},
   resume:function(){var g=document.getElementById('resume-grid');var d=document.getElementById('resume-detail');if(d)d.style.display='none';if(g){g.style.display='';renderResumeTemplates();}},
-  stories:function(){renderStories();},
   profile:function(){initProfile();},
   'homelab-detail':function(){},
   blog:function(){

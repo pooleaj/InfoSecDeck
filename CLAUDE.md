@@ -61,7 +61,7 @@ Don't introduce emoji that aren't in the map (they'd render as text emoji). Typo
 
 ## localStorage keys
 
-`isd_dc` (daily challenge), `isd_streak`, `isd_cert_prog`, `isd_stories`, `isd_profile`,
+`isd_dc` (daily challenge), `isd_streak`, `isd_cert_prog`, `isd_profile`,
 `isd_radar`, `isd_mock_history`, `isd_briefing`. Prefix new keys with `isd_`.
 
 ## Backend (Supabase)
