@@ -411,6 +411,29 @@ test('cipher: the chat fills the screen and bubbles stack up from the composer',
   expect(fatals).toEqual([]);
 });
 
+test('cipher: the cookie banner never covers the composer, and the space is released on dismiss', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 560 }); // short enough that the panel's min-height reaches the banner
+  const fatals = await load(page); // a fresh context has no consent choice, so the banner is up
+  await cipherMock(page, {});
+  await fakeSignIn(page);
+  await expect(page.locator('#cookie-banner')).toBeVisible();
+  await page.evaluate(() => showPage('cipher'));
+  await page.click('#cx-start');
+  await expect(page.locator('.cx-msg--bot')).toHaveCount(1);
+  const gap = () => page.evaluate(() => {
+    const comp = document.querySelector('.cx-composer').getBoundingClientRect();
+    const ban = document.getElementById('cookie-banner').getBoundingClientRect();
+    return { compBottom: comp.bottom, bannerTop: ban.top, vh: window.innerHeight };
+  });
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  const open = await gap();
+  expect(open.compBottom).toBeLessThanOrEqual(open.bannerTop);
+  await page.click('.cookie-btn-decline');
+  await expect(page.locator('#cookie-banner')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--cookie-h'))).toBe('0px');
+  expect(fatals).toEqual([]);
+});
+
 test('cipher: the plan can prefill the profile, and nothing is saved until the member saves', async ({ page }) => {
   const fatals = await load(page);
   await cipherMock(page, { latest: null });

@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://infosecdeck.com/og-image.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=65">
+<link rel="stylesheet" href="css/styles.css?v=68">
 </head>
 <body>
 <!-- Icon sprite: Lucide icons (ISC license, https://lucide.dev). Used as <svg class="ic"><use href="#i-NAME"/></svg>. -->
@@ -4611,7 +4611,14 @@
     var consent = localStorage.getItem('isd_cookie_consent');
     if (!consent) {
       var banner = document.getElementById('cookie-banner');
-      if (banner) banner.style.display = 'flex';
+      if (banner) {
+        banner.style.display = 'flex';
+        var reserve = function() {
+          document.documentElement.style.setProperty('--cookie-h', banner.style.display === 'none' ? '0px' : banner.offsetHeight + 'px');
+        };
+        reserve();
+        window.addEventListener('resize', reserve);
+      }
     }
   })();
 
@@ -4622,6 +4629,7 @@
     if (banner) {
       banner.style.opacity = '0';
       banner.style.transform = 'translateY(20px)';
+      document.documentElement.style.setProperty('--cookie-h', '0px');
       setTimeout(function() { banner.style.display = 'none'; }, 300);
     }
   }
