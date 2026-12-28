@@ -652,3 +652,36 @@ test('retired pages: old ids and links land on a live page', async ({ page }) =>
   expect(await page.locator("nav [onclick*=\"'reviews'\"], nav [onclick*=\"'stories'\"], nav .nav-recruiters-link").count()).toBe(0);
   expect(fatals).toEqual([]);
 });
+
+test('hubs: related pages share a tab strip and one nav entry', async ({ page }) => {
+  const fatals = await load(page);
+  for (const [start, labels] of [
+    ['roaster', ['Resume Roaster', 'ATS Job Match', 'Templates']],
+    ['interview', ['Interview Prep', 'AI Mock Interview']],
+    ['certs', ['Roadmap', 'Rankings']],
+  ]) {
+    await page.evaluate((id) => showPage(id), start);
+    const tabs = page.locator(`#page-${start} > .hub-tabs .hub-tab`);
+    expect((await tabs.allTextContents()).map((t) => t.replace(/\s*Pro$/, '').trim())).toEqual(labels);
+    await expect(page.locator(`#page-${start} > .hub-tabs .hub-tab.active`)).toHaveCount(1);
+    // every tab reaches its page, and the strip follows
+    for (let i = 0; i < labels.length; i++) {
+      await page.locator(`#page-${await page.evaluate(() => _isdPage)} > .hub-tabs .hub-tab`).nth(i).click();
+      await expect(page.locator('.page.active > .hub-tabs .hub-tab.active')).toContainText(labels[i], { ignoreCase: true });
+    }
+  }
+  // a page outside any hub has no strip
+  await page.evaluate(() => showPage('glossary'));
+  await expect(page.locator('.hub-tabs:visible')).toHaveCount(0);
+  // the nav carries one entry per hub, and Radar sits in the Career menu
+  const nav = await page.evaluate(() => ({
+    resume: document.querySelectorAll("nav .ndi[onclick*=\"'roaster'\"], nav .ndi[onclick*=\"'ats'\"], nav .ndi[onclick*=\"'resume'\"]").length,
+    interview: document.querySelectorAll("nav .ndi[onclick*=\"'interview'\"], nav .ndi[onclick*=\"'mock'\"]").length,
+    certs: document.querySelectorAll("nav .ndi[onclick*=\"'certs'\"], nav .ndi[onclick*=\"'certranks'\"]").length,
+    radarInCareer: !!document.querySelector("#ndrop-career .ndi[onclick*=\"'radar'\"]"),
+    cipherFirst: document.querySelector('#ndrop-career .ndi').getAttribute('onclick').includes("'cipher'"),
+  }));
+  expect(nav).toEqual({ resume: 1, interview: 1, certs: 1, radarInCareer: true, cipherFirst: true });
+  expect(fatals).toEqual([]);
+});
+

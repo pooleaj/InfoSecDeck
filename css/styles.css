@@ -6728,3 +6728,11 @@ body{padding-bottom:var(--cookie-h,0px);}
 .skip-link{position:fixed;left:12px;top:-60px;z-index:10000;padding:10px 16px;border-radius:8px;background:var(--bl);color:#04121a;font-weight:700;font-size:.85rem;text-decoration:none;transition:top .15s;}
 .skip-link:focus{top:calc(8px + env(safe-area-inset-top,0px));outline:2px solid var(--tx);outline-offset:2px;}
 .page:focus{outline:none;}
+
+/* hub tab strip: groups related pages (resume tools, interview practice, certifications) under one nav entry */
+.hub-tabs{display:flex;flex-wrap:wrap;gap:6px;max-width:1000px;margin:18px auto -28px;padding:0 28px;position:relative;z-index:2;}
+.hub-tab{font-family:var(--fm);font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;padding:8px 14px;border-radius:8px;border:1px solid var(--bd2);background:var(--sf);color:var(--mt);cursor:pointer;transition:color .15s,background .15s,border-color .15s;}
+.hub-tab:hover{color:var(--tx);background:var(--sf2);}
+.hub-tab.active{color:var(--lb);border-color:rgba(13,212,200,.45);background:rgba(13,212,200,.08);}
+.hub-tab:focus-visible{outline:2px solid var(--bl);outline-offset:2px;}
+

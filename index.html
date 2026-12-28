@@ -167,13 +167,13 @@
     <div class="ncat" id="ncat-career">
       <button class="ncbtn" aria-expanded="false" aria-haspopup="true" onclick="toggleDrop('career')">Career <span class="ncaret"></span></button>
       <div class="ndrop" id="ndrop-career">
-        <div class="ndi" onclick="showPage('home');openHomeQuiz();closeAllDrops()">
-          <span class="ndi-icon"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Career Quiz</span><span class="ndi-desc">3 minutes to find the path that fits you</span></div>
-        </div>
         <div class="ndi" onclick="showPage('cipher');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-bot" aria-hidden="true"><use href="#i-bot"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Talk to Cipher <span class="ndi-pro-badge">AI</span></span><span class="ndi-desc">An 8-minute conversation that recommends your path</span></div>
+        </div>
+        <div class="ndi" onclick="showPage('home');openHomeQuiz();closeAllDrops()">
+          <span class="ndi-icon"><svg class="ic ic-compass" aria-hidden="true"><use href="#i-compass"/></svg></span>
+          <div class="ndi-text"><span class="ndi-label">Career Quiz</span><span class="ndi-desc">3 minutes to find the path that fits you</span></div>
         </div>
         <div class="ndi" onclick="showPage('ladder');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-trending-up" aria-hidden="true"><use href="#i-trending-up"/></svg></span>
@@ -186,6 +186,10 @@
         <div class="ndi" onclick="showPage('pivot');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-shuffle" aria-hidden="true"><use href="#i-shuffle"/></svg></span>
           <div class="ndi-text"><span class="ndi-label">Career Pivot Advisor</span><span class="ndi-desc">AI-powered domain switching guide</span></div>
+        </div>
+        <div class="ndi" onclick="showPage('radar');closeAllDrops()">
+          <span class="ndi-icon"><svg class="ic ic-radar" aria-hidden="true"><use href="#i-radar"/></svg></span>
+          <div class="ndi-text"><span class="ndi-label">Readiness Radar</span><span class="ndi-desc">See your gap vs any target role</span></div>
         </div>
         <div class="ndi" onclick="showPage('salary');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-circle-dollar-sign" aria-hidden="true"><use href="#i-circle-dollar-sign"/></svg></span>
@@ -212,11 +216,7 @@
         </div>
         <div class="ndi" onclick="showPage('certs');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-scroll-text" aria-hidden="true"><use href="#i-scroll-text"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Certifications</span><span class="ndi-desc">Roadmap grid by domain &amp; tier</span></div>
-        </div>
-        <div class="ndi" onclick="showPage('certranks');closeAllDrops()">
-          <span class="ndi-icon"><svg class="ic ic-trophy ic-yellow" aria-hidden="true"><use href="#i-trophy"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Cert Rankings</span><span class="ndi-desc">Best certs by ROI, demand &amp; more</span></div>
+          <div class="ndi-text"><span class="ndi-label">Certifications</span><span class="ndi-desc">Roadmap grid &amp; cert rankings</span></div>
         </div>
         <div class="ndi" onclick="showPage('glossary');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-book-open" aria-hidden="true"><use href="#i-book-open"/></svg></span>
@@ -239,27 +239,11 @@
         </div>
         <div class="ndi" onclick="showPage('roaster');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-flame ic-orange" aria-hidden="true"><use href="#i-flame"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Resume Roaster</span><span class="ndi-desc">AI-powered resume analysis</span></div>
-        </div>
-        <div class="ndi" onclick="showPage('resume');closeAllDrops()">
-          <span class="ndi-icon"><svg class="ic ic-file-text" aria-hidden="true"><use href="#i-file-text"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Resume Templates</span><span class="ndi-desc">Role-specific templates &amp; tips</span></div>
-        </div>
-        <div class="ndi" onclick="showPage('ats');closeAllDrops()">
-          <span class="ndi-icon"><svg class="ic ic-chart-column" aria-hidden="true"><use href="#i-chart-column"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">ATS Job Match Scanner <span class="ndi-pro-badge">Pro</span></span><span class="ndi-desc">Match your resume to any job description</span></div>
+          <div class="ndi-text"><span class="ndi-label">Resume Tools</span><span class="ndi-desc">AI roaster, ATS job match &amp; templates</span></div>
         </div>
         <div class="ndi" onclick="showPage('interview');closeAllDrops()">
           <span class="ndi-icon"><svg class="ic ic-target" aria-hidden="true"><use href="#i-target"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Interview Prep</span><span class="ndi-desc">Domain-specific Q&amp;A and guides</span></div>
-        </div>
-        <div class="ndi" onclick="showPage('radar');closeAllDrops()">
-          <span class="ndi-icon"><svg class="ic ic-radar" aria-hidden="true"><use href="#i-radar"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">Role Readiness Radar</span><span class="ndi-desc">See your gap vs any target role</span></div>
-        </div>
-        <div class="ndi" onclick="showPage('mock');closeAllDrops()">
-          <span class="ndi-icon"><svg class="ic ic-mic" aria-hidden="true"><use href="#i-mic"/></svg></span>
-          <div class="ndi-text"><span class="ndi-label">AI Mock Interview</span><span class="ndi-desc">Practice with AI-powered interviewers</span></div>
+          <div class="ndi-text"><span class="ndi-label">Interview Prep</span><span class="ndi-desc">Q&amp;A guides and AI mock interviews</span></div>
         </div>
       </div>
     </div>

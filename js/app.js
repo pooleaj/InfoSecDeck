@@ -28,6 +28,7 @@ function showPage(p){
   if (p === 'home' && typeof heroRestartTyped === 'function') { heroRestartTyped(); }
   _syncHash(p);
   _applyPageMeta(p);
+  _renderHubTabs(p, pg);
   _focusPage(pg);
   // Page-specific init hooks
   if(typeof _pageInits!=='undefined'&&_pageInits[p]){_pageInits[p]();}
@@ -44,6 +45,28 @@ function _applyPageMeta(p, over){
   var d = document.querySelector('meta[name="description"]'); if(d) d.setAttribute('content', m.d);
   var ot = document.querySelector('meta[property="og:title"]'); if(ot) ot.setAttribute('content', title);
   var od = document.querySelector('meta[property="og:description"]'); if(od) od.setAttribute('content', m.d);
+}
+
+// Related pages share one nav entry; a tab strip at the top of each page links the group.
+var _HUBS = [
+  { label: 'Resume tools',       pages: [['roaster', 'Resume Roaster'], ['ats', 'ATS Job Match', 'Pro'], ['resume', 'Templates']] },
+  { label: 'Interview practice', pages: [['interview', 'Interview Prep'], ['mock', 'AI Mock Interview']] },
+  { label: 'Certifications',     pages: [['certs', 'Roadmap'], ['certranks', 'Rankings']] }
+];
+function _renderHubTabs(p, pg){
+  if(!pg) return;
+  var old = pg.querySelector(':scope > .hub-tabs'); if(old) old.remove();
+  var hub = null;
+  _HUBS.forEach(function(h){ h.pages.forEach(function(x){ if(x[0] === p) hub = h; }); });
+  if(!hub) return;
+  var el = document.createElement('div');
+  el.className = 'hub-tabs';
+  el.setAttribute('role', 'navigation');
+  el.setAttribute('aria-label', hub.label);
+  el.innerHTML = hub.pages.map(function(x){
+    return '<button type="button" class="hub-tab' + (x[0] === p ? ' active' : '') + '"' + (x[0] === p ? ' aria-current="page"' : '') + ' onclick="showPage(\'' + x[0] + '\')">' + x[1] + (x[2] ? ' <span class="ndi-pro-badge">' + x[2] + '</span>' : '') + '</button>';
+  }).join('');
+  pg.insertBefore(el, pg.firstChild);
 }
 
 // Move focus to the new page so keyboard and screen reader users start at its top, not in the nav they just used.
@@ -1690,9 +1713,9 @@ document.addEventListener('click', function(e) {
 function setActiveNav(pageId) {
   var pageToNav = {
     home:'home',
-    ladder:'career', 'career-ladder':'career', pivot:'career', salary:'career', quiz:'career', cipher:'career',
+    ladder:'career', 'career-ladder':'career', pivot:'career', radar:'career', salary:'career', cipher:'career',
     certs:'learn', certranks:'learn', domains:'learn', domain:'learn', games:'learn', glossary:'learn', homelab:'learn', 'homelab-detail':'learn', training:'learn',
-    ats:'tools', interview:'tools', jobs:'tools', mock:'tools', radar:'tools', resume:'tools', roaster:'tools',
+    ats:'tools', interview:'tools', jobs:'tools', mock:'tools', resume:'tools', roaster:'tools',
     calendar:'intel', news:'intel', threats:'intel', tools:'intel',
     about:'community', blog:'community', feedback:'community', pricing:'community', recruiters:'community',
     profile:'home'
@@ -4004,26 +4027,6 @@ function renderResumeTemplates(){
       +'</div>';
   }).join('');
 }
-function openResumeTemplate(id){
-  var t=RESUME_TEMPLATES.find(function(x){return x.id===id;});
-  if(!t)return;
-  var panel=document.getElementById('resume-detail');
-  if(!panel)return;
-  panel.innerHTML='<button class="rd-close" onclick="var d=document.getElementById(\'resume-detail\');var g=document.getElementById(\'resume-grid\');if(d)d.style.display=\'none\';if(g)g.style.display=\'\';">&larr; Back to Templates</button>'
-    +'<div class="rd-header" style="border-color:'+t.color+'">'
-    +'<span class="rd-icon">'+t.icon+'</span>'
-    +'<div><div class="rd-role" style="color:'+t.color+'">'+t.role+'</div><div class="rd-level">'+t.level+'</div></div>'
-    +'</div>'
-    +'<h3 class="rd-tips-hd">Resume Tips for '+t.role+'</h3>'
-    +'<ul class="rd-tips-list">'+t.tips.map(function(tip){return '<li>'+tip+'</li>';}).join('')+'</ul>'
-    +'<div class="rd-cta">'
-    +'<a href="'+t.googleDocUrl+'" target="_blank" class="rd-template-btn">Open Template in Google Docs &nearr;</a>'
-    +'<p class="rd-note">Click "File &rarr; Make a copy" to get your own editable version. (Placeholder link — add your own Google Doc template URL.)</p>'
-    +'</div>';
-  panel.style.display='block';
-  document.getElementById('resume-grid').style.display='none';
-}
-
 function showToast(msg){
   var t=document.getElementById('isd-toast');
   if(!t){t=document.createElement('div');t.id='isd-toast';t.className='isd-toast';document.body.appendChild(t);}
