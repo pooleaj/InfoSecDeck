@@ -555,3 +555,17 @@ test('training: cards show cost, length and tags, and no retired program is list
   expect(text).not.toMatch(/Cyber Aces \/ Foundations/); // retired June 2023
   expect(fatals).toEqual([]);
 });
+
+test('home lab guide: commands avoid known-stale or conflicting setups', async ({ page }) => {
+  const fatals = await load(page);
+  const all = await page.evaluate(() => JSON.stringify(HOMELAB_LABS));
+  // abandoned/outdated setups the Dec 2026 refresh removed
+  for (const stale of ['vulnerables/web-dvwa', 'testmynids.us', 'wazuh/4.7', 'packages.wazuh.com/4.7', 'cis_1.4_aws', 'wrong_permissions', 'pip3 install bloodhound', 'Ubuntu 22.04']) {
+    expect(all, `still mentions ${stale}`).not.toContain(stale);
+  }
+  // Burp listens on 8080; no lab may publish a container on that host port
+  expect(all).not.toMatch(/-p 8080:8080/);
+  await page.evaluate(() => showHomelabDetail('lab-cloud'));
+  await expect(page.locator('.hld-step').first()).toContainText('Free plan');
+  expect(fatals).toEqual([]);
+});
