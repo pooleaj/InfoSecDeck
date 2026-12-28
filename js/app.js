@@ -2091,12 +2091,30 @@ function renderGlossary(terms) {
     list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--mt);font-family:var(--fm);font-size:.7rem;">No terms found. Try a different search.</div>';
     return;
   }
+  // A–Z jump bar: one anchor per first letter (digits share "#"), shown only while the list is long enough to need it.
+  var seenLetters = {};
+  var letterOf = function(item) { var c = item.t.charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
+  var azEl = document.getElementById('glossary-az');
+  if (azEl) {
+    var letters = [];
+    terms.forEach(function(item) { var l = letterOf(item); if (letters.indexOf(l) < 0) letters.push(l); });
+    azEl.innerHTML = terms.length > 40 ? letters.map(function(l) {
+      return '<button type="button" class="gl-az-btn" onclick="glJump(\'' + l + '\')">' + l + '</button>';
+    }).join('') : '';
+  }
   list.innerHTML = terms.map(function(item) {
-    return '<div style="display:flex;gap:16px;padding:12px 16px;border-radius:8px;transition:background .15s;" onmouseover="this.style.background=\'rgba(255,255,255,.03)\'" onmouseout="this.style.background=\'transparent\'">'
+    var L = letterOf(item), anchor = '';
+    if (!seenLetters[L]) { seenLetters[L] = 1; anchor = ' id="gl-' + (L === '#' ? 'num' : L) + '"'; }
+    return '<div' + anchor + ' style="scroll-margin-top:90px;display:flex;gap:16px;padding:12px 16px;border-radius:8px;transition:background .15s;" onmouseover="this.style.background=\'rgba(255,255,255,.03)\'" onmouseout="this.style.background=\'transparent\'">'
       + '<div style="font-family:var(--fm);font-size:.65rem;font-weight:700;color:var(--lb);min-width:120px;padding-top:2px;letter-spacing:.05em;">' + item.t + '</div>'
       + '<div style="font-size:.82rem;color:#94a3b8;line-height:1.7;">' + item.d + '</div>'
       + '</div>';
   }).join('<div style="height:1px;background:var(--bd);margin:0 16px;"></div>');
+}
+
+function glJump(l) {
+  var el = document.getElementById('gl-' + (l === '#' ? 'num' : l));
+  if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function filterGlossary() {

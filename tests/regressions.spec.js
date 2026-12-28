@@ -491,3 +491,17 @@ test('cert rankings: public, one row per cert, paginated, all four tabs rank', a
   await expect(page.locator('.cr-card').first().locator('.cr-metric-primary')).toBeVisible();
   expect(fatals).toEqual([]);
 });
+
+test('glossary: A-Z jump bar scrolls to a letter and search hides it', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => showPage('glossary'));
+  await expect(page.locator('.gl-az-btn').first()).toBeVisible();
+  expect(await page.locator('#glossary-list > div[id^="gl-"]').count()).toBeGreaterThan(15);
+  await page.evaluate(() => glJump('S'));
+  await expect(page.locator('#gl-S')).toBeVisible();
+  const titles = await page.evaluate(() => GLOSSARY.map((g) => g.t.toLowerCase()));
+  expect(new Set(titles).size).toBe(titles.length);
+  await page.fill('#glossary-search', 'kerberos');
+  await expect(page.locator('.gl-az-btn')).toHaveCount(0);
+  expect(fatals).toEqual([]);
+});

@@ -6707,3 +6707,9 @@ body{padding-bottom:var(--cookie-h,0px);}
 .cx-prefill-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .cx-prefilled { border-color: var(--cy) !important; box-shadow: 0 0 0 3px rgba(13,212,200,.16); }
 @media (max-width: 720px) { #cx-chat { height: calc(100vh - var(--nav) * 2 - 96px - var(--cookie-h, 0px)); height: calc(100dvh - var(--nav) * 2 - 96px - var(--cookie-h, 0px)); } .cx-save-rows { grid-template-columns: 1fr; gap: 2px 0; } .cx-save-rows dd { margin-bottom: 10px; } }
+
+/* glossary A-Z jump bar */
+.gl-az{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;}
+.gl-az:empty{display:none;}
+.gl-az-btn{min-width:30px;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--mt);font-family:var(--fm);font-size:.7rem;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s;}
+.gl-az-btn:hover{border-color:var(--lb);color:var(--lb);}
