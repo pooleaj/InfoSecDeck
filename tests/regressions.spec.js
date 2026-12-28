@@ -505,3 +505,17 @@ test('glossary: A-Z jump bar scrolls to a letter and search hides it', async ({ 
   await expect(page.locator('.gl-az-btn')).toHaveCount(0);
   expect(fatals).toEqual([]);
 });
+
+test('tools: every card links out, links open with noopener', async ({ page }) => {
+  const fatals = await load(page);
+  const res = await page.evaluate(() => ({
+    noUrl: TOOLS.filter((t) => !/^https:\/\//.test(t.url || '')).map((t) => t.name),
+    total: TOOLS.length,
+  }));
+  expect(res.noUrl, `tools without an https url: ${res.noUrl.join(', ')}`).toEqual([]);
+  expect(res.total).toBeGreaterThan(130);
+  await page.evaluate(() => showPage('tools'));
+  expect(await page.locator('#tools-grid .tool-card').count()).toBe(res.total);
+  expect(await page.locator('#tools-grid .tool-card[onclick*="noopener"]').count()).toBe(res.total);
+  expect(fatals).toEqual([]);
+});
