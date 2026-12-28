@@ -856,3 +856,41 @@ test('profile: Your Data controls ask before deleting', async ({ page }) => {
   await expect(page.locator('#yd-confirm-input')).toBeHidden();
   expect(fatals).toEqual([]);
 });
+
+test('radar: shows no profile until rated, counts tracked certs, labels targets and keeps labels in view', async ({ page }) => {
+  const fatals = await load(page);
+  // a completed Security+ in the tracker counts toward the SOC role
+  await page.evaluate(() => { localStorage.removeItem('isd_radar'); localStorage.setItem('isd_cert_prog', JSON.stringify({ 'sec-plus': 'done' })); });
+  await page.reload();
+  await page.waitForFunction(() => typeof window.showPage === 'function');
+  await page.evaluate(() => showPage('radar'));
+  // nothing rated yet: no "Met" status, no profile polygon, a prompt instead of gaps
+  await expect(page.locator('#radar-gaps')).toContainText('Move the sliders');
+  expect(await page.getAttribute('#radar-current-poly', 'points')).toBe('');
+  await expect(page.locator('#rv-tech')).toHaveText('–');
+  // targets read as targets, not as a maximum
+  await expect(page.locator('#rt-tech')).toContainText(/^Target \d+$/);
+  // certs slider was set from the tracker, with a note saying so
+  expect(await page.inputValue('#rs-certs')).toBe('3'); // one entry-level cert
+  await expect(page.locator('#rsl-auto-note-certs')).toContainText('1 certification');
+  // moving a slider starts the comparison; the certs value then follows the member's own choice
+  await page.locator('#rs-tech').fill('7');
+  await page.locator('#rs-tech').dispatchEvent('input');
+  await expect(page.locator('#rv-tech')).toHaveText('7');
+  expect((await page.getAttribute('#radar-current-poly', 'points')).length).toBeGreaterThan(10);
+  await page.locator('#rs-certs').fill('2');
+  await page.locator('#rs-certs').dispatchEvent('input');
+  await page.selectOption('#radar-role', 'pt');
+  expect(await page.inputValue('#rs-certs')).toBe('2');
+  // every axis label fits inside the drawing
+  const clipped = await page.evaluate(() => {
+    const svg = document.getElementById('radar-svg');
+    const vb = svg.viewBox.baseVal;
+    return [...document.querySelectorAll('#radar-labels text')].filter((t) => {
+      const b = t.getBBox();
+      return b.x < vb.x || b.x + b.width > vb.x + vb.width;
+    }).length;
+  });
+  expect(clipped).toBe(0);
+  expect(fatals).toEqual([]);
+});

@@ -6634,6 +6634,10 @@ var RADAR_DIM_LABELS = ['Technical\nSkills','Certifications','Domain\nKnowledge'
 var RADAR_WEIGHTS = { tech: 1.5, certs: 0.75, domain: 1.25, handson: 2.0, comms: 1.0, exp: 2.5 };
 var RADAR_WEIGHT_LABELS = { tech: 'High', certs: 'Low', domain: 'Medium', handson: 'Very High', comms: 'Medium', exp: 'Critical' };
 
+// Until the member moves a slider (or has saved values) the chart shows only the target, not a made-up profile.
+var _radarTouched = false;
+var _radarCertsManual = false;
+
 // Target scores per role [tech, certs, domain, handson, comms, exp]
 var RADAR_TARGETS = {
   soc:  [6, 5, 5, 5, 6, 3],
@@ -6813,6 +6817,7 @@ function _radarCertScore(doneCerts, roleKey) {
 }
 
 function _radarAutoPopulateCerts(role) {
+  var note = document.getElementById('rsl-auto-note-certs');
   try {
     var prog = JSON.parse(localStorage.getItem('isd_cert_prog') || '{}');
     var trackerDone = Object.keys(prog).filter(function(k) { return prog[k] === 'done'; });
@@ -6821,8 +6826,20 @@ function _radarAutoPopulateCerts(role) {
     var seenM = {};
     var doneCerts = trackerDone.concat(profCerts).filter(function(k) { return seenM[k] ? false : (seenM[k] = true); });
     var combined = (RADAR_CERT_MAP[role] || []).concat(RADAR_GENERAL_CERTS);
-    var seen = {}; combined = combined.filter(function(k) { if(seen[k]) return false; seen[k]=true; return true; });
     var relevantDone = doneCerts.filter(function(k) { return combined.indexOf(k) !== -1; });
+    var el = document.getElementById('rs-certs');
+    if (relevantDone.length && el && !_radarCertsManual) {
+      el.value = String(_radarCertScore(doneCerts, role));
+    }
+    if (note) {
+      note.textContent = !relevantDone.length
+        ? (doneCerts.length
+            ? 'None of the certifications in your tracker count toward this role yet.'
+            : 'Mark certifications as done in the Certification Tracker or add them to your profile and they are counted here.')
+        : _radarCertsManual
+          ? 'You set this yourself. ' + relevantDone.length + ' of your certifications count toward this role.'
+          : 'Set from ' + relevantDone.length + ' certification' + (relevantDone.length === 1 ? '' : 's') + ' in your tracker and profile that count toward this role. Move the slider to change it.';
+    }
   } catch(e) {}
 }
 
@@ -6834,7 +6851,7 @@ function _radarToggleGuide(dim) {
 
 function _radarExpSelect(val) {
   var el = document.getElementById('rs-exp');
-  if(el) { el.value = val; updateRadar(); }
+  if(el) { el.value = val; updateRadar(true); }
 }
 
 function _radarGetValues() {
@@ -6921,9 +6938,9 @@ function _radarDrawChart(current, target) {
       parts.forEach(function(part, pi) {
         var txt = document.createElementNS('http://www.w3.org/2000/svg','text');
         txt.setAttribute('x', lx.toFixed(1));
-        txt.setAttribute('y', (ly + (pi - (parts.length-1)/2) * 11).toFixed(1));
+        txt.setAttribute('y', (ly + (pi - (parts.length-1)/2) * 13).toFixed(1));
         txt.setAttribute('text-anchor', anchor);
-        txt.setAttribute('font-size','9.5');
+        txt.setAttribute('font-size','11');
         txt.setAttribute('fill','rgba(221,230,240,.65)');
         txt.setAttribute('font-family','inherit');
         txt.setAttribute('font-weight','600');
@@ -6938,13 +6955,13 @@ function _radarDrawChart(current, target) {
   var tpoly = document.getElementById('radar-target-poly');
   var cpoly = document.getElementById('radar-current-poly');
   if(tpoly) tpoly.setAttribute('points', _radarPolyPoints(target, cx, cy, maxR));
-  if(cpoly) cpoly.setAttribute('points', _radarPolyPoints(current, cx, cy, maxR));
+  if(cpoly) cpoly.setAttribute('points', current ? _radarPolyPoints(current, cx, cy, maxR) : '');
 
   // Dot markers on current polygon
   var dotsG = document.getElementById('radar-dots');
   if(dotsG) {
     dotsG.innerHTML = '';
-    current.forEach(function(v, i) {
+    (current || []).forEach(function(v, i) {
       var ang = (i * 60 - 90) * Math.PI / 180;
       var r = (v / 10) * maxR;
       var dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -6959,9 +6976,10 @@ function _radarDrawChart(current, target) {
   }
 }
 
-function _radarRenderGaps(current, target) {
+function _radarRenderGaps(current, target, touched) {
   var container = document.getElementById('radar-gaps');
   if(!container) return;
+  if(!touched) { container.innerHTML = '<p style="color:var(--mt);font-size:.78rem;line-height:1.6;">Move the sliders to rate yourself in each area. Your gaps against this role appear here.</p>'; return; }
 
   var dimNames = ['Technical Skills','Certifications','Domain Knowledge','Hands-on Practice','Communication','Experience'];
   var gaps = RADAR_DIMS.map(function(d, i) {
@@ -6992,20 +7010,20 @@ function _radarRenderGaps(current, target) {
   container.innerHTML = html || '<p style="color:var(--mt);font-size:.78rem;">Select a role to see your gap analysis.</p>';
 }
 
-function _radarUpdateSliderLabels(current, target) {
+function _radarUpdateSliderLabels(current, target, touched) {
   RADAR_DIMS.forEach(function(d, i) {
     var curEl = document.getElementById('rv-' + d);
     var tgtEl = document.getElementById('rt-' + d);
-    if(curEl) curEl.textContent = current[i];
-    if(tgtEl) tgtEl.textContent = target[i];
-    // Color the current val
+    if(curEl) curEl.textContent = touched ? current[i] : '\u2013';
+    if(tgtEl) tgtEl.textContent = 'Target ' + target[i];
     if(curEl) {
-      curEl.className = 'rsl-cur' + (current[i] >= target[i] ? ' rsl-cur-met' : current[i] >= target[i] - 2 ? ' rsl-cur-close' : ' rsl-cur-gap');
+      curEl.className = 'rsl-cur' + (!touched ? '' : current[i] >= target[i] ? ' rsl-cur-met' : current[i] >= target[i] - 2 ? ' rsl-cur-close' : ' rsl-cur-gap');
     }
   });
 }
 
-function updateRadar() {
+function updateRadar(fromUser) {
+  if(fromUser) _radarTouched = true;
   var roleEl = document.getElementById('radar-role');
   var role = roleEl ? roleEl.value : 'soc';
   var target = RADAR_TARGETS[role] || RADAR_TARGETS.soc;
@@ -7013,9 +7031,9 @@ function updateRadar() {
   _radarAutoPopulateCerts(role);
   _radarUpdateGuides(role);
   var current = _radarGetValues();
-  _radarDrawChart(current, target);
-  _radarUpdateSliderLabels(current, target);
-  _radarRenderGaps(current, target);
+  _radarDrawChart(_radarTouched ? current : null, target);
+  _radarUpdateSliderLabels(current, target, _radarTouched);
+  _radarRenderGaps(current, target, _radarTouched);
 }
 
 function saveRadar() {
@@ -7040,6 +7058,8 @@ function _radarRestoreState() {
         var el = document.getElementById('rs-' + d);
         if(el) el.value = saved.values[i];
       });
+      _radarTouched = true;
+      _radarCertsManual = true;
     }
   } catch(e) {}
 }
