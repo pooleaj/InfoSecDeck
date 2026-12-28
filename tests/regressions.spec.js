@@ -760,3 +760,26 @@ test('urls: navigation pushes paths, Back and Forward restore pages, old #hash l
   expect(fatals).toEqual([]);
 });
 
+test('sign-up shows the terms and privacy notice, and AI pages do not overstate what is kept', async ({ page }) => {
+  const fatals = await load(page);
+  // sign-up page
+  await page.evaluate(() => showPage('auth'));
+  const notice = page.locator('#page-auth .auth-legal');
+  await expect(notice).toContainText('Terms of Service');
+  await expect(notice).toContainText('Privacy Policy');
+  await notice.locator('a', { hasText: 'Terms of Service' }).click();
+  await expect(page.locator('#page-tos')).toBeVisible();
+  // sign-up modal
+  await page.evaluate(() => { showPage('home'); openAuthModal('signup'); });
+  const modalNotice = page.locator('#auth-modal .auth-legal');
+  await expect(modalNotice).toBeVisible();
+  await modalNotice.locator('a', { hasText: 'Privacy Policy' }).click();
+  await expect(page.locator('#page-privacy')).toBeVisible();
+  await expect(page.locator('#auth-modal')).not.toHaveClass(/open/);
+  // the resume tools save the analysis, so they must not claim nothing is stored
+  const text = await page.evaluate(() => ['page-roaster', 'page-pivot'].map((id) => document.getElementById(id).textContent).join(' '));
+  expect(text).not.toMatch(/never stored|not stored|beyond this session/i);
+  expect(text).toMatch(/analysis is saved to your account/i);
+  expect(fatals).toEqual([]);
+});
+
