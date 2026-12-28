@@ -376,6 +376,11 @@ test('cipher: conversation runs to a plan', async ({ page }) => {
   await page.locator('.cx-btn', { hasText: 'Set as my target role' }).first().click();
   expect(await page.evaluate(() => loadProfile().targetRole)).toBe('SOC Analyst (Tier 1)');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('isd_cipher')).top[0].id)).toBe('soc');
+  // the other career tools pick up from the result
+  const next = page.locator('#cx-result .cx-btn', { hasText: /^(Check my readiness|Plan a switch|Build my career roadmap)/ });
+  await expect(next).toHaveCount(3);
+  await next.first().click();
+  await expect(page.locator('#page-radar')).toBeVisible();
   expect(fatals).toEqual([]);
 });
 
@@ -616,8 +621,7 @@ test('a11y and seo: every page has a heading, a main landmark and its own tab ti
       else showPage(id);
       const pg = document.getElementById('page-' + id);
       if (pg.getAttribute('role') !== 'main') out.noMain.push(id);
-      // the quiz page is a redirect stub (the quiz itself is a modal), so it has no heading of its own
-      if (id !== 'quiz' && !pg.querySelector('h1, [role="heading"][aria-level="1"]')) out.noH1.push(id);
+      if (!pg.querySelector('h1, [role="heading"][aria-level="1"]')) out.noH1.push(id);
       (out.titles[document.title] = out.titles[document.title] || []).push(id);
     });
     return out;
@@ -634,6 +638,63 @@ test('a11y and seo: every page has a heading, a main landmark and its own tab ti
   // the tab title follows the page
   await page.evaluate(() => showPage('salary'));
   expect(await page.title()).toBe('Cybersecurity Salary Guide and Calculator \u2014 InfoSecDeck');
+  expect(fatals).toEqual([]);
+});
+
+test('retired pages: old ids and links land on a live page', async ({ page }) => {
+  const fatals = await load(page);
+  for (const [old, dest] of [['reviews', 'feedback'], ['stories', 'blog']]) {
+    await page.evaluate((id) => showPage(id), old);
+    await expect(page.locator('#page-' + dest)).toBeVisible();
+    expect(await page.locator('#page-' + old).count()).toBe(0);
+  }
+  await page.evaluate(() => showPage('quiz'));
+  await expect(page.locator('#page-home')).toBeVisible();
+  // an old shared link still resolves
+  await page.evaluate(() => { history.replaceState({}, '', '#reviews'); _routeFromHash(); });
+  await expect(page.locator('#page-feedback')).toBeVisible();
+  // the top nav no longer carries the retired pages or the recruiters link
+  expect(await page.locator("nav [onclick*=\"'reviews'\"], nav [onclick*=\"'stories'\"], nav .nav-recruiters-link").count()).toBe(0);
+  expect(fatals).toEqual([]);
+});
+
+test('hubs: related pages share a tab strip and one nav entry', async ({ page }) => {
+  const fatals = await load(page);
+  for (const [start, labels] of [
+    ['roaster', ['Resume Roaster', 'ATS Job Match', 'Templates']],
+    ['interview', ['Interview Prep', 'AI Mock Interview']],
+    ['certs', ['Roadmap', 'Rankings']],
+  ]) {
+    await page.evaluate((id) => showPage(id), start);
+    const tabs = page.locator(`#page-${start} > .hub-tabs .hub-tab`);
+    expect((await tabs.allTextContents()).map((t) => t.replace(/\s*Pro$/, '').trim())).toEqual(labels);
+    await expect(page.locator(`#page-${start} > .hub-tabs .hub-tab.active`)).toHaveCount(1);
+    // every tab reaches its page, and the strip follows
+    for (let i = 0; i < labels.length; i++) {
+      await page.locator(`#page-${await page.evaluate(() => _isdPage)} > .hub-tabs .hub-tab`).nth(i).click();
+      await expect(page.locator('.page.active > .hub-tabs .hub-tab.active')).toContainText(labels[i], { ignoreCase: true });
+    }
+  }
+  // a page outside any hub has no strip
+  await page.evaluate(() => showPage('glossary'));
+  await expect(page.locator('.hub-tabs:visible')).toHaveCount(0);
+  // the nav carries one entry per hub, and Radar sits in the Career menu
+  const nav = await page.evaluate(() => ({
+    resume: document.querySelectorAll("nav .ndi[onclick*=\"'roaster'\"], nav .ndi[onclick*=\"'ats'\"], nav .ndi[onclick*=\"'resume'\"]").length,
+    interview: document.querySelectorAll("nav .ndi[onclick*=\"'interview'\"], nav .ndi[onclick*=\"'mock'\"]").length,
+    certs: document.querySelectorAll("nav .ndi[onclick*=\"'certs'\"], nav .ndi[onclick*=\"'certranks'\"]").length,
+    radarInCareer: !!document.querySelector("#ndrop-career .ndi[onclick*=\"'radar'\"]"),
+    cipherFirst: document.querySelector('#ndrop-career .ndi').getAttribute('onclick').includes("'cipher'"),
+  }));
+  expect(nav).toEqual({ resume: 1, interview: 1, certs: 1, radarInCareer: true, cipherFirst: true });
+  expect(fatals).toEqual([]);
+});
+
+test('home: Cipher is the primary door', async ({ page }) => {
+  const fatals = await load(page);
+  await expect(page.locator('#hp3-doors .hp3-cipher')).toBeVisible();
+  await page.locator('#hp3-doors .hp3-cipher').click();
+  await expect(page.locator('#page-cipher')).toBeVisible();
   expect(fatals).toEqual([]);
 });
 
