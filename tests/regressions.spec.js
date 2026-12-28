@@ -77,17 +77,17 @@ test('navigating updates the URL and Back returns to the previous page', async (
   await load(page);
   await page.evaluate(() => window.showPage('certs'));
   await page.evaluate(() => window.showPage('salary'));
-  expect(page.url()).toContain('#salary');
+  expect(new URL(page.url()).pathname).toBe('/salary');
   await page.goBack();
   await expect(page.locator('#page-certs')).toBeVisible({ timeout: 5_000 });
-  expect(page.url()).toContain('#certs');
+  expect(new URL(page.url()).pathname).toBe('/certifications');
 });
 
 test('Back from a domain page returns to where you were', async ({ page }) => {
   await load(page);
   await page.evaluate(() => window.showPage('domains'));
   await page.evaluate(() => window.showDomain('soc'));
-  expect(page.url()).toContain('#domain-soc');
+  expect(new URL(page.url()).pathname).toBe('/domains/soc');
   await page.goBack();
   await expect(page.locator('#page-domains')).toBeVisible({ timeout: 5_000 });
 });
@@ -695,6 +695,68 @@ test('home: Cipher is the primary door', async ({ page }) => {
   await expect(page.locator('#hp3-doors .hp3-cipher')).toBeVisible();
   await page.locator('#hp3-doors .hp3-cipher').click();
   await expect(page.locator('#page-cipher')).toBeVisible();
+  expect(fatals).toEqual([]);
+});
+
+test('urls: every page has a real path that loads directly, with its own canonical', async ({ page }) => {
+  const fatals = [];
+  page.on('pageerror', (e) => fatals.push(e.message));
+  const cases = [
+    ['/glossary', 'page-glossary', 'https://infosecdeck.com/glossary'],
+    ['/cert-rankings', 'page-certranks', 'https://infosecdeck.com/cert-rankings'],
+    ['/resume-roaster', 'page-roaster', 'https://infosecdeck.com/resume-roaster'],
+    ['/domains/soc', 'page-domain', 'https://infosecdeck.com/domains/soc'],
+    ['/home-lab/lab-siem', 'page-homelab-detail', 'https://infosecdeck.com/home-lab/lab-siem'],
+  ];
+  for (const [path, pageId, canonical] of cases) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof window.showPage === 'function');
+    await expect(page.locator('#' + pageId)).toBeVisible();
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(canonical);
+    expect(await page.evaluate(() => location.pathname)).toBe(path);
+  }
+  // a private page asks search engines to skip it
+  await page.goto('/sign-in', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.showPage === 'function');
+  await expect(page.locator('#page-auth')).toBeVisible();
+  expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
+  // and a public one does not
+  await page.evaluate(() => showPage('salary'));
+  expect(await page.locator('meta[name="robots"]').getAttribute('content')).toBe('index, follow');
+  // assets still load from a nested path
+  await page.goto('/domains/soc', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.showDomain === 'function');
+  expect(await page.evaluate(() => [...document.styleSheets].some((s) => s.href && s.href.includes('/css/styles.css')))).toBe(true);
+  expect(fatals).toEqual([]);
+});
+
+test('urls: navigation pushes paths, Back and Forward restore pages, old #hash links are rewritten', async ({ page }) => {
+  const fatals = [];
+  page.on('pageerror', (e) => fatals.push(e.message));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.showPage === 'function');
+  await page.evaluate(() => showPage('glossary'));
+  expect(await page.evaluate(() => location.pathname + location.hash)).toBe('/glossary');
+  await page.evaluate(() => showDomain('soc'));
+  expect(await page.evaluate(() => location.pathname)).toBe('/domains/soc');
+  await page.goBack();
+  await expect(page.locator('#page-glossary')).toBeVisible();
+  expect(await page.evaluate(() => location.pathname)).toBe('/glossary');
+  await page.goBack();
+  await expect(page.locator('#page-home')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#page-glossary')).toBeVisible();
+  // old shared links: /#page, /#domain-x, and a retired page id
+  for (const [hash, path, pageId] of [['#certranks', '/cert-rankings', 'page-certranks'], ['#domain-soc', '/domains/soc', 'page-domain'], ['#reviews', '/feedback', 'page-feedback']]) {
+    await page.goto('/' + hash, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof window.showPage === 'function');
+    await expect(page.locator('#' + pageId)).toBeVisible();
+    expect(await page.evaluate(() => location.pathname + location.hash)).toBe(path);
+  }
+  // an auth callback hash on / is left alone and lands on home
+  await page.goto('/#access_token=abc&type=signup', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.showPage === 'function');
+  await expect(page.locator('#page-home')).toBeVisible();
   expect(fatals).toEqual([]);
 });
 

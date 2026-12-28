@@ -527,7 +527,7 @@ function doGoogleSignIn() {
   _sb.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: window.location.origin + window.location.pathname
+      redirectTo: window.location.origin + '/'
     }
   }).then(function(res) {
     if (btn) { btn.disabled = false; btn.style.opacity = ''; }
@@ -549,7 +549,7 @@ function doMagicLink() {
   if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
   _sb.auth.signInWithOtp({
     email: email,
-    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    options: { emailRedirectTo: window.location.origin + '/' }
   }).then(function(res) {
     if (btn) { btn.disabled = false; btn.textContent = 'Send Magic Link \u2192'; }
     if (res.error) {

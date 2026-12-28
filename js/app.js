@@ -26,7 +26,7 @@ function showPage(p){
   if(typeof closeCert==='function')closeCert();
   // Re-init hero animations when returning to home
   if (p === 'home' && typeof heroRestartTyped === 'function') { heroRestartTyped(); }
-  _syncHash(p);
+  _syncUrl(p);
   _applyPageMeta(p);
   _renderHubTabs(p, pg);
   _focusPage(pg);
@@ -45,6 +45,10 @@ function _applyPageMeta(p, over){
   var d = document.querySelector('meta[name="description"]'); if(d) d.setAttribute('content', m.d);
   var ot = document.querySelector('meta[property="og:title"]'); if(ot) ot.setAttribute('content', title);
   var od = document.querySelector('meta[property="og:description"]'); if(od) od.setAttribute('content', m.d);
+  var url = _SITE_ORIGIN + (over && over.u ? over.u : _pagePath(p));
+  var cn = document.querySelector('link[rel="canonical"]'); if(cn) cn.setAttribute('href', url);
+  var ou = document.querySelector('meta[property="og:url"]'); if(ou) ou.setAttribute('content', url);
+  var rb = document.querySelector('meta[name="robots"]'); if(rb) rb.setAttribute('content', m.noindex ? 'noindex, follow' : 'index, follow');
 }
 
 // Related pages share one nav entry; a tab strip at the top of each page links the group.
@@ -87,32 +91,59 @@ function skipToMain(e){
   return false;
 }
 
-// ══════════════════════ HASH ROUTING ══════════════════════
-// showPage() records #page in the URL so links are shareable and Back works.
-// Domain and homelab detail views push their own #domain-x / #homelab-x hash.
+// ══════════════════════ URL ROUTING ══════════════════════
+// Every page has a real path (data/pages.js "p", default the page id): /glossary, /cert-rankings, /domains/soc,
+// /home-lab/lab-siem. showPage() pushes it with the History API so links are shareable, Back works and search
+// engines can index each page. vercel.json rewrites those paths to index.html (tools/sync-routes.js keeps the
+// list in sync). Old #hash links (#glossary, #domain-soc) still work and are rewritten to the path on load.
 var _isdRestoring = false;
-function _syncHash(p){
+var _SITE_ORIGIN = 'https://infosecdeck.com';
+function _pagePath(p){
+  if(p === 'home') return '/';
+  var m = (window.ISD_DATA && ISD_DATA.pageMeta || {})[p];
+  return '/' + ((m && m.p) || p);
+}
+function _domainPath(id){ return _pagePath('domains') + '/' + id; }
+function _labPath(id){ return _pagePath('homelab') + '/' + id; }
+// pathname -> {page} | {domain} | {lab} | null
+function _urlTarget(pathname){
+  var parts = pathname.replace(/^\/+|\/+$/g, '').split('/');
+  if(!parts[0] || parts[0] === 'index.html') return {page: 'home'};
+  var meta = (window.ISD_DATA && ISD_DATA.pageMeta) || {}, id, hit = null;
+  for(id in meta){ if(id !== 'home' && (meta[id].p || id) === parts[0]) hit = id; }
+  if(!hit) return null;
+  if(parts.length === 1) return {page: hit};
+  if(parts.length === 2 && hit === 'domains' && D[parts[1]]) return {domain: parts[1]};
+  if(parts.length === 2 && hit === 'homelab' && typeof HOMELAB_LABS !== 'undefined' && HOMELAB_LABS[parts[1]]) return {lab: parts[1]};
+  return null;
+}
+function _syncUrl(p){
   if(_isdRestoring) return;
   var s = window.location.search;
   if(s.indexOf('post=') !== -1 || s.indexOf('checkout=') !== -1) return;
   if(p === 'domain' || p === 'homelab-detail') return;
-  if(p === 'home'){
-    if(window.location.hash) history.pushState({page:'home'}, '', window.location.pathname + s);
-    return;
-  }
-  var desired = '#' + p;
-  if(window.location.hash !== desired) history.pushState({page:p}, '', desired);
+  var desired = _pagePath(p);
+  if(window.location.pathname !== desired || window.location.hash) history.pushState({page:p}, '', desired);
 }
 function _routeFromHash(){
-  var h = window.location.hash.replace(/^#/, '');
-  var m;
+  var t = _urlTarget(window.location.pathname), h = window.location.hash.replace(/^#/, ''), legacy = false, m;
+  if(!t){ t = {page: 'home'}; }
+  else if(t.page === 'home' && h){
+    // a pre-path link such as /#glossary or /#domain-soc
+    if((m = h.match(/^domain-(.+)$/)) && D[m[1]]){ t = {domain: m[1]}; legacy = true; }
+    else if((m = h.match(/^homelab-(.+)$/)) && typeof HOMELAB_LABS !== 'undefined' && HOMELAB_LABS[m[1]]){ t = {lab: m[1]}; legacy = true; }
+    else if(_PAGE_ALIASES[h] || (h !== 'domain' && h !== 'homelab-detail' && document.getElementById('page-' + h))){ t = {page: h}; legacy = true; }
+  }
   _isdRestoring = true;
   try {
-    if((m = h.match(/^domain-(.+)$/)) && D[m[1]]) showDomain(m[1]);
-    else if((m = h.match(/^homelab-(.+)$/)) && typeof HOMELAB_LABS !== 'undefined' && HOMELAB_LABS[m[1]]) showHomelabDetail(m[1]);
-    else if(h && h !== 'domain' && h !== 'homelab-detail' && (_PAGE_ALIASES[h] || document.getElementById('page-' + h))) showPage(h);
-    else showPage('home');
+    if(t.domain) showDomain(t.domain);
+    else if(t.lab) showHomelabDetail(t.lab);
+    else showPage(t.page);
   } finally { _isdRestoring = false; }
+  if(legacy){
+    var url = t.domain ? _domainPath(t.domain) : t.lab ? _labPath(t.lab) : _pagePath(_isdPage);
+    history.replaceState({page: _isdPage}, '', url);
+  }
 }
 
 // ══════════════════════ CAREER QUIZ ══════════════════════
@@ -569,14 +600,14 @@ function showDomain(id){
   document.getElementById('domain-content').innerHTML=html;
   // Use showPage to properly hide all pages (clears inline display styles)
   showPage('domain');
-  _applyPageMeta('domain', { t: d.name + ' \u2014 Security Domain', d: d.name + ': ' + String(d.tag || '').replace(/[.\s]+$/, '') + '. Skills, tools, certifications and how to break in.' });
+  _applyPageMeta('domain', { u: _domainPath(id), t: d.name + ' \u2014 Security Domain', d: d.name + ': ' + String(d.tag || '').replace(/[.\s]+$/, '') + '. Skills, tools, certifications and how to break in.' });
   // Override nav highlight to show Domains as active
   document.querySelectorAll('.nl').forEach(function(x){x.classList.remove('active');});
   var navDomains=document.getElementById('nav-domains');
   if(navDomains)navDomains.classList.add('active');
-  // Push domain-specific hash for shareable URLs
-  var desired = '#domain-' + id;
-  if (window.location.hash !== desired) {
+  // Push the domain's own path for shareable URLs
+  var desired = _domainPath(id);
+  if (!_isdRestoring && (window.location.pathname !== desired || window.location.hash)) {
     history.pushState({ page: 'domain', domainId: id }, '', desired);
   }
 }
@@ -2004,11 +2035,11 @@ function showHomelabDetail(id) {
   var pg = document.getElementById('page-homelab-detail');
   if (pg) { pg.classList.add('active'); pg.style.display = 'block'; }
   setActiveNav('homelab-detail');
-  _applyPageMeta('homelab-detail', { t: lab.title + ' \u2014 Home Lab Guide', d: String(lab.sub || '').replace(/<[^>]+>/g, '') || 'A step-by-step cybersecurity home lab.' });
+  _applyPageMeta('homelab-detail', { u: _labPath(id), t: lab.title + ' \u2014 Home Lab Guide', d: String(lab.sub || '').replace(/<[^>]+>/g, '') || 'A step-by-step cybersecurity home lab.' });
   _focusPage(pg);
 
-  var desired = '#homelab-' + id;
-  if (window.location.hash !== desired) {
+  var desired = _labPath(id);
+  if (!_isdRestoring && (window.location.pathname !== desired || window.location.hash)) {
     history.pushState({ page: 'homelab-detail', labId: id }, '', desired);
   }
   window.scrollTo(0, 0);
@@ -5272,7 +5303,7 @@ function _doPageMagicLink() {
   if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
   _sb.auth.signInWithOtp({
     email: email,
-    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    options: { emailRedirectTo: window.location.origin + '/' }
   }).then(function(res) {
     if (btn) { btn.disabled = false; btn.textContent = 'Send Magic Link \u2192'; }
     if (res.error) { if (errEl) { errEl.style.color = ''; errEl.textContent = res.error.message; } return; }
@@ -9051,13 +9082,14 @@ _pageInits.profile = (function(_o) {
   };
 })(_pageInits.profile);
 
-// ── Open the page named in the URL hash on first load (shared links) ──
+// ── Open the page named in the URL path (or an old #hash) on first load (shared links) ──
 // Stripe-return and ?post= deep links are handled by their own blocks above.
 (function() {
   function go() {
     var s = window.location.search;
     if (window._fromCheckout || s.indexOf('post=') !== -1 || s.indexOf('checkout=') !== -1) return;
-    if (!window.location.hash) return;
+    var home = window.location.pathname === '/' || window.location.pathname === '/index.html';
+    if (home && !window.location.hash) return;
     _routeFromHash();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);

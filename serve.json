@@ -1,0 +1,144 @@
+{
+  "rewrites": [
+    {
+      "source": "/career-ladder",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/domains",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/certifications",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cert-rankings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/training",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/challenges",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/resume-roaster",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/salary",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/interview-prep",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/home-lab",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/glossary",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/threat-landscape",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/daily-briefing",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/jobs",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/recruiters",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/career-roadmap",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/career-pivot",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/security-tools",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/calendar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/resume-templates",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/feedback",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ats-scanner",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/readiness-radar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cipher",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mock-interview",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sign-in",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/welcome",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/domains/*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/home-lab/*",
+      "destination": "/index.html"
+    }
+  ]
+}
