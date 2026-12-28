@@ -52,9 +52,19 @@ Don't introduce emoji that aren't in the map (they'd render as text emoji). Typo
 - `showPage(p)` hides all `.page` divs, shows `#page-{p}` (sets inline `display:block`),
   closes any open modal, resets `body.overflow`, then calls the optional per-page init
   hook `_pageInits[p]()`.
-- Routing is **hash/query based** (`#domain-{id}`, `?checkout=success#pricing`) — there
-  is no path-based routing, so `vercel.json` has **no SPA catch-all rewrite** (one would
-  break `/sitemap.xml`, `/og-image.png`, etc.).
+- Routing is **path based**: every page has a real URL (`/glossary`, `/cert-rankings`, `/domains/soc`,
+  `/home-lab/lab-siem`), pushed by `showPage()` with the History API. Paths live in `data/pages.js` (`p`, default
+  the page id), which also holds each page's tab title, meta description and `noindex` flag. Old `#hash` links
+  (`/#glossary`, `/#domain-soc`) still work and are rewritten to the path on load. Blog posts and Stripe returns stay
+  query based (`/?post=slug`, `/?checkout=success#pricing`).
+- `vercel.json` rewrites each of those paths to `index.html` — an **explicit list, not a catch-all**, so
+  `/sitemap.xml`, `/og-image.png` etc. are never rewritten. `serve.json` is the same list for `npx serve` (local dev and
+  CI), and `sitemap.xml` lists every indexable path. All three are generated: after changing `data/pages.js` (a new page,
+  a path) or adding a domain or lab, run `node tools/sync-routes.js`; `node tools/validate-data.js` fails if they drift.
+  A new page needs a `data/pages.js` entry (title, description, path) and a `#page-{id}` div in `index.html`.
+- Asset URLs in `index.html` are root-absolute (`/js/app.js`), because pages are served from nested paths.
+- Related pages share a tab strip (`_HUBS` in `app.js`: resume tools, interview practice, certifications) and one nav entry.
+- Retired page ids are mapped in `_PAGE_ALIASES` so old links land somewhere sensible.
 - Register page setup by assigning `_pageInits.{page} = function(){…}` near the end of
   `app.js`. Many later features wrap an existing init to add behavior — follow that
   pattern rather than editing the original.

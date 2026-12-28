@@ -178,6 +178,19 @@ if (data.pageMeta) {
     if (titles.has(m.t)) bad(w, `duplicate title "${m.t}"`); titles.add(m.t);
     if (descs.has(m.d)) bad(w, 'duplicate description'); descs.add(m.d);
   });
+  // URL paths: unique, URL-safe, and not shadowing a real file or folder in the site root
+  const paths = new Map(), taken = new Set(fs.readdirSync(path.join(__dirname, '..')).map((f) => f.replace(/\.[a-z]+$/, '')));
+  Object.entries(meta).forEach(([id, m]) => {
+    if (id === 'home' || id === 'domain' || id === 'homelab-detail') { if (m.p) bad(`pageMeta.${id}`, 'must not set "p"'); return; }
+    const p = m.p || id;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p)) bad(`pageMeta.${id}`, `path "${p}" must be lowercase letters, digits and hyphens`);
+    if (taken.has(p)) bad(`pageMeta.${id}`, `path "${p}" shadows a file or folder in the site root`);
+    if (paths.has(p)) bad(`pageMeta.${id}`, `path "${p}" is already used by ${paths.get(p)}`);
+    paths.set(p, id);
+  });
+  // vercel.json, serve.json and sitemap.xml are generated from the above
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'sync-routes.js'), '--check'], { encoding: 'utf8' });
+  if (r.status !== 0) bad('routes', (r.stderr || r.stdout || 'tools/sync-routes.js --check failed').trim());
 } else bad('ISD_DATA', '"pageMeta" is not defined');
 
 // every data set must be present
