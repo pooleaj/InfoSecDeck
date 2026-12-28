@@ -6626,7 +6626,11 @@ function renderTraining(filter) {
       + '<div class="tcard-meta"><span class="tcard-cat" style="background:' + bg + ';color:' + tx + ';">' + lbl + '</span>' + pill + '</div>'
       + '<span class="tcard-arrow">▾</span>'
       + '</div>'
-      + '<div class="tcard-body"><div class="tcard-desc">' + t.desc + '</div>'
+      + '<div class="tcard-body">'
+      + '<div class="tcard-facts"><span><b>Cost</b> ' + (t.cost || 'See program site') + '</span>'
+      + (t.duration ? '<span><b>Length</b> ' + t.duration + '</span>' : '') + '</div>'
+      + '<div class="tcard-desc">' + t.desc + '</div>'
+      + ((t.tags || []).length ? '<div class="tcard-tags">' + t.tags.map(function(g) { return '<span class="tcard-tag">' + g + '</span>'; }).join('') + '</div>' : '')
       + '<a class="tcard-cta" href="' + t.url + '" target="_blank" rel="' + rel + '" onclick="event.stopPropagation()">' + ctaText + '</a>'
       + '</div></div>';
   }).join('');

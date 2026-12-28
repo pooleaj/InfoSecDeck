@@ -518,7 +518,6 @@ test('tools: every card links out, links open with noopener', async ({ page }) =
   expect(await page.locator('#tools-grid .tool-card').count()).toBe(res.total);
   expect(await page.locator('#tools-grid .tool-card[onclick*="noopener"]').count()).toBe(res.total);
   expect(fatals).toEqual([]);
-  expect(fatals).toEqual([]);
 });
 
 test('calendar: multi-day events stay listed through their last day and show a range', async ({ page }) => {
@@ -541,4 +540,18 @@ test('calendar: event date fields are well formed', async ({ page }) => {
   await load(page);
   const bad = await page.evaluate(() => EVENTS.filter((e) => e.date && (!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || (e.end && e.end < e.date))).map((e) => e.name));
   expect(bad).toEqual([]);
+});
+
+test('training: cards show cost, length and tags, and no retired program is listed', async ({ page }) => {
+  const fatals = await load(page);
+  await page.evaluate(() => showPage('training'));
+  const n = await page.locator('.tcard').count();
+  expect(n).toBeGreaterThan(30);
+  expect(await page.locator('.tcard .tcard-facts').count()).toBe(n);
+  await page.locator('.tcard').first().click();
+  await expect(page.locator('.tcard').first().locator('.tcard-facts')).toContainText('Cost');
+  await expect(page.locator('.tcard').first().locator('.tcard-tag').first()).toBeVisible();
+  const text = await page.locator('#training-list').innerText();
+  expect(text).not.toMatch(/Cyber Aces \/ Foundations/); // retired June 2023
+  expect(fatals).toEqual([]);
 });
