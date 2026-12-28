@@ -3692,7 +3692,7 @@ function buildSearchIndex(){
     {label:'Threat Landscape',sub:'Curated news & advisories',page:'threats'},{label:'Job Board',sub:'Curated listings by domain',page:'jobs'},
     {label:'Blog',sub:'Career insights & site updates',page:'blog'},{label:'Reviews',sub:'Community feedback & ratings',page:'reviews'},
     {label:'About',sub:'Who built this & why',page:'about'},{label:'Career Quiz',sub:'Find your cybersecurity role',page:'home'},{label:'Cipher, AI career guide',sub:'An 8-minute conversation that recommends your path',page:'cipher'},
-    {label:'Career Roadmap',sub:'Visual career path explorer',page:'roadmap'},{label:'Tool Encyclopedia',sub:'80+ security tools catalogued',page:'tools'},
+    {label:'Cert Rankings',sub:'Demand, pay potential, value & beginner picks',page:'certranks'},{label:'Tool Encyclopedia',sub:'130+ security tools catalogued',page:'tools'},
     {label:'CTF & Conference Calendar',sub:'Upcoming security events',page:'calendar'},{label:'Resume Templates',sub:'Role-specific resume guides',page:'resume'},
     {label:'Wall of Wins',sub:'Community success stories',page:'stories'},
   ];
@@ -4525,7 +4525,7 @@ function renderTools(q,cat,badge){
   var tierColors={paid:'#f05d78',freemium:'#f5c842',free:'#10e87e','open-source':'#4d9eff'};
   var badgeMeta={'industry-standard':{label:'Industry Standard',icon:'🏆',color:'#f5c842'},'top-pick':{label:'Top Pick',icon:'⭐',color:'#4d9eff'},'trending':{label:'Trending',icon:'🔥',color:'#fb923c'}};
   grid.innerHTML=filtered.length?filtered.map(function(t){
-    var clickHandler=t.url?'onclick="window.open(\''+t.url+'\',\'_blank\')"':'';
+    var clickHandler=t.url?'onclick="window.open(\''+t.url+'\',\'_blank\',\'noopener\')"':'';
     var linkInd=t.url?'<span class="tc-ext-link">↗</span>':'';
     var bm=t.badge&&badgeMeta[t.badge];
     var badgeHtml=bm?'<span class="tc-badge" style="background:'+bm.color+'18;color:'+bm.color+'">'+bm.icon+' '+bm.label+'</span>':'';
