@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const DIR = path.join(__dirname, '..', 'data');
-const FILES = ['certs', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'salaries', 'ladder', 'icons'];
+const FILES = ['certs', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'salaries', 'ladder', 'icons', 'pages'];
 const problems = [];
 const bad = (where, msg) => problems.push(`${where}: ${msg}`);
 
@@ -162,6 +162,23 @@ if (data.icons && data.icons.map) {
   const have = new Set([...html.matchAll(/<symbol id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
   Object.entries(data.icons.map).forEach(([emoji, v]) => { if (!have.has(v.i)) bad(`icons.${emoji}`, `no sprite symbol "i-${v.i}" in index.html`); });
 } else bad('ISD_DATA', '"icons" is not defined');
+
+// pages: every .page in index.html needs a unique tab title and a sensible meta description
+if (data.pageMeta) {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const ids = [...html.matchAll(/<div class="page[^"]*" id="page-([\w-]+)"/g)].map((m) => m[1]);
+  const meta = data.pageMeta;
+  ids.forEach((id) => { if (!meta[id]) bad(`pageMeta.${id}`, 'no entry for this page in data/pages.js'); });
+  Object.keys(meta).forEach((id) => { if (!ids.includes(id)) bad(`pageMeta.${id}`, 'no such page in index.html'); });
+  const titles = new Set(), descs = new Set();
+  Object.entries(meta).forEach(([id, m]) => {
+    const w = `pageMeta.${id}`;
+    if (!isStr(m.t) || m.t.length > 48) bad(w, '"t" must be 1-48 characters (the site name is appended)');
+    if (!isStr(m.d) || m.d.length < 40 || m.d.length > 175) bad(w, '"d" must be 40-175 characters');
+    if (titles.has(m.t)) bad(w, `duplicate title "${m.t}"`); titles.add(m.t);
+    if (descs.has(m.d)) bad(w, 'duplicate description'); descs.add(m.d);
+  });
+} else bad('ISD_DATA', '"pageMeta" is not defined');
 
 // every data set must be present
 ['certs', 'certAliases', 'domains', 'roles', 'glossary', 'tools', 'events', 'training', 'calcBaseSal', 'calcRoleRows', 'certBonuses', 'salData']

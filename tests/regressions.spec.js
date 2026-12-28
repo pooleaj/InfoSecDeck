@@ -601,3 +601,39 @@ test('salary calculator: base comes from the salary table, cert bonuses are capp
   expect(base).toMatch(/\$/);
   expect(fatals).toEqual([]);
 });
+
+test('a11y and seo: every page has a heading, a main landmark and its own tab title', async ({ page }) => {
+  const fatals = await load(page);
+  // on a fresh load the skip link is the first Tab stop
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement.className)).toBe('skip-link');
+  const res = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('.page')].map((p) => p.id.replace('page-', ''));
+    const out = { noMain: [], noH1: [], titles: {}, ids };
+    ids.forEach((id) => {
+      if (id === 'domain') showDomain('soc');
+      else if (id === 'homelab-detail') showHomelabDetail(Object.keys(HOMELAB_LABS)[0]);
+      else showPage(id);
+      const pg = document.getElementById('page-' + id);
+      if (pg.getAttribute('role') !== 'main') out.noMain.push(id);
+      // the quiz page is a redirect stub (the quiz itself is a modal), so it has no heading of its own
+      if (id !== 'quiz' && !pg.querySelector('h1, [role="heading"][aria-level="1"]')) out.noH1.push(id);
+      (out.titles[document.title] = out.titles[document.title] || []).push(id);
+    });
+    return out;
+  });
+  expect(res.ids.length).toBeGreaterThan(30);
+  expect(res.noMain, 'pages without role=main').toEqual([]);
+  expect(res.noH1, 'pages without an h1').toEqual([]);
+  const dup = Object.entries(res.titles).filter(([, v]) => v.length > 1);
+  expect(dup, 'pages sharing a tab title').toEqual([]);
+  // skipToMain moves focus into the current page
+  await page.evaluate(() => showPage('glossary'));
+  await page.evaluate(() => skipToMain());
+  expect(await page.evaluate(() => document.activeElement.id)).toBe('page-glossary');
+  // the tab title follows the page
+  await page.evaluate(() => showPage('salary'));
+  expect(await page.title()).toBe('Cybersecurity Salary Guide and Calculator \u2014 InfoSecDeck');
+  expect(fatals).toEqual([]);
+});
+

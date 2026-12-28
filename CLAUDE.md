@@ -12,7 +12,7 @@ the sibling projects (PathfinderEDU, LEAP Solutions).
 
 - `index.html` — all page content as `.page` divs (direct children of `<body>`)
 - `js/app.js` — all application logic (~8.9k lines; one file by design)
-- `data/*.js` — **all site content** (certs, domains, roles, glossary, tools, events, training, salaries) as
+- `data/*.js` — **all site content** (certs, domains, roles, glossary, tools, events, training, salaries, per-page titles and descriptions in `pages.js`) as
   JSON payloads on `window.ISD_DATA`, loaded before `app.js`. Each record can carry `verified` (date) and
   `source` (URL). Edit content here, not in `app.js`, then run `node tools/validate-data.js`.
 - `js/auth.js` — Supabase auth
