@@ -86,13 +86,6 @@ so and why. Never report "no changes" without that list.
 
 ## Standing items for the next sweep (remove each once resolved)
 
-- **CompTIA Security+ price.** `certs.sec-plus` says ~$404. A research pass reported $439 on CompTIA's voucher
-  page, but CompTIA renders prices in the browser. Their V8 page and certification page show no price (checked
-  2026-12-28), so this still needs a human to read the voucher or cart page. Update the record only from a price a
-  CompTIA page actually showed, and say what you found.
-- **picoCTF link.** `picoctf.org` (and its `www`, `play` and `.com` variants) did not resolve from the cloud agent or
-  a local machine on 2026-12-28. Re-check; if it is still unreachable, flag the `events.picoCTF` record under
-  "Needs owner decision" rather than deleting it.
 - **TryHackMe price** is unconfirmed; leave prices out of site copy unless a primary page shows one.
 
 ## Procedure
