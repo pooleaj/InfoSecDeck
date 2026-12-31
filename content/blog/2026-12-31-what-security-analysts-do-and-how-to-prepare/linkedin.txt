@@ -1,0 +1,9 @@
+Wondering what an information security analyst actually does all day?
+
+The U.S. Bureau of Labor Statistics lists the duties in plain language: monitoring networks, checking systems for vulnerabilities, writing reports, helping users, and helping test disaster recovery plans. It also projects 21% employment growth from 2025 to 2035.
+
+The encouraging part: there is more than one way in. IT experience, a beginner certification and a small home lab you can talk about all count.
+
+I wrote a short guide on what the role involves and a practical way to start preparing:
+
+https://infosecdeck.com/#blog
